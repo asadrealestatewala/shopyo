@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { orpc } from '@/lib/orpc'
 import { CollectionFields, useCollectionForm } from './collection-fields'
+import { tr } from '@/lib/tr'
 
 export function NewCollection() {
   const navigate = useNavigate()
@@ -18,7 +19,7 @@ export function NewCollection() {
     try {
       const created = await create.mutateAsync({ ...values, descriptionHtml: descriptionHtml || null })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.collections.key() })
-      toast.success('Collection created')
+      toast.success(tr('Collection created'))
       // Products are added on its page
       await navigate({ to: '/admin/collections/$id', params: { id: created.id } })
     } catch (error) {
@@ -29,9 +30,9 @@ export function NewCollection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        back={{ to: '/admin/collections', label: 'Collections' }}
-        title="Create collection"
-        description="Add products to it once it is created."
+        back={{ to: '/admin/collections', label: tr('Collections') }}
+        title={tr('Create collection')}
+        description={tr('Add products to it once it is created.')}
       />
       <form onSubmit={onSubmit} noValidate className="space-y-6">
         <Card>
@@ -42,7 +43,7 @@ export function NewCollection() {
         </Card>
         <div className="flex justify-end">
           <Button data-ph-capture="create-collection" type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Creating…' : 'Create collection'}
+            {form.formState.isSubmitting ? tr('Creating…') : tr('Create collection')}
           </Button>
         </div>
       </form>

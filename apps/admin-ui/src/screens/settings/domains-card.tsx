@@ -21,6 +21,8 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { formatDate } from '@/lib/format'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 type Domain = Outputs['admin']['domains']['list']['domains'][number]
 
@@ -30,20 +32,20 @@ export function DomainsCard() {
   const col = columnHelper<Domain>()
   const columns = [
     col.accessor('domain', {
-      header: 'Domain',
+      header: tr('Domain'),
       cell: ({ row: { original: d } }) => <span className="font-medium">{d.domain}</span>,
     }),
     col.display({
       id: 'status',
-      header: 'Status',
+      header: tr('Status'),
       cell: ({ row: { original: d } }) =>
         d.verified ? (
           <span className="flex items-center gap-2">
-            <Badge variant="secondary">Verified</Badge>
-            <span className="text-xs text-muted-foreground">{formatDate(d.verifiedAt!, 'en')}</span>
+            <Badge variant="secondary">{tr('Verified')}</Badge>
+            <span className="text-xs text-muted-foreground">{formatDate(d.verifiedAt!)}</span>
           </span>
         ) : (
-          <Badge variant="outline">Pending verification</Badge>
+          <Badge variant="outline">{tr('Pending verification')}</Badge>
         ),
     }),
     col.display({
@@ -61,9 +63,11 @@ export function DomainsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Domains</CardTitle>
+        <CardTitle>{tr('Domains')}</CardTitle>
         <CardDescription>
-          Add the address your storefront lives on, create the DNS record shown to prove you own it, then verify.
+          {tr(
+            'Add the address your storefront lives on, create the DNS record shown to prove you own it, then verify.',
+          )}
         </CardDescription>
         <CardAction>
           <NewDomainButton />
@@ -72,9 +76,12 @@ export function DomainsCard() {
       <CardContent className="space-y-4">
         {data && !data.routing && (
           <p className="rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground">
-            This install serves one shop on every address, so your storefront already answers on any domain that points
-            here. Domains choose the shop per address when the server runs with{' '}
-            <code className="font-mono text-xs">TENANCY_MODE=multi</code>.
+            {trParts(
+              tr(
+                'This install serves one shop on every address, so your storefront already answers on any domain that points here. Domains choose the shop per address when the server runs with {setting}.',
+              ),
+              { setting: <code className="font-mono text-xs">TENANCY_MODE=multi</code> },
+            )}
           </p>
         )}
         <DataTable
@@ -83,7 +90,7 @@ export function DomainsCard() {
           getRowId={(d) => d.id}
           isPending={isPending}
           error={error}
-          empty="No domains yet."
+          empty={tr('No domains yet.')}
         />
       </CardContent>
     </Card>
@@ -99,10 +106,10 @@ function CopyValue({ label, value }: { label: string; value: string }) {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Copy ${label.toLowerCase()}`}
+          aria-label={tr('Copy {x}', { x: label.toLowerCase() })}
           onClick={async () => {
             await navigator.clipboard.writeText(value)
-            toast.success('Copied')
+            toast.success(tr('Copied'))
           }}
         >
           <CopyIcon />
@@ -140,46 +147,47 @@ function NewDomainButton() {
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <PlusIcon />
-        Add domain
+        {tr('Add domain')}
       </DialogTrigger>
       <DialogContent>
         {added ? (
           <>
             <DialogHeader>
-              <DialogTitle>Verify {added.domain}</DialogTitle>
+              <DialogTitle>{tr('Verify {domain}', { domain: added.domain })}</DialogTitle>
               <DialogDescription>
-                Add this TXT record at your DNS provider, then press Verify on the domain. DNS changes can take a while
-                to show up.
+                {tr(
+                  'Add this TXT record at your DNS provider, then press Verify on the domain. DNS changes can take a while to show up.',
+                )}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
-              <CopyValue label="Type" value={added.record.type} />
-              <CopyValue label="Name" value={added.record.name} />
-              <CopyValue label="Value" value={added.record.value} />
+              <CopyValue label={tr('Type')} value={added.record.type} />
+              <CopyValue label={tr('Name')} value={added.record.name} />
+              <CopyValue label={tr('Value')} value={added.record.value} />
             </div>
             <DialogFooter>
-              <DialogClose render={<Button />}>Done</DialogClose>
+              <DialogClose render={<Button />}>{tr('Done')}</DialogClose>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Add domain</DialogTitle>
-              <DialogDescription>The address people will visit, like shop.example.com.</DialogDescription>
+              <DialogTitle>{tr('Add domain')}</DialogTitle>
+              <DialogDescription>{tr('The address people will visit, like shop.example.com.')}</DialogDescription>
             </DialogHeader>
             <form onSubmit={onSubmit} noValidate>
               <FieldGroup>
                 <TextField
                   control={form.control}
                   name="domain"
-                  label="Domain"
+                  label={tr('Domain')}
                   placeholder="shop.example.com"
                   autoComplete="off"
                 />
                 <FormError form={form} />
                 <Field orientation="horizontal" className="justify-end">
                   <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? 'Adding…' : 'Add domain'}
+                    {form.formState.isSubmitting ? tr('Adding…') : tr('Add domain')}
                   </Button>
                 </Field>
               </FieldGroup>
@@ -201,33 +209,33 @@ function VerifyButton({ domain }: { domain: Domain }) {
       const result = await verify.mutateAsync({ id: domain.id })
       if (result.verified) {
         await queryClient.invalidateQueries({ queryKey: orpc.admin.domains.key() })
-        toast.success(`${domain.domain} verified`)
+        toast.success(tr('{domain} verified', { domain: domain.domain }))
         setOpen(false)
       } else {
-        toast.error('We couldn’t find the TXT record yet. DNS changes can take a while; try again shortly.')
+        toast.error(tr('We couldn’t find the TXT record yet. DNS changes can take a while; try again shortly.'))
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not verify domain')
+      toast.error(error instanceof Error ? error.message : tr('Could not verify domain'))
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>Verify</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>{tr('Verify')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Verify {domain.domain}</DialogTitle>
-          <DialogDescription>Create this TXT record at your DNS provider, then check it.</DialogDescription>
+          <DialogTitle>{tr('Verify {domain}', { domain: domain.domain })}</DialogTitle>
+          <DialogDescription>{tr('Create this TXT record at your DNS provider, then check it.')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <CopyValue label="Type" value={domain.record.type} />
-          <CopyValue label="Name" value={domain.record.name} />
-          <CopyValue label="Value" value={domain.record.value} />
+          <CopyValue label={tr('Type')} value={domain.record.type} />
+          <CopyValue label={tr('Name')} value={domain.record.name} />
+          <CopyValue label={tr('Value')} value={domain.record.value} />
         </div>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Close</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>{tr('Close')}</DialogClose>
           <Button onClick={onVerify} disabled={verify.isPending}>
-            {verify.isPending ? 'Checking…' : 'Check record'}
+            {verify.isPending ? tr('Checking…') : tr('Check record')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -244,29 +252,31 @@ function DeleteDomainButton({ domain }: { domain: Domain }) {
     try {
       await remove.mutateAsync({ id: domain.id })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.domains.key() })
-      toast.success('Domain removed')
+      toast.success(tr('Domain removed'))
       setOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not remove domain')
+      toast.error(error instanceof Error ? error.message : tr('Could not remove domain'))
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>Remove</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>{tr('Remove')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove {domain.domain}?</DialogTitle>
+          <DialogTitle>{tr('Remove {domain}?', { domain: domain.domain })}</DialogTitle>
           <DialogDescription>
             {domain.verified
-              ? 'In multi-shop mode the storefront stops responding on this address right away. You can add it again later, but will need to verify it again.'
-              : 'The pending verification is discarded.'}
+              ? tr(
+                  'In multi-shop mode the storefront stops responding on this address right away. You can add it again later, but will need to verify it again.',
+                )
+              : tr('The pending verification is discarded.')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>{tr('Cancel')}</DialogClose>
           <Button variant="destructive" onClick={onDelete} disabled={remove.isPending}>
-            {remove.isPending ? 'Removing…' : 'Remove domain'}
+            {remove.isPending ? tr('Removing…') : tr('Remove domain')}
           </Button>
         </DialogFooter>
       </DialogContent>

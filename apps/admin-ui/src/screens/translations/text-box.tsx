@@ -2,6 +2,7 @@
 // original and its (still empty) translation line up. The original is read-only.
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/tr'
 
 const box = 'h-full min-h-9 resize-none py-1.5 text-sm'
 
@@ -13,7 +14,7 @@ export function OriginalBox({ value, empty }: { value: string; empty?: string })
       rows={1}
       value={value}
       placeholder={empty}
-      aria-label="Original"
+      aria-label={tr('Original')}
       className={cn(box, 'bg-muted text-muted-foreground shadow-none')}
     />
   )

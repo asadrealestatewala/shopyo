@@ -23,6 +23,7 @@ import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { formatDate } from '@/lib/format'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Member = Outputs['admin']['staff']['list']['members'][number]
 type Invitation = Outputs['admin']['staff']['list']['invitations'][number]
@@ -36,7 +37,7 @@ const inviteLink = (id: string) => `${window.location.origin}/admin/invite/${id}
 
 async function copy(text: string) {
   await navigator.clipboard.writeText(text)
-  toast.success('Link copied')
+  toast.success(tr('Link copied'))
 }
 
 /** canManageAdmins: owners and super admins; plain admins manage staff only */
@@ -51,9 +52,9 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
     try {
       await action
       await queryClient.invalidateQueries({ queryKey: orpc.admin.staff.key() })
-      toast.success(success)
+      toast.success(tr(success))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Something went wrong')
+      toast.error(error instanceof Error ? error.message : tr('Something went wrong'))
     }
   }
 
@@ -64,34 +65,34 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
   const memberCol = columnHelper<Member>()
   const memberColumns = [
     memberCol.accessor('name', {
-      header: 'Name',
+      header: tr('Name'),
       cell: ({ row: { original: m } }) => (
         <div>
           <div className="font-medium">
             {m.name || m.email}
-            {m.userId === currentUserId && <span className="text-muted-foreground"> (you)</span>}
+            {m.userId === currentUserId && <span className="text-muted-foreground"> {tr('(you)')}</span>}
           </div>
           {m.name && <div className="text-xs text-muted-foreground">{m.email}</div>}
         </div>
       ),
     }),
     memberCol.accessor('role', {
-      header: 'Role',
+      header: tr('Role'),
       cell: ({ row: { original: m } }) =>
         editable(m) && canManageAdmins ? (
           <select
             value={m.role}
-            aria-label={`Role of ${m.name || m.email}`}
+            aria-label={tr('Role of {name}', { name: m.name || m.email })}
             className="h-7 rounded-md border bg-background px-2 text-sm"
             onChange={(e) =>
               run(updateRole.mutateAsync({ id: m.id, role: e.target.value as 'admin' | 'member' }), 'Role updated')
             }
           >
-            <option value="admin">Admin</option>
-            <option value="member">Staff</option>
+            <option value="admin">{tr('Admin')}</option>
+            <option value="member">{tr('Staff')}</option>
           </select>
         ) : (
-          <Badge variant={m.role === 'owner' ? 'default' : 'secondary'}>{roleLabel[m.role] ?? m.role}</Badge>
+          <Badge variant={m.role === 'owner' ? 'default' : 'secondary'}>{tr(roleLabel[m.role] ?? m.role)}</Badge>
         ),
     }),
     memberCol.display({
@@ -109,23 +110,26 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
 
   const inviteCol = columnHelper<Invitation>()
   const invitationColumns = [
-    inviteCol.accessor('email', { header: 'Email' }),
-    inviteCol.accessor('role', { header: 'Role', cell: (c) => roleLabel[c.getValue() ?? 'member'] ?? c.getValue() }),
-    inviteCol.accessor('expiresAt', { header: 'Expires', cell: (c) => formatDate(c.getValue(), 'en') }),
+    inviteCol.accessor('email', { header: tr('Email') }),
+    inviteCol.accessor('role', {
+      header: tr('Role'),
+      cell: (c) => tr(roleLabel[c.getValue() ?? 'member'] ?? c.getValue() ?? ''),
+    }),
+    inviteCol.accessor('expiresAt', { header: tr('Expires'), cell: (c) => formatDate(c.getValue()) }),
     inviteCol.display({
       id: 'actions',
       cell: ({ row: { original: i } }) => (
         <div className="flex justify-end gap-1">
           <Button variant="ghost" size="sm" onClick={() => copy(inviteLink(i.id))}>
             <CopyIcon />
-            Copy link
+            {tr('Copy link')}
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => run(cancel.mutateAsync({ id: i.id }), 'Invitation cancelled')}
           >
-            Cancel
+            {tr('Cancel')}
           </Button>
         </div>
       ),
@@ -137,7 +141,7 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Members</CardTitle>
+          <CardTitle>{tr('Members')}</CardTitle>
           <CardAction>
             <InviteButton canInviteAdmins={canManageAdmins} />
           </CardAction>
@@ -149,15 +153,18 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
             getRowId={(m) => m.id}
             isPending={isPending}
             error={error}
-            empty="No members yet. Invite someone to get started."
+            empty={tr('No members yet. Invite someone to get started.')}
           />
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Pending invitations</CardTitle>
+          <CardTitle>{tr('Pending invitations')}</CardTitle>
           <CardDescription>
-            Send the invite link to the person you invited. Links expire after {INVITATION_EXPIRES_IN_DAYS} days.
+            {tr(
+              'Send the invite link to the person you invited. Links expire after {INVITATION_EXPIRES_IN_DAYS} days.',
+              { INVITATION_EXPIRES_IN_DAYS },
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -167,7 +174,7 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
             getRowId={(i) => i.id}
             isPending={isPending}
             error={error}
-            empty="No pending invitations."
+            empty={tr('No pending invitations.')}
           />
         </CardContent>
       </Card>
@@ -205,48 +212,52 @@ function InviteButton({ canInviteAdmins }: { canInviteAdmins: boolean }) {
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <PlusIcon />
-        Invite
+        {tr('Invite')}
       </DialogTrigger>
       <DialogContent>
         {link ? (
           <>
             <DialogHeader>
-              <DialogTitle>Invitation created</DialogTitle>
+              <DialogTitle>{tr('Invitation created')}</DialogTitle>
               <DialogDescription>
-                Send this link to {form.getValues('email')}. They&apos;ll create their account (or sign in) and join the
-                shop.
+                {tr("Send this link to {x}. They'll create their account (or sign in) and join the shop.", {
+                  x: form.getValues('email'),
+                })}
               </DialogDescription>
             </DialogHeader>
             <div className="flex gap-2">
-              <Input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Invite link" />
+              <Input readOnly value={link} onFocus={(e) => e.target.select()} aria-label={tr('Invite link')} />
               <Button onClick={() => copy(link)}>
                 <CopyIcon />
-                Copy
+                {tr('Copy')}
               </Button>
             </div>
             <DialogFooter>
-              <DialogClose render={<Button variant="ghost" />}>Done</DialogClose>
+              <DialogClose render={<Button variant="ghost" />}>{tr('Done')}</DialogClose>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Invite staff</DialogTitle>
-              <DialogDescription>You&apos;ll get a link to send them.</DialogDescription>
+              <DialogTitle>{tr('Invite staff')}</DialogTitle>
+              <DialogDescription>{tr("You'll get a link to send them.")}</DialogDescription>
             </DialogHeader>
             <form onSubmit={onSubmit} noValidate>
               <FieldGroup>
-                <TextField control={form.control} name="email" label="Email" type="email" autoComplete="off" />
+                <TextField control={form.control} name="email" label={tr('Email')} type="email" autoComplete="off" />
                 <SelectField
                   control={form.control}
                   name="role"
-                  label="Role"
-                  options={canInviteAdmins ? [ADMIN_OPTION, STAFF_OPTION] : [STAFF_OPTION]}
+                  label={tr('Role')}
+                  options={(canInviteAdmins ? [ADMIN_OPTION, STAFF_OPTION] : [STAFF_OPTION]).map((o) => ({
+                    ...o,
+                    label: tr(o.label),
+                  }))}
                 />
                 <FormError form={form} />
                 <Field orientation="horizontal" className="justify-end">
                   <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? 'Inviting…' : 'Create invitation'}
+                    {form.formState.isSubmitting ? tr('Inviting…') : tr('Create invitation')}
                   </Button>
                 </Field>
               </FieldGroup>
@@ -263,14 +274,14 @@ function RemoveMemberButton({ name, onConfirm }: { name: string; onConfirm: () =
   const [pending, setPending] = useState(false)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>Remove</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>{tr('Remove')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove {name}?</DialogTitle>
-          <DialogDescription>They lose access to this shop&apos;s admin. Their account is kept.</DialogDescription>
+          <DialogTitle>{tr('Remove {name}?', { name })}</DialogTitle>
+          <DialogDescription>{tr("They lose access to this shop's admin. Their account is kept.")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>{tr('Cancel')}</DialogClose>
           <Button
             variant="destructive"
             disabled={pending}
@@ -281,7 +292,7 @@ function RemoveMemberButton({ name, onConfirm }: { name: string; onConfirm: () =
               setOpen(false)
             }}
           >
-            Remove
+            {tr('Remove')}
           </Button>
         </DialogFooter>
       </DialogContent>

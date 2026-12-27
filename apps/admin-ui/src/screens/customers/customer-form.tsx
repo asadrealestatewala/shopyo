@@ -5,6 +5,7 @@ import { FormError, TextField, setServerError, useZodForm } from '@/components/a
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Customer = Outputs['admin']['customers']['get']
 
@@ -24,7 +25,7 @@ export function CustomerForm({ customer, onSaved }: { customer?: Customer; onSav
         : await create.mutateAsync(values)
       await queryClient.invalidateQueries({ queryKey: orpc.admin.customers.key() })
       form.reset(toValues(saved))
-      toast.success(customer ? 'Customer saved' : 'Customer created')
+      toast.success(customer ? tr('Customer saved') : tr('Customer created'))
       onSaved?.(saved)
     } catch (error) {
       setServerError(form, error, { CONFLICT: 'email' })
@@ -36,18 +37,18 @@ export function CustomerForm({ customer, onSaved }: { customer?: Customer; onSav
   return (
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup>
-        <TextField control={form.control} name="email" label="Email" type="email" autoComplete="off" />
-        <TextField control={form.control} name="name" label="Name" nullable autoComplete="off" />
-        <TextField control={form.control} name="phone" label="Phone" type="tel" nullable autoComplete="off" />
+        <TextField control={form.control} name="email" label={tr('Email')} type="email" autoComplete="off" />
+        <TextField control={form.control} name="name" label={tr('Name')} nullable autoComplete="off" />
+        <TextField control={form.control} name="phone" label={tr('Phone')} type="tel" nullable autoComplete="off" />
         <FormError form={form} />
         <Field orientation="horizontal" className="justify-end">
           {customer && isDirty && (
             <Button type="button" variant="ghost" onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
           )}
           <Button data-ph-capture="save-customer" type="submit" disabled={isSubmitting || (customer && !isDirty)}>
-            {isSubmitting ? 'Saving…' : customer ? 'Save' : 'Create customer'}
+            {isSubmitting ? tr('Saving…') : customer ? tr('Save') : tr('Create customer')}
           </Button>
         </Field>
       </FieldGroup>

@@ -4,7 +4,7 @@ import { cn } from 'cn'
 
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { tr } from '@/lib/tr'
+import { trError } from '@/lib/server-errors'
 
 function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
   return (
@@ -177,12 +177,12 @@ function FieldError({
     const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()]
 
     if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message && tr(uniqueErrors[0].message)
+      return uniqueErrors[0]?.message && trError(uniqueErrors[0].message)
     }
 
     return (
       <ul className="ms-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map((error, index) => error?.message && <li key={index}>{tr(error.message)}</li>)}
+        {uniqueErrors.map((error, index) => error?.message && <li key={index}>{trError(error.message)}</li>)}
       </ul>
     )
   }, [children, errors])

@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { isShopManager } from '@/lib/admin-access'
 import { NoAccess } from '@/components/admin/no-access'
+import { tr } from '@/lib/tr'
 
 // Each settings page is its own route; the admin layout swaps in the settings sidebar under /admin/settings
 export const Route = createFileRoute('/admin/settings')({
@@ -16,7 +17,7 @@ function SettingsLayout() {
   const canManage = isShopManager(tenant)
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      {canManage ? <Outlet /> : <NoAccess message="Only shop owners and admins can change settings." />}
+      {canManage ? <Outlet /> : <NoAccess message={tr('Only shop owners and admins can change settings.')} />}
     </div>
   )
 }

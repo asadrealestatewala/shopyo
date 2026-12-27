@@ -3,6 +3,7 @@ import { platformOptions, ExportDialog, FormatSelect } from '@/components/admin/
 import { fetchAll } from '@/lib/csv'
 import { formatMinorInput } from '@/lib/money'
 import { client, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type ExportSource = 'shopify' | 'woocommerce' | 'magento'
 type Product = Outputs['admin']['products']['list']['items'][number]
@@ -313,13 +314,13 @@ export function ExportProductsDialog({ currency }: { currency: string }) {
 
   return (
     <ExportDialog
-      title="Export products"
+      title={tr('Export products')}
       noun="products"
       filename={`shopnex-products-${source}`}
       build={build}
-      description="Download your Shopyo catalog as a CSV formatted for another commerce platform."
+      description={tr('Download your Shopyo catalog as a CSV formatted for another commerce platform.')}
     >
-      <FormatSelect label="Export format" value={source} options={formats} onChange={setSource} />
+      <FormatSelect label={tr('Export format')} value={source} options={formats} onChange={setSource} />
     </ExportDialog>
   )
 }

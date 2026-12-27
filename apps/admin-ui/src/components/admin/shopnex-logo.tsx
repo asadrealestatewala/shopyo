@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr'
 import { cn } from 'cn'
 
 // The Shopyo mark ("Talking stall"). Brand colours are fixed: Emerald body, Mint awning stripes, and the eyes
@@ -19,7 +20,7 @@ export function ShopnexLogo({ className, body = '#0b7f4f' }: { className?: strin
 // The mark breathing gently: a loading state for previews and other empty panels. Still for reduced motion.
 export function ShopnexLoader({ className }: { className?: string }) {
   return (
-    <span role="status" aria-label="Loading" className={cn('inline-block motion-safe:animate-pulse', className)}>
+    <span role="status" aria-label={tr('Loading')} className={cn('inline-block motion-safe:animate-pulse', className)}>
       <ShopnexLogo className="size-full" body="var(--foreground)" />
     </span>
   )

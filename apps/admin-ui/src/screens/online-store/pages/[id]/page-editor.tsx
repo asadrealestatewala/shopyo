@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { client, orpc, type Outputs } from '@/lib/orpc'
 import { GeneratePage } from './ai-generate'
 import { LoadError } from '@/components/not-found'
+import { tr } from '@/lib/tr'
 
 type Page = Outputs['admin']['pages']['get']
 
@@ -54,7 +55,9 @@ export function PageEditor({ id }: { id: string | null }) {
     enabled: id !== null,
   })
   if (error)
-    return <LoadError error={error} noun="Store page" back={{ to: '/admin/online-store/pages', label: 'Pages' }} />
+    return (
+      <LoadError error={error} noun={tr('Store page')} back={{ to: '/admin/online-store/pages', label: tr('Pages') }} />
+    )
   if (id && !data) return <Skeleton className="h-96 w-full" />
   return <PageForm page={data ?? null} />
 }
@@ -78,11 +81,11 @@ function PageForm({ page }: { page: Page | null }) {
         const saved = await client.admin.pages.update({ id: page.id, ...values, handle: handle || page.handle })
         queryClient.setQueryData(orpc.admin.pages.get.queryKey({ input: { id: page.id } }), saved)
         await refresh()
-        toast.success('Page saved')
+        toast.success(tr('Page saved'))
       } else {
         const created = await client.admin.pages.create({ ...values, handle: handle || undefined })
         await refresh()
-        toast.success('Page created')
+        toast.success(tr('Page created'))
         navigate({ to: '/admin/online-store/pages/$id', params: { id: created.id }, replace: true })
       }
     } catch (error) {
@@ -94,7 +97,7 @@ function PageForm({ page }: { page: Page | null }) {
     mutationFn: () => client.admin.pages.delete({ id: page!.id }),
     onSuccess: async () => {
       await refresh()
-      toast.success('Page deleted')
+      toast.success(tr('Page deleted'))
       navigate({ to: back.to })
     },
     onError: (e) => toast.error(e.message),
@@ -106,12 +109,12 @@ function PageForm({ page }: { page: Page | null }) {
     <form onSubmit={onSubmit} className="space-y-4">
       <PageHeader
         back={back}
-        title={page ? page.title : 'Add page'}
+        title={page ? page.title : tr('Add page')}
         actions={
           <>
             {page && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-                Delete
+                {tr('Delete')}
               </Button>
             )}
           </>
@@ -128,9 +131,9 @@ function PageForm({ page }: { page: Page | null }) {
         <Card>
           <CardContent>
             <FieldGroup>
-              <TextField control={form.control} name="title" label="Title" placeholder="About us" />
+              <TextField control={form.control} name="title" label={tr('Title')} placeholder={tr('About us')} />
               <Field>
-                <FieldLabel htmlFor={bodyId}>Content</FieldLabel>
+                <FieldLabel htmlFor={bodyId}>{tr('Content')}</FieldLabel>
                 <RichTextEditor
                   id={bodyId}
                   value={body.field.value}
@@ -155,36 +158,36 @@ function PageForm({ page }: { page: Page | null }) {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Visibility</CardTitle>
+              <CardTitle>{tr('Visibility')}</CardTitle>
             </CardHeader>
             <CardContent>
               <CheckboxField
                 control={form.control}
                 name="published"
-                label="Visible on the storefront"
-                description="Hidden pages stay here and drop out of menus."
+                label={tr('Visible on the storefront')}
+                description={tr('Hidden pages stay here and drop out of menus.')}
               />
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Search engine listing</CardTitle>
-              <CardDescription>The page&apos;s URL and how it appears in search results.</CardDescription>
+              <CardTitle>{tr('Search engine listing')}</CardTitle>
+              <CardDescription>{tr("The page's URL and how it appears in search results.")}</CardDescription>
             </CardHeader>
             <CardContent>
               <FieldGroup>
                 <TextField
                   control={form.control}
                   name="handle"
-                  label="URL handle"
+                  label={tr('URL handle')}
                   autoComplete="off"
-                  placeholder={page ? undefined : 'From the title'}
-                  description="/pages/…"
+                  placeholder={page ? undefined : tr('From the title')}
+                  description={<bdi dir="ltr">/pages/…</bdi>}
                 />
                 <TextField
                   control={form.control}
                   name="seo.title"
-                  label="Page title"
+                  label={tr('Page title')}
                   nullable
                   target={60}
                   placeholder={title}
@@ -192,7 +195,7 @@ function PageForm({ page }: { page: Page | null }) {
                 <TextareaField
                   control={form.control}
                   name="seo.description"
-                  label="Meta description"
+                  label={tr('Meta description')}
                   nullable
                   target={160}
                   rows={3}
@@ -206,13 +209,15 @@ function PageForm({ page }: { page: Page | null }) {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete {page?.title}?</DialogTitle>
-            <DialogDescription>It disappears from the storefront and from menus that link to it.</DialogDescription>
+            <DialogTitle>{tr('Delete {title}?', { title: page?.title })}</DialogTitle>
+            <DialogDescription>
+              {tr('It disappears from the storefront and from menus that link to it.')}
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>{tr('Cancel')}</DialogClose>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              Delete page
+              {tr('Delete page')}
             </Button>
           </DialogFooter>
         </DialogContent>

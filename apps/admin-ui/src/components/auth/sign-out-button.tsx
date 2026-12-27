@@ -4,6 +4,7 @@ import { authClient } from '@shopnex/auth/client'
 import { Button } from '@/components/ui/button'
 import { clearAdminContext } from '@/lib/admin-context'
 import { tr } from '@/lib/tr'
+import { trError } from '@/lib/server-errors'
 
 export function useSignOut() {
   const navigate = useNavigate()
@@ -12,7 +13,7 @@ export function useSignOut() {
     try {
       const { error } = await authClient.signOut()
       if (error) {
-        toast.error(error.message ?? tr('Could not sign out'))
+        toast.error((error.message && trError(error.message)) || tr('Could not sign out'))
         return
       }
       clearAdminContext(router)

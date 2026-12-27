@@ -24,6 +24,8 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { client, orpc, type Outputs } from '@/lib/orpc'
 import { newItemId } from './menu-items'
+import { tr } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 type Menu = Outputs['admin']['menus']['list'][number]
 
@@ -61,7 +63,7 @@ export function MenuList() {
   const col = columnHelper<Menu>()
   const columns = [
     col.accessor('title', {
-      header: 'Menu',
+      header: tr('Menu'),
       cell: ({ row: { original: m } }) => (
         <Link to="/admin/online-store/navigation/$id" params={{ id: m.id }} className="font-medium hover:underline">
           {m.title}
@@ -69,12 +71,12 @@ export function MenuList() {
       ),
     }),
     col.accessor('handle', {
-      header: 'Handle',
+      header: tr('Handle'),
       cell: ({ getValue }) => <span className="font-mono text-sm text-muted-foreground">{getValue()}</span>,
     }),
     col.display({
       id: 'items',
-      header: 'Items',
+      header: tr('Items'),
       cell: ({ row: { original: m } }) => countItems(m.items),
       meta: { className: 'text-end tabular-nums' },
     }),
@@ -82,19 +84,18 @@ export function MenuList() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Navigation" actions={<NewMenuDialog />} />
+      <PageHeader title={tr('Navigation')} actions={<NewMenuDialog />} />
       {missingDefaults.length > 0 && (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <p className="text-muted-foreground">
-              Storefronts look for menus with the handles{' '}
-              {missingDefaults.map((d, i) => (
-                <span key={d.handle}>
-                  {i > 0 && ' and '}
-                  <code className="font-mono text-foreground">{d.handle}</code>
-                </span>
-              ))}
-              .
+              {trParts(tr('Storefronts look for menus with the handles {handles}.'), {
+                handles: (
+                  <code dir="ltr" className="font-mono text-foreground">
+                    {missingDefaults.map((d) => d.handle).join(', ')}
+                  </code>
+                ),
+              })}
             </p>
             <Button
               size="sm"
@@ -102,7 +103,7 @@ export function MenuList() {
               disabled={createDefaults.isPending}
               onClick={() => createDefaults.mutate(missingDefaults)}
             >
-              Create {missingDefaults.length === 1 ? 'it' : 'them'}
+              {tr(missingDefaults.length === 1 ? 'Create it' : 'Create them')}
             </Button>
           </CardContent>
         </Card>
@@ -115,8 +116,8 @@ export function MenuList() {
         isPending={isPending}
         error={error}
         blank={
-          <EmptyState icon={MenuIcon} title="Add a menu" action={<NewMenuDialog />}>
-            Menus are the header and footer links your storefront shows.
+          <EmptyState icon={MenuIcon} title={tr('Add a menu')} action={<NewMenuDialog />}>
+            {tr('Menus are the header and footer links your storefront shows.')}
           </EmptyState>
         }
         bulkDelete={{
@@ -177,27 +178,27 @@ function NewMenuDialog() {
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        Add menu
+        {tr('Add menu')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add menu</DialogTitle>
-          <DialogDescription>Add its links on the next screen.</DialogDescription>
+          <DialogTitle>{tr('Add menu')}</DialogTitle>
+          <DialogDescription>{tr('Add its links on the next screen.')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit}>
           <FieldGroup>
-            <TextField control={form.control} name="title" label="Name" placeholder="Main menu" />
+            <TextField control={form.control} name="title" label={tr('Name')} placeholder={tr('Main menu')} />
             <TextField
               control={form.control}
               name="handle"
-              label="Handle"
-              description="What storefronts ask for"
+              label={tr('Handle')}
+              description={tr('What storefronts ask for')}
               className="font-mono"
             />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-end">
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                Add menu
+                {tr('Add menu')}
               </Button>
             </Field>
           </FieldGroup>

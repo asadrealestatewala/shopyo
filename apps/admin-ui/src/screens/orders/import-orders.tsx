@@ -4,6 +4,8 @@ import { FormatSelect, ImportDialog, platformOptions, type ImportOutcome } from 
 import { parseCsv, requireColumns, type CsvRow } from '@/lib/csv'
 import { formatMoney, minorPerUnit } from '@/lib/money'
 import { client, orpc } from '@/lib/orpc'
+import { formatDate } from '@/lib/format'
+import { tr } from '@/lib/tr'
 
 type ImportedAddress = {
   firstName: string | null
@@ -354,12 +356,14 @@ export function ImportOrdersDialog() {
 
   return (
     <ImportDialog<ImportedOrder>
-      title="Import orders"
-      description="Upload an order export CSV from another platform. Imported orders keep their historical prices and totals; they won't reserve stock or charge payments."
+      title={tr('Import orders')}
+      description={tr(
+        "Upload an order export CSV from another platform. Imported orders keep their historical prices and totals; they won't reserve stock or charge payments.",
+      )}
       noun="orders"
-      hint="Customers are matched or created by email. Orders already imported from the same file are skipped."
+      hint={tr('Customers are matched or created by email. Orders already imported from the same file are skipped.')}
       resetKey={source}
-      options={<FormatSelect label="Import from" value={source} options={sources} onChange={setSource} />}
+      options={<FormatSelect label={tr('Import from')} value={source} options={sources} onChange={setSource} />}
       parse={(text) => parsers[source](parseCsv(text, 'order'))}
       previewHeaders={['Order', 'Email', 'Items', 'Total', 'Date']}
       previewRow={(order) => [
@@ -367,7 +371,7 @@ export function ImportOrdersDialog() {
         order.email,
         order.items.length,
         formatMoney(order.totalCents, order.currency),
-        new Date(order.createdAt).toLocaleDateString(),
+        formatDate(order.createdAt),
       ]}
       run={run}
       onFinished={() =>

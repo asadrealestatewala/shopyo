@@ -20,19 +20,28 @@ import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/format'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 export function CustomEmailsCard() {
   const { data, error } = useQuery(orpc.admin.emailTemplates.list.queryOptions())
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Your own emails</CardTitle>
+        <CardTitle>{tr('Your own emails')}</CardTitle>
         <CardDescription>
-          Emails you write yourself, for{' '}
-          <Link to="/admin/automations" className="underline">
-            automations
-          </Link>{' '}
-          to send. They use the same layout as the notifications above.
+          {trParts(
+            tr(
+              'Emails you write yourself, for {automations} to send. They use the same layout as the notifications above.',
+            ),
+            {
+              automations: (
+                <Link to="/admin/automations" className="underline">
+                  {tr('automations')}
+                </Link>
+              ),
+            },
+          )}
         </CardDescription>
         <CardAction>
           <NewEmailDialog />
@@ -42,7 +51,7 @@ export function CustomEmailsCard() {
         {data ? (
           data.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              None yet. Add one, then pick it in an automation&apos;s “Send an email” step.
+              {tr("None yet. Add one, then pick it in an automation's “Send an email” step.")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -51,7 +60,10 @@ export function CustomEmailsCard() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{t.name}</div>
                     <p className="truncate text-sm text-muted-foreground">
-                      {t.subject} · <span className="tabular-nums">edited {formatDateTime(t.updatedAt, 'en')}</span>
+                      {t.subject} ·{' '}
+                      <span className="tabular-nums">
+                        {tr('edited {updatedAt}', { updatedAt: formatDateTime(t.updatedAt) })}
+                      </span>
                     </p>
                   </div>
                   <Button
@@ -59,7 +71,7 @@ export function CustomEmailsCard() {
                     size="sm"
                     render={<Link to="/admin/settings/notifications/custom/$id" params={{ id: t.id }} />}
                   >
-                    Edit
+                    {tr('Edit')}
                   </Button>
                 </li>
               ))}
@@ -106,13 +118,13 @@ function NewEmailDialog() {
     >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <PlusIcon />
-        New email
+        {tr('New email')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New email</DialogTitle>
+          <DialogTitle>{tr('New email')}</DialogTitle>
           <DialogDescription>
-            The name is only for you, to pick it in an automation. You write the email next.
+            {tr('The name is only for you, to pick it in an automation. You write the email next.')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
@@ -120,13 +132,13 @@ function NewEmailDialog() {
             <TextField
               control={form.control}
               name="name"
-              label="Name"
-              placeholder="Thank you for a big order"
+              label={tr('Name')}
+              placeholder={tr('Thank you for a big order')}
               autoComplete="off"
             />
             <FormError form={form} />
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Creating…' : 'Create and edit'}
+              {form.formState.isSubmitting ? tr('Creating…') : tr('Create and edit')}
             </Button>
           </FieldGroup>
         </form>

@@ -1,4 +1,5 @@
 import { useRouterState } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 
 // Thin bar at the top while a navigation is loading, so a click gives feedback before the page swaps
 export function NavigationProgress() {
@@ -8,7 +9,7 @@ export function NavigationProgress() {
     <div
       className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-primary/20"
       role="progressbar"
-      aria-label="Loading"
+      aria-label={tr('Loading')}
     >
       <div className="h-full w-1/3 animate-pulse bg-primary" />
     </div>

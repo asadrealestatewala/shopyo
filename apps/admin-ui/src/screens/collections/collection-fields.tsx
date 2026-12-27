@@ -5,6 +5,7 @@ import { TextField, TextareaField, useZodForm } from '@/components/admin/form'
 import { RichTextEditor } from '@/components/admin/rich-text-editor'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { GenerateCollectionDescription, GenerateCollectionSeo } from './ai-generate'
+import { tr } from '@/lib/tr'
 
 type Values = {
   title: string
@@ -35,13 +36,13 @@ export function CollectionFields({
   const description = useController({ control, name: 'descriptionHtml' })
   return (
     <FieldGroup>
-      <TextField control={control} name="title" label="Title" placeholder="Summer linen" />
+      <TextField control={control} name="title" label={tr('Title')} placeholder={tr('Summer linen')} />
       <TextField
         control={control}
         name="slug"
-        label="Handle"
+        label={tr('Handle')}
         placeholder="summer-linen"
-        description={isNew ? 'Leave empty to generate it from the title.' : undefined}
+        description={isNew ? tr('Leave empty to generate it from the title.') : undefined}
       />
       {collectionId && (
         <div className="-mb-3 flex justify-end">
@@ -54,7 +55,7 @@ export function CollectionFields({
         </div>
       )}
       <Field>
-        <FieldLabel htmlFor={descriptionId}>Description (optional)</FieldLabel>
+        <FieldLabel htmlFor={descriptionId}>{tr('Description (optional)')}</FieldLabel>
         <RichTextEditor
           id={descriptionId}
           value={description.field.value ?? ''}
@@ -63,7 +64,7 @@ export function CollectionFields({
         />
       </Field>
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">Search engine listing</p>
+        <p className="text-sm font-medium">{tr('Search engine listing')}</p>
         {collectionId && (
           <GenerateCollectionSeo
             collectionId={collectionId}
@@ -74,8 +75,8 @@ export function CollectionFields({
           />
         )}
       </div>
-      <TextField control={control} name="seo.title" label="Page title" nullable target={60} placeholder={title} />
-      <TextareaField control={control} name="seo.description" label="Meta description" nullable target={160} />
+      <TextField control={control} name="seo.title" label={tr('Page title')} nullable target={60} placeholder={title} />
+      <TextareaField control={control} name="seo.description" label={tr('Meta description')} nullable target={160} />
     </FieldGroup>
   )
 }

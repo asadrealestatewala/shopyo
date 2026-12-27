@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { trError } from '@/lib/server-errors'
+import { tr } from '@/lib/tr'
 
 type Job = Outputs['admin']['storeImport']['get']
 
@@ -52,7 +54,7 @@ export function StoreImportPanel({
 
   const submit = (address: string, asBranding: boolean) => {
     const parsed = storeImportInput.safeParse({ url: address, branding: asBranding })
-    if (!parsed.success) return setFormError(parsed.error.issues[0]?.message ?? 'Enter your store address')
+    if (!parsed.success) return setFormError(tr(parsed.error.issues[0]?.message ?? 'Enter your store address'))
     start.mutate(parsed.data)
   }
 
@@ -87,12 +89,12 @@ export function StoreImportPanel({
           noValidate
         >
           <div className="space-y-2">
-            <Label htmlFor="store-url">Your store address</Label>
+            <Label htmlFor="store-url">{tr('Your store address')}</Label>
             <Input
               id="store-url"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="shopify-store.com or woo-store.com"
+              placeholder={tr('shopify-store.com or woo-store.com')}
               inputMode="url"
               autoComplete="url"
               autoCapitalize="off"
@@ -109,10 +111,11 @@ export function StoreImportPanel({
                 onChange={(event) => setBrandingChoice(event.target.checked)}
               />
               <span>
-                <span className="font-medium">Set up my shop from this store.</span>
+                <span className="font-medium">{tr('Set up my shop from this store.')}</span>
                 <span className="block text-muted-foreground">
-                  Uses its name, logo, currency, language and colors, and publishes a new theme copy. Leave this off to
-                  only add products, collections and pages (the store must sell in your shop&apos;s currency).
+                  {tr(
+                    "Uses its name, logo, currency, language and colors, and publishes a new theme copy. Leave this off to only add products, collections and pages (the store must sell in your shop's currency).",
+                  )}
                 </span>
               </span>
             </label>
@@ -124,22 +127,23 @@ export function StoreImportPanel({
           )}
           {current?.status === 'failed' && (
             <p role="alert" className="text-sm text-destructive">
-              {current.error}
+              {current.error && trError(current.error)}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={start.isPending}>
-              Import this store
+              {tr('Import this store')}
             </Button>
             {onboarding && onContinue && (
               <Button type="button" variant="ghost" onClick={onContinue}>
-                Skip and set up by hand
+                {tr('Skip and set up by hand')}
               </Button>
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            Reads the store&apos;s public catalog: no password and no access to your store. Works with Shopify and
-            WooCommerce. Customers and orders are not part of it: bring those in with the CSV import.
+            {tr(
+              "Reads the store's public catalog: no password and no access to your store. Works with Shopify and WooCommerce. Customers and orders are not part of it: bring those in with the CSV import.",
+            )}
           </p>
         </form>
       )}
@@ -157,7 +161,7 @@ function Progress({ job, origin }: { job?: Job; origin: string }) {
   const percent = job && job.total > 0 ? Math.round((job.done / job.total) * 100) : null
   return (
     <div className="space-y-3" role="status" aria-live="polite">
-      <p className="font-medium">Importing {origin.replace(/^https?:\/\//, '')}</p>
+      <p className="font-medium">{tr('Importing {store}', { store: origin.replace(/^https?:\/\//, '') })}</p>
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
           className={`h-2 rounded-full bg-primary transition-all ${percent === null ? 'w-1/3 animate-pulse' : ''}`}
@@ -165,12 +169,13 @@ function Progress({ job, origin }: { job?: Job; origin: string }) {
         />
       </div>
       <p className="text-sm text-muted-foreground">
-        {job?.step ?? 'Starting'}
+        {tr(job?.step ?? 'Starting')}
         {job && job.total > 0 ? `: ${job.done} of ${job.total}` : '…'}
       </p>
       <p className="text-sm text-muted-foreground">
-        Most stores take a few seconds. A big WooCommerce store can take a couple of minutes: you can leave this page
-        open.
+        {tr(
+          'Most stores take a few seconds. A big WooCommerce store can take a couple of minutes: you can leave this page open.',
+        )}
       </p>
     </div>
   )
@@ -183,38 +188,53 @@ function Result({ job, onboarding, onContinue }: { job: Job; onboarding: boolean
     <div className="space-y-4">
       <div>
         <p className="font-medium">
-          Added {counts.products} {counts.products === 1 ? 'product' : 'products'} from{' '}
-          {job.origin.replace(/^https?:\/\//, '')}
+          {tr(counts.products === 1 ? 'Added 1 product from {store}' : 'Added {count} products from {store}', {
+            count: counts.products,
+            store: job.origin.replace(/^https?:\/\//, ''),
+          })}
         </p>
         <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
           <li>
-            {counts.variants} {counts.variants === 1 ? 'variant' : 'variants'}, {counts.collections}{' '}
-            {counts.collections === 1 ? 'collection' : 'collections'} and {counts.pages}{' '}
-            {counts.pages === 1 ? 'page' : 'pages'} (the usual shop pages).
+            {tr('Variants: {variants}. Collections: {collections}. Pages: {pages} (the usual shop pages).', {
+              variants: counts.variants,
+              collections: counts.collections,
+              pages: counts.pages,
+            })}
           </li>
           {sample && (
             <li>
-              A sample: the store has {counts.total} products and the first {counts.products} came across.
+              {tr('A sample: the store has {total} products and the first {products} came across.', {
+                total: counts.total,
+                products: counts.products,
+              })}
             </li>
           )}
           {!!counts.customFields && (
             <li>
-              {counts.customFields} product {counts.customFields === 1 ? 'field' : 'fields'} from what the store lists
-              (attributes, weight, data tags), under Settings → Custom fields.
+              {tr(
+                'Product fields: {count}, from what the store lists (attributes, weight, data tags), under Settings → Custom fields.',
+                { count: counts.customFields },
+              )}
             </li>
           )}
           {counts.branded && (
             <li>
-              Your shop now has the store&apos;s name, logo, colors, currency ({counts.currency})
-              {counts.language ? ` and language (${counts.language})` : ''}.
+              {tr(
+                counts.language
+                  ? "Your shop now has the store's name, logo, colors, currency ({currency}) and language ({language})."
+                  : "Your shop now has the store's name, logo, colors and currency ({currency}).",
+                { currency: counts.currency, language: counts.language },
+              )}
             </li>
           )}
-          {counts.skipped > 0 && <li>{counts.skipped} could not be added or were free placeholders.</li>}
+          {counts.skipped > 0 && (
+            <li>{tr('{skipped} could not be added or were free placeholders.', { skipped: counts.skipped })}</li>
+          )}
         </ul>
       </div>
       {job.problems.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">What did not come across</summary>
+          <summary className="cursor-pointer text-muted-foreground">{tr('What did not come across')}</summary>
           <ul className="mt-2 list-disc space-y-1 ps-5 text-muted-foreground">
             {job.problems.map((problem) => (
               <li key={problem}>{problem}</li>
@@ -223,17 +243,18 @@ function Result({ job, onboarding, onContinue }: { job: Job; onboarding: boolean
         </details>
       )}
       <p className="text-sm text-muted-foreground">
-        Check the catalog before anyone shops: stock is set to a placeholder (in stock or sold out), and your theme,
-        apps and payments are set up separately.
+        {tr(
+          'Check the catalog before anyone shops: stock is set to a placeholder (in stock or sold out), and your theme, apps and payments are set up separately.',
+        )}
       </p>
       <div className="flex flex-wrap gap-3">
         {onboarding ? (
-          <Button onClick={onContinue}>Continue</Button>
+          <Button onClick={onContinue}>{tr('Continue')}</Button>
         ) : (
           <>
-            <Button render={<Link to="/admin/products" />}>View products</Button>
+            <Button render={<Link to="/admin/products" />}>{tr('View products')}</Button>
             <Button variant="outline" render={<Link to="/admin/collections" />}>
-              View collections
+              {tr('View collections')}
             </Button>
           </>
         )}

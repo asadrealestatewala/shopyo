@@ -31,6 +31,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { countryName, countryOptions } from '@/lib/countries'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Rate = Outputs['admin']['taxRates']['list'][number]
 type Shop = Outputs['admin']['shop']['get']
@@ -43,13 +44,13 @@ export function TaxesCard() {
   const col = columnHelper<Rate>()
   const columns = [
     col.accessor('countryCode', {
-      header: 'Region',
+      header: tr('Region'),
       cell: ({ row: { original: r } }) =>
         r.province ? `${r.province}, ${countryName(r.countryCode)}` : countryName(r.countryCode),
     }),
-    col.accessor('name', { header: 'Name' }),
+    col.accessor('name', { header: tr('Name') }),
     col.accessor('ratePercent', {
-      header: 'Rate',
+      header: tr('Rate'),
       cell: (c) => `${c.getValue()}%`,
       meta: { className: 'text-end tabular-nums' },
     }),
@@ -58,10 +59,11 @@ export function TaxesCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Taxes</CardTitle>
+        <CardTitle>{tr('Taxes')}</CardTitle>
         <CardDescription>
-          Charged by the shipping address. A state or province rate replaces the country rate. Without a rate for the
-          address, no tax is charged.
+          {tr(
+            'Charged by the shipping address. A state or province rate replaces the country rate. Without a rate for the address, no tax is charged.',
+          )}
         </CardDescription>
         <CardAction>
           <RateDialog />
@@ -76,10 +78,10 @@ export function TaxesCard() {
           onRowClick={setEditing}
           isPending={isPending}
           error={error}
-          empty="No tax rates — checkout charges no tax."
+          empty={tr('No tax rates — checkout charges no tax.')}
           blank={
-            <EmptyState icon={PercentIcon} title="Add a tax rate" action={<RateDialog size="default" />}>
-              Without a rate, checkout charges no tax. Add a rate for each country or state you charge tax in.
+            <EmptyState icon={PercentIcon} title={tr('Add a tax rate')} action={<RateDialog size="default" />}>
+              {tr('Without a rate, checkout charges no tax. Add a rate for each country or state you charge tax in.')}
             </EmptyState>
           }
         />
@@ -110,7 +112,7 @@ function TaxSettingsForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toSettings(saved))
-      toast.success('Tax settings saved')
+      toast.success(tr('Tax settings saved'))
     } catch (error) {
       setServerError(form, error)
     }
@@ -123,18 +125,20 @@ function TaxSettingsForm({ shop }: { shop: Shop }) {
         <CheckboxField
           control={form.control}
           name="taxesIncluded"
-          label="All prices include tax"
-          description="Common in the EU and UK: the tax is part of the price, so checkout shows it but doesn't add it."
+          label={tr('All prices include tax')}
+          description={tr(
+            "Common in the EU and UK: the tax is part of the price, so checkout shows it but doesn't add it.",
+          )}
         />
-        <CheckboxField control={form.control} name="taxShipping" label="Charge tax on shipping" />
+        <CheckboxField control={form.control} name="taxShipping" label={tr('Charge tax on shipping')} />
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" variant="outline" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}
@@ -167,7 +171,7 @@ function RateDialog({ rate, size = 'sm', onClose }: { rate?: Rate; size?: 'sm' |
       if (rate) await update.mutateAsync({ id: rate.id, ...values })
       else await create.mutateAsync(values)
       await refresh()
-      toast.success(rate ? 'Tax rate saved' : 'Tax rate added')
+      toast.success(rate ? tr('Tax rate saved') : tr('Tax rate added'))
       close()
     } catch (error) {
       setServerError(form, error, { CONFLICT: 'province' })
@@ -178,7 +182,7 @@ function RateDialog({ rate, size = 'sm', onClose }: { rate?: Rate; size?: 'sm' |
     try {
       await remove.mutateAsync({ id: rate!.id })
       await refresh()
-      toast.success('Tax rate deleted')
+      toast.success(tr('Tax rate deleted'))
       close()
     } catch (error) {
       setServerError(form, error)
@@ -200,30 +204,37 @@ function RateDialog({ rate, size = 'sm', onClose }: { rate?: Rate; size?: 'sm' |
       {!rate && (
         <DialogTrigger render={<Button variant="outline" size={size} />}>
           <PlusIcon />
-          Add rate
+          {tr('Add tax rate')}
         </DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{rate ? 'Edit tax rate' : 'Add tax rate'}</DialogTitle>
-          <DialogDescription>Buyers see the name and amount at checkout.</DialogDescription>
+          <DialogTitle>{rate ? tr('Edit tax rate') : tr('Add tax rate')}</DialogTitle>
+          <DialogDescription>{tr('Buyers see the name and amount at checkout.')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <SelectField control={form.control} name="countryCode" label="Country / region" options={countryOptions} />
+            <SelectField
+              control={form.control}
+              name="countryCode"
+              label={tr('Country / region')}
+              options={countryOptions}
+            />
             <TextField
               control={form.control}
               name="province"
-              label="State / province (optional)"
+              label={tr('State / province (optional)')}
               nullable
               autoComplete="off"
-              description="Leave empty for the whole country. Matched against the address buyers type, e.g. “California”."
+              description={tr(
+                'Leave empty for the whole country. Matched against the address buyers type, e.g. “California”.',
+              )}
             />
-            <TextField control={form.control} name="name" label="Name" placeholder="VAT" autoComplete="off" />
+            <TextField control={form.control} name="name" label={tr('Name')} placeholder="VAT" autoComplete="off" />
             <NumberField
               control={form.control}
               name="ratePercent"
-              label="Rate (%)"
+              label={tr('Rate (%)')}
               min={0}
               max={100}
               placeholder="20"
@@ -232,7 +243,7 @@ function RateDialog({ rate, size = 'sm', onClose }: { rate?: Rate; size?: 'sm' |
             <Field orientation="horizontal" className="justify-between">
               {rate ? <DialogDeleteButton onDelete={onDelete} pending={remove.isPending} /> : <span />}
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving…' : rate ? 'Save' : 'Add rate'}
+                {form.formState.isSubmitting ? tr('Saving…') : rate ? tr('Save') : tr('Add tax rate')}
               </Button>
             </Field>
           </FieldGroup>

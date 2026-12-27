@@ -22,17 +22,18 @@ import { client, orpc, type Outputs } from '@/lib/orpc'
 import { CustomerForm } from './customer-form'
 import { ImportCustomersDialog } from './import-customers'
 import { ExportCustomersDialog } from './export-customers'
+import { tr } from '@/lib/tr'
 
 type Customer = Outputs['admin']['customers']['list']['items'][number]
 
 const col = columnHelper<Customer>()
 const columns = [
-  col.accessor('name', { header: 'Name', cell: (c) => c.getValue() ?? '—' }),
+  col.accessor('name', { header: 'Name', cell: (c) => <bdi>{c.getValue() ?? '—'}</bdi> }),
   col.accessor('email', { header: 'Email' }),
-  col.accessor('phone', { header: 'Phone', cell: (c) => c.getValue() ?? '—' }),
+  col.accessor('phone', { header: 'Phone', cell: (c) => <bdi>{c.getValue() ?? '—'}</bdi> }),
   col.accessor('createdAt', {
     header: 'Added',
-    cell: (c) => formatDate(c.getValue(), 'en'),
+    cell: (c) => formatDate(c.getValue()),
     meta: { className: 'text-end tabular-nums' },
   }),
 ]
@@ -52,7 +53,7 @@ export function CustomerList() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Customers"
+        title={tr('Customers')}
         actions={
           <div className="flex gap-2">
             <ImportCustomersDialog />
@@ -61,7 +62,7 @@ export function CustomerList() {
           </div>
         }
       />
-      {!isBlank && <SearchInput value={search} onSearch={setSearch} placeholder="Search by name or email" />}
+      {!isBlank && <SearchInput value={search} onSearch={setSearch} placeholder={tr('Search by name or email')} />}
       <DataTable
         countKey={search ? undefined : 'customers'}
         columns={columns}
@@ -70,11 +71,11 @@ export function CustomerList() {
         rowLink={(c) => ({ to: '/admin/customers/$id', params: { id: c.id } })}
         isPending={isPending}
         error={error}
-        empty={`No customers match “${search}”.`}
+        empty={tr('No customers match “{search}”.', { search })}
         blank={
           search ? undefined : (
-            <EmptyState icon={UsersIcon} title="Add your first customer" action={<NewCustomerButton />}>
-              Customers are added when they check out or sign up, or you can add them yourself.
+            <EmptyState icon={UsersIcon} title={tr('Add your first customer')} action={<NewCustomerButton />}>
+              {tr('Customers are added when they check out or sign up, or you can add them yourself.')}
             </EmptyState>
           )
         }
@@ -96,12 +97,12 @@ function NewCustomerButton() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        New customer
+        {tr('New customer')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New customer</DialogTitle>
-          <DialogDescription>Customers placing orders at checkout are added automatically.</DialogDescription>
+          <DialogTitle>{tr('New customer')}</DialogTitle>
+          <DialogDescription>{tr('Customers placing orders at checkout are added automatically.')}</DialogDescription>
         </DialogHeader>
         <CustomerForm
           onSaved={(customer) => {

@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { cn } from 'cn'
+import { trError } from '@/lib/server-errors'
 import { tr } from '@/lib/tr'
 
 export type ImportOutcome = { imported: number; skipped?: number; errors: string[] }
@@ -38,7 +39,7 @@ export async function createEach<T>(
         outcome.imported++
       } catch (error) {
         if (error instanceof ORPCError && error.code === 'CONFLICT') outcome.skipped = (outcome.skipped ?? 0) + 1
-        else outcome.errors.push(`${label(item)}: ${error instanceof Error ? error.message : 'Import failed'}`)
+        else outcome.errors.push(`${label(item)}: ${error instanceof Error ? error.message : tr('Import failed')}`)
       }
     },
     onProgress,
@@ -163,12 +164,12 @@ export function ExportDialog({
     setBusy(true)
     try {
       const { csv, count } = await build()
-      if (!count) throw new Error(`There are no ${noun} to export yet.`)
+      if (!count) throw new Error(tr('There are no {noun} to export yet.', { noun: tr(noun) }))
       downloadCsv(csv, filename)
-      toast.success(`Exported ${count} ${noun}`)
+      toast.success(tr('Exported {count} {noun}', { count, noun: tr(noun) }))
       setOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : `Could not export ${noun}.`)
+      toast.error(error instanceof Error ? error.message : tr('Could not export {noun}.', { noun: tr(noun) }))
     } finally {
       setBusy(false)
     }
@@ -192,10 +193,10 @@ export function ExportDialog({
         {children}
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={busy} onClick={() => void download()}>
-            {busy ? 'Preparing export…' : 'Download CSV'}
+            {busy ? tr('Preparing…') : tr('Download CSV')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -245,7 +246,10 @@ export function ImportDialog<T>({
     try {
       return { items: parse(file.text), error: null }
     } catch (error) {
-      return { items: [] as T[], error: error instanceof Error ? error.message : 'Could not read this CSV.' }
+      return {
+        items: [] as T[],
+        error: error instanceof Error ? trError(error.message) : tr('Could not read this CSV.'),
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file, resetKey])
@@ -262,7 +266,7 @@ export function ImportDialog<T>({
     if (!selected) return
     setOutcome(null)
     if (selected.size > 25 * 1024 * 1024) {
-      toast.error('This file is larger than 25 MB.')
+      toast.error(tr('This file is larger than 25 MB.'))
       return
     }
     setFile({ name: selected.name, text: await selected.text() })
@@ -275,10 +279,11 @@ export function ImportDialog<T>({
       setOutcome(result)
       if (result.imported) {
         await onFinished()
-        if (!result.errors.length) toast.success(`${result.imported} ${noun} imported`)
+        if (!result.errors.length)
+          toast.success(tr('{count} {noun} imported', { count: result.imported, noun: tr(noun) }))
       }
     } catch (error) {
-      setOutcome({ imported: 0, errors: [error instanceof Error ? error.message : 'Import failed.'] })
+      setOutcome({ imported: 0, errors: [error instanceof Error ? trError(error.message) : tr('Import failed')] })
     } finally {
       setProgress(null)
     }
@@ -315,12 +320,14 @@ export function ImportDialog<T>({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{file.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {parsed?.error ? 'Needs attention' : `${items.length} ${noun} ready to import`}
+                      {parsed?.error
+                        ? tr('Needs attention')
+                        : tr('{count} {noun} ready to import', { count: items.length, noun: tr(noun) })}
                     </p>
                   </div>
                   <Button variant="ghost" size="icon-sm" disabled={busy} onClick={reset}>
                     <XIcon />
-                    <span className="sr-only">Remove file</span>
+                    <span className="sr-only">{tr('Remove file')}</span>
                   </Button>
                 </div>
               ) : (
@@ -343,8 +350,8 @@ export function ImportDialog<T>({
                   )}
                 >
                   <UploadIcon className="size-6 text-muted-foreground" />
-                  <span className="text-sm font-medium">Drop a CSV file here, or click to browse</span>
-                  <span className="text-xs text-muted-foreground px-4">{hint ?? 'Up to 25 MB'}</span>
+                  <span className="text-sm font-medium">{tr('Choose a CSV file, or drop it here')}</span>
+                  <span className="text-xs text-muted-foreground px-4">{hint ?? tr('Up to 25 MB')}</span>
                 </button>
               )}
               <input
@@ -367,7 +374,7 @@ export function ImportDialog<T>({
                       <tr>
                         {previewHeaders.map((header) => (
                           <th key={header} className="px-3 py-2 font-medium">
-                            {header}
+                            {tr(header)}
                           </th>
                         ))}
                       </tr>
@@ -386,7 +393,7 @@ export function ImportDialog<T>({
                   </table>
                   {items.length > 50 && (
                     <p className="border-t p-2 text-center text-xs text-muted-foreground">
-                      Showing the first 50 of {items.length} {noun}.
+                      {tr('Showing the first 50 of {total} {noun}.', { total: items.length, noun: tr(noun) })}
                     </p>
                   )}
                 </div>
@@ -403,7 +410,11 @@ export function ImportDialog<T>({
                     <div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Importing {progress} of {items.length} {noun}… keep this window open.
+                    {tr('Importing {done} of {total} {noun}… keep this window open.', {
+                      done: progress,
+                      total: items.length,
+                      noun: tr(noun),
+                    })}
                   </p>
                 </div>
               )}
@@ -414,7 +425,7 @@ export function ImportDialog<T>({
           {outcome ? (
             <>
               <Button variant="outline" onClick={reset}>
-                Import another file
+                {tr('Import another file')}
               </Button>
               <Button
                 onClick={() => {
@@ -422,7 +433,7 @@ export function ImportDialog<T>({
                   reset()
                 }}
               >
-                Done
+                {tr('Done')}
               </Button>
             </>
           ) : (
@@ -435,10 +446,14 @@ export function ImportDialog<T>({
                   reset()
                 }}
               >
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button disabled={!items.length || busy} onClick={() => void start()}>
-                {busy ? 'Importing…' : items.length ? `Import ${items.length} ${noun}` : 'Import'}
+                {busy
+                  ? tr('Importing…')
+                  : items.length
+                    ? tr('Import {count} {noun}', { count: items.length, noun: tr(noun) })
+                    : tr('Import')}
               </Button>
             </>
           )}
@@ -464,13 +479,14 @@ function ImportSummary({ outcome, noun }: { outcome: ImportOutcome; noun: string
           <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-emerald-600" />
         )}
         <div className="text-sm">
-          <p className="font-medium">
-            {outcome.imported} {noun} imported
-          </p>
+          <p className="font-medium">{tr('{count} {noun} imported', { count: outcome.imported, noun: tr(noun) })}</p>
           <p className="text-muted-foreground">
-            {[outcome.skipped ? `${outcome.skipped} skipped (already exist)` : '', failed ? `${failed} failed` : '']
+            {[
+              outcome.skipped ? tr('{count} skipped (already there)', { count: outcome.skipped }) : '',
+              failed ? tr('{count} failed', { count: failed }) : '',
+            ]
               .filter(Boolean)
-              .join(' · ') || 'Everything in the file was imported.'}
+              .join(' · ') || tr('Everything in the file was imported.')}
           </p>
         </div>
       </div>

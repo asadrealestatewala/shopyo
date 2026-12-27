@@ -100,7 +100,8 @@ export function LiquidEditor({ value, onChange, onSave, line, readOnly = false }
 
   // Positioned, so long lines can't widen the page (they scroll inside the editor)
   return (
-    <div className="relative h-full">
+    // Code reads left to right in every language
+    <div dir="ltr" className="relative h-full">
       <div ref={parent} className="absolute inset-0" />
     </div>
   )

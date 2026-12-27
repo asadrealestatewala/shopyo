@@ -24,6 +24,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { CollectionFields, useCollectionForm } from '../collection-fields'
+import { tr } from '@/lib/tr'
 
 type Collection = Outputs['admin']['collections']['get']
 
@@ -50,7 +51,7 @@ export function CollectionDetail({ id }: { id: string }) {
       </div>
     )
   }
-  if (collection.error) return <LoadError error={collection.error} noun="Collection" back={back} />
+  if (collection.error) return <LoadError error={collection.error} noun={tr('Collection')} back={back} />
   // key: fresh form defaults if another collection loads into this view
   return <CollectionEditor key={collection.data.id} collection={collection.data} />
 }
@@ -72,7 +73,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
       // The page reads the collection through `get`, so refetch it along with the list
       await queryClient.invalidateQueries({ queryKey: orpc.admin.collections.key() })
       form.reset(toValues(saved))
-      toast.success('Collection saved')
+      toast.success(tr('Collection saved'))
     } catch (error) {
       setServerError(form, error, { CONFLICT: 'slug' })
     }
@@ -83,7 +84,11 @@ function CollectionEditor({ collection }: { collection: Collection }) {
       <PageHeader
         back={back}
         title={collection.title}
-        description={<span className="font-mono">/{collection.slug}</span>}
+        description={
+          <bdi dir="ltr" className="font-mono">
+            /{collection.slug}
+          </bdi>
+        }
         actions={<DeleteCollection collection={collection} />}
       />
 
@@ -127,7 +132,7 @@ function CollectionProducts({ collectionId }: { collectionId: string }) {
         queryClient.invalidateQueries({ queryKey: orpc.admin.products.key() }),
       ])
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Something went wrong')
+      toast.error(error instanceof Error ? error.message : tr('Something went wrong'))
     }
   }
 
@@ -137,17 +142,19 @@ function CollectionProducts({ collectionId }: { collectionId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Products</CardTitle>
+        <CardTitle>{tr('Products')}</CardTitle>
         <CardDescription>
-          {members.data ? `${members.data.length} in this collection.` : 'Products shown together in your store.'}
+          {members.data
+            ? tr('{count} in this collection.', { count: members.data.length })
+            : tr('Products shown together in your store.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <SearchInput value={search} onSearch={setSearch} placeholder="Search products to add" />
+          <SearchInput value={search} onSearch={setSearch} placeholder={tr('Search products to add')} />
           {search !== '' &&
             (results.isPending ? (
-              <p className="text-sm text-muted-foreground">Searching…</p>
+              <p className="text-sm text-muted-foreground">{tr('Searching…')}</p>
             ) : matches.length ? (
               <ul className="divide-y rounded-lg border">
                 {matches.map((p) => (
@@ -164,18 +171,18 @@ function CollectionProducts({ collectionId }: { collectionId: string }) {
                       onClick={() => run(() => add.mutateAsync({ id: collectionId, productId: p.id }))}
                     >
                       <PlusIcon />
-                      Add
+                      {tr('Add')}
                     </Button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No other products match “{search}”.</p>
+              <p className="text-sm text-muted-foreground">{tr('No other products match “{search}”.', { search })}</p>
             ))}
         </div>
 
         {members.isPending ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{tr('Loading…')}</p>
         ) : members.data?.length ? (
           <ul className="space-y-1">
             {members.data.map((p) => (
@@ -188,7 +195,7 @@ function CollectionProducts({ collectionId }: { collectionId: string }) {
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Remove ${p.title}`}
+                  aria-label={tr('Remove {title}', { title: p.title })}
                   disabled={remove.isPending}
                   onClick={() => run(() => remove.mutateAsync({ id: collectionId, productId: p.id }))}
                 >
@@ -198,7 +205,7 @@ function CollectionProducts({ collectionId }: { collectionId: string }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No products in this collection yet.</p>
+          <p className="text-sm text-muted-foreground">{tr('No products in this collection yet.')}</p>
         )}
       </CardContent>
     </Card>
@@ -211,8 +218,8 @@ function CollectionChannels({ collection }: { collection: Collection }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sales channels</CardTitle>
-        <CardDescription>Where this collection is shown.</CardDescription>
+        <CardTitle>{tr('Sales channels')}</CardTitle>
+        <CardDescription>{tr('Where this collection is shown.')}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChannelPicker
@@ -227,7 +234,7 @@ function CollectionChannels({ collection }: { collection: Collection }) {
               })
               await queryClient.invalidateQueries({ queryKey: orpc.admin.collections.key() })
             } catch (error) {
-              toast.error(error instanceof Error ? error.message : 'Could not save sales channels')
+              toast.error(error instanceof Error ? error.message : tr('Could not save sales channels'))
             }
           }}
         />
@@ -246,10 +253,10 @@ function DeleteCollection({ collection }: { collection: Collection }) {
     try {
       await remove.mutateAsync({ id: collection.id })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.collections.key() })
-      toast.success('Collection deleted')
+      toast.success(tr('Collection deleted'))
       await navigate({ to: '/admin/collections' })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not delete the collection')
+      toast.error(error instanceof Error ? error.message : tr('Could not delete the collection'))
       setOpen(false)
     }
   }
@@ -257,20 +264,20 @@ function DeleteCollection({ collection }: { collection: Collection }) {
   return (
     <>
       <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
-        Delete
+        {tr('Delete')}
       </Button>
       <Dialog open={open} onOpenChange={(next) => !remove.isPending && setOpen(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete “{collection.title}”?</DialogTitle>
-            <DialogDescription>Deleting a collection does not delete its products.</DialogDescription>
+            <DialogTitle>{tr('Delete “{title}”?', { title: collection.title })}</DialogTitle>
+            <DialogDescription>{tr('Deleting a collection does not delete its products.')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" disabled={remove.isPending} onClick={() => setOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => void onDelete()}>
-              {remove.isPending ? 'Deleting…' : 'Delete'}
+              {remove.isPending ? tr('Deleting…') : tr('Delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

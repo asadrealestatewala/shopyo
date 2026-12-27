@@ -13,6 +13,8 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { LoadError } from '@/components/not-found'
+import { tr } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 type Notification = Outputs['admin']['notifications']['get']['notification']
 type Template = Outputs['admin']['notifications']['get']
@@ -56,8 +58,8 @@ export function NotificationEditor({ notification }: { notification: Notificatio
     return (
       <LoadError
         error={error}
-        noun="Notification"
-        back={{ to: '/admin/settings/notifications', label: 'Notifications' }}
+        noun={tr('Notification')}
+        back={{ to: '/admin/settings/notifications', label: tr('Notifications') }}
       />
     )
   }
@@ -99,9 +101,12 @@ function Editor({ template }: { template: Template }) {
   const save = async () => {
     if (!dirty || update.isPending) return
     try {
-      stored(await update.mutateAsync({ notification, subject, body }), `${template.title} saved`)
+      stored(
+        await update.mutateAsync({ notification, subject, body }),
+        tr('{name} saved', { name: tr(template.title) }),
+      )
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save')
+      toast.error(error instanceof Error ? error.message : tr('Could not save'))
     }
   }
 
@@ -111,18 +116,18 @@ function Editor({ template }: { template: Template }) {
       setSubject(next.subject)
       setBody(next.body)
       setGeneration((g) => g + 1)
-      stored(next, `${template.title} is back to the default`)
+      stored(next, tr('{name} is back to the default', { name: tr(template.title) }))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not revert')
+      toast.error(error instanceof Error ? error.message : tr('Could not revert'))
     }
   }
 
   const sendTest = async () => {
     try {
       const { to } = await test.mutateAsync({ notification, subject, body })
-      toast.success(`Test email sent to ${to}`)
+      toast.success(tr('Test email sent to {to}', { to }))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not send')
+      toast.error(error instanceof Error ? error.message : tr('Could not send'))
     }
   }
 
@@ -131,27 +136,27 @@ function Editor({ template }: { template: Template }) {
   return (
     <>
       <PageHeader
-        back={{ to: '/admin/settings/notifications', label: 'Notifications' }}
+        back={{ to: '/admin/settings/notifications', label: tr('Notifications') }}
         title={
           <span className="flex items-center gap-2">
-            {template.title}
-            {template.customized && !dirty && <Badge variant="secondary">Edited</Badge>}
-            {dirty && <Badge variant="outline">Unsaved</Badge>}
+            {tr(template.title)}
+            {template.customized && !dirty && <Badge variant="secondary">{tr('Edited')}</Badge>}
+            {dirty && <Badge variant="outline">{tr('Unsaved')}</Badge>}
           </span>
         }
-        description={template.description}
+        description={tr(template.description)}
         actions={
           <div className="flex flex-wrap gap-2">
             {!isDefault && (
               <Button variant="ghost" disabled={revert.isPending} onClick={() => void revertToDefault()}>
-                Revert to default
+                {tr('Revert to default')}
               </Button>
             )}
             <Button variant="outline" disabled={test.isPending || Boolean(problem)} onClick={() => void sendTest()}>
-              {test.isPending ? 'Sending…' : 'Send test to me'}
+              {test.isPending ? tr('Sending…') : tr('Send test to me')}
             </Button>
             <Button disabled={!dirty || update.isPending} onClick={() => void save()}>
-              {update.isPending ? 'Saving…' : 'Save'}
+              {update.isPending ? tr('Saving…') : tr('Save')}
             </Button>
           </div>
         }
@@ -161,7 +166,7 @@ function Editor({ template }: { template: Template }) {
         <CardContent className="space-y-4">
           {!isLayout && (
             <div className="space-y-2">
-              <Label htmlFor="notification-subject">Subject</Label>
+              <Label htmlFor="notification-subject">{tr('Subject')}</Label>
               <Input
                 id="notification-subject"
                 value={subject}
@@ -171,7 +176,7 @@ function Editor({ template }: { template: Template }) {
             </div>
           )}
           <div className="space-y-2">
-            <Label>{isLayout ? 'Layout (HTML)' : 'Body (HTML)'}</Label>
+            <Label>{isLayout ? tr('Layout (HTML)') : tr('Body (HTML)')}</Label>
             <div className="h-[28rem] overflow-hidden rounded-lg shadow-field focus-within:ring-3 focus-within:ring-ring/50">
               <LiquidEditor key={generation} value={body} onChange={setBody} onSave={() => void save()} line={line} />
             </div>
@@ -180,7 +185,7 @@ function Editor({ template }: { template: Template }) {
             <p className="text-sm text-destructive">
               {problem.line ? (
                 <button type="button" className="underline" onClick={() => setLine(problem.line)}>
-                  Line {problem.line}
+                  {tr('Line {line}', { line: problem.line })}
                 </button>
               ) : null}
               {problem.line ? ': ' : ''}
@@ -188,18 +193,21 @@ function Editor({ template }: { template: Template }) {
             </p>
           )}
           <details className="text-sm">
-            <summary className="cursor-pointer text-muted-foreground">Variables you can use</summary>
+            <summary className="cursor-pointer text-muted-foreground">{tr('Variables you can use')}</summary>
             <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
               {VARIABLES.map(([name, description]) => (
                 <div key={name} className="contents">
-                  <dt className="font-mono text-xs break-words">{name}</dt>
-                  <dd className="text-muted-foreground">{description}</dd>
+                  <dt dir="ltr" className="text-start font-mono text-xs break-words">
+                    {name}
+                  </dt>
+                  <dd className="text-muted-foreground">{tr(description)}</dd>
                 </div>
               ))}
             </dl>
             <p className="mt-2 text-muted-foreground">
-              Output is HTML-escaped. Filters: <code>money</code>, <code>pluralize</code>, <code>newline_to_br</code>,
-              and Liquid’s standard ones like <code>date</code> and <code>default</code>.
+              {trParts(tr('Output is HTML-escaped. You can use {filters}, and Liquid’s standard filters.'), {
+                filters: <code dir="ltr">money, pluralize, newline_to_br, date, default</code>,
+              })}
             </p>
           </details>
         </CardContent>
@@ -207,13 +215,13 @@ function Editor({ template }: { template: Template }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Preview</CardTitle>
+          <CardTitle>{tr('Preview')}</CardTitle>
           <CardDescription>
-            {preview.data?.sample === false ? 'With your latest order.' : 'With a sample order.'}
+            {preview.data?.sample === false ? tr('With your latest order.') : tr('With a sample order.')}
             {!isLayout && preview.data?.subject ? (
               <>
                 {' '}
-                Subject: <span className="text-foreground">{preview.data.subject}</span>
+                {tr('Subject:')} <bdi className="text-foreground">{preview.data.subject}</bdi>
               </>
             ) : null}
           </CardDescription>
@@ -222,7 +230,7 @@ function Editor({ template }: { template: Template }) {
           {preview.data ? (
             // No scripts or same-origin access: the preview is only looked at
             <iframe
-              title="Email preview"
+              title={tr('Email preview')}
               sandbox=""
               srcDoc={preview.data.html}
               className="h-[40rem] w-full rounded-lg bg-white shadow-field"

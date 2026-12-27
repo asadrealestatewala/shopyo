@@ -18,9 +18,11 @@ function ImportSettingsPage() {
       <PageHeader title={tr('Import a store')} />
       <Card>
         <CardHeader>
-          <CardTitle>Import a Shopify or WooCommerce store</CardTitle>
+          <CardTitle>{tr('Import a Shopify or WooCommerce store')}</CardTitle>
           <CardDescription>
-            Paste the address of a store and its products, collections, menus and usual pages are added to this shop.
+            {tr(
+              'Paste the address of a store and its products, collections, menus and usual pages are added to this shop.',
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>

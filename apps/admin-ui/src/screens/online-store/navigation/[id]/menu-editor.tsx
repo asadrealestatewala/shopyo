@@ -46,6 +46,8 @@ import {
 } from '../menu-items'
 import { LinkLabel, MenuItemDialog } from './menu-item-dialog'
 import { LoadError } from '@/components/not-found'
+import { tr } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 const back = { to: '/admin/online-store/navigation', label: 'Navigation' } as const
 
@@ -74,7 +76,7 @@ export function MenuEditor({ id }: { id: string }) {
       setDraft({ title: saved.title, handle: saved.handle, items: saved.items })
       queryClient.setQueryData(orpc.admin.menus.get.queryKey({ input: { id } }), saved)
       await queryClient.invalidateQueries({ queryKey: orpc.admin.menus.list.key() })
-      toast.success('Menu saved')
+      toast.success(tr('Menu saved'))
     },
     onError: (e) => {
       if (e instanceof ORPCError && e.code === 'CONFLICT') setHandleError(e.message)
@@ -86,14 +88,20 @@ export function MenuEditor({ id }: { id: string }) {
     mutationFn: () => client.admin.menus.delete({ id }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: orpc.admin.menus.key() })
-      toast.success('Menu deleted')
+      toast.success(tr('Menu deleted'))
       navigate({ to: back.to })
     },
     onError: (e) => toast.error(e.message),
   })
 
   if (error) {
-    return <LoadError error={error} noun="Menu" back={{ to: '/admin/online-store/navigation', label: 'Navigation' }} />
+    return (
+      <LoadError
+        error={error}
+        noun={tr('Menu')}
+        back={{ to: '/admin/online-store/navigation', label: tr('Navigation') }}
+      />
+    )
   }
   if (!menu || !draft) return <Skeleton className="h-96 w-full" />
 
@@ -104,11 +112,11 @@ export function MenuEditor({ id }: { id: string }) {
     <div className="space-y-4">
       <PageHeader
         back={back}
-        title={draft.title || 'Menu'}
+        title={draft.title || tr('Menu')}
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-              Delete
+              {tr('Delete')}
             </Button>
           </>
         }
@@ -128,11 +136,11 @@ export function MenuEditor({ id }: { id: string }) {
         <CardContent>
           <FieldGroup className="grid gap-4 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor={titleId}>Name</FieldLabel>
+              <FieldLabel htmlFor={titleId}>{tr('Name')}</FieldLabel>
               <Input id={titleId} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
             </Field>
             <Field data-invalid={!!handleError || undefined}>
-              <FieldLabel htmlFor={handleId}>Handle</FieldLabel>
+              <FieldLabel htmlFor={handleId}>{tr('Handle')}</FieldLabel>
               <Input
                 id={handleId}
                 className="font-mono"
@@ -146,7 +154,7 @@ export function MenuEditor({ id }: { id: string }) {
               {handleError ? (
                 <FieldError>{handleError}</FieldError>
               ) : (
-                <FieldDescription>What storefronts ask for, e.g. main-menu</FieldDescription>
+                <FieldDescription>{tr('What storefronts ask for, e.g. main-menu')}</FieldDescription>
               )}
             </Field>
           </FieldGroup>
@@ -155,8 +163,8 @@ export function MenuEditor({ id }: { id: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Menu items</CardTitle>
-          <CardDescription>Up to 3 levels. Indent an item to put it under the one above.</CardDescription>
+          <CardTitle>{tr('Menu items')}</CardTitle>
+          <CardDescription>{tr('Up to 3 levels. Indent an item to put it under the one above.')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           {draft.items.length ? (
@@ -169,11 +177,11 @@ export function MenuEditor({ id }: { id: string }) {
               onAddChild={(path) => setDialog({ addTo: path })}
             />
           ) : (
-            <p className="py-6 text-center text-sm text-muted-foreground">This menu has no items yet.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">{tr('This menu has no items yet.')}</p>
           )}
           <Button variant="outline" size="sm" onClick={() => setDialog({ addTo: [] })}>
             <PlusIcon />
-            Add menu item
+            {tr('Add menu item')}
           </Button>
         </CardContent>
       </Card>
@@ -194,15 +202,17 @@ export function MenuEditor({ id }: { id: string }) {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete {menu.title}?</DialogTitle>
+            <DialogTitle>{tr('Delete {title}?', { title: menu.title })}</DialogTitle>
             <DialogDescription>
-              Storefronts asking for <code className="font-mono">{menu.handle}</code> won&apos;t find it anymore.
+              {trParts(tr("Storefronts asking for {handle} won't find it anymore."), {
+                handle: <code className="font-mono">{menu.handle}</code>,
+              })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>{tr('Cancel')}</DialogClose>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              Delete menu
+              {tr('Delete menu')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -231,8 +241,15 @@ function ItemTree({
     <ul className={parent.length ? 'mt-2 space-y-2 border-s ps-4' : 'space-y-2'}>
       {items.map((item, i) => {
         const path = [...parent, i]
-        const action = (label: string, icon: React.ReactNode, onClick: () => void, disabled = false) => (
-          <Button variant="ghost" size="icon-sm" aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+        const action = (text: string, icon: React.ReactNode, onClick: () => void, disabled = false) => (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={tr(text)}
+            title={tr(text)}
+            disabled={disabled}
+            onClick={onClick}
+          >
             {icon}
           </Button>
         )

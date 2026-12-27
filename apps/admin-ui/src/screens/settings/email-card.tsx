@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Settings = Outputs['admin']['email']['get']
 type TestResult = Outputs['admin']['email']['test']
@@ -152,10 +153,8 @@ export function EmailCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Email</CardTitle>
-        <CardDescription>
-          Messages go out from your own address through an email provider.
-        </CardDescription>
+        <CardTitle>{tr('Email')}</CardTitle>
+        <CardDescription>{tr('Messages go out from your own address through an email provider.')}</CardDescription>
       </CardHeader>
       <CardContent>
         {settings ? (
@@ -208,7 +207,10 @@ function EmailForm({ settings }: { settings: Settings }) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      saved(await update.mutateAsync({ provider: 'smtp', smtp: values }), `Email is sent through ${values.host}`)
+      saved(
+        await update.mutateAsync({ provider: 'smtp', smtp: values }),
+        tr('Email is sent through {host}', { host: values.host }),
+      )
       setTestResult(null)
     } catch (error) {
       setServerError(form, error)
@@ -217,9 +219,9 @@ function EmailForm({ settings }: { settings: Settings }) {
 
   const turnOff = async () => {
     try {
-      saved(await update.mutateAsync({ provider: 'off' }), 'Email is off')
+      saved(await update.mutateAsync({ provider: 'off' }), tr('Email is off'))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save')
+      toast.error(error instanceof Error ? error.message : tr('Could not save'))
     }
   }
 
@@ -231,14 +233,20 @@ function EmailForm({ settings }: { settings: Settings }) {
 
   const providerSelect = (
     <Field>
-      <FieldLabel>Send email</FieldLabel>
-      <ProviderPicker options={providerOptions} value={choice} onChange={choose} />
+      <FieldLabel>{tr('Send email')}</FieldLabel>
+      <ProviderPicker
+        options={providerOptions.map((o) => ({ ...o, label: tr(o.label) }))}
+        value={choice}
+        onChange={choose}
+      />
       <FieldDescription>
         {enabled
-          ? preset.help
+          ? tr(preset.help)
           : settings.platform
-            ? 'Shopyo sends your order emails and customer sign-in codes for you, up to 100 a day. Replies come to you. Connect your own email to send from your own address, and to send reminders.'
-            : 'Nothing is sent. Confirm your email address and Shopyo will send your order emails for you.'}
+            ? tr(
+                'Shopyo sends your order emails and customer sign-in codes for you, up to 100 a day. Replies come to you. Connect your own email to send from your own address, and to send reminders.',
+              )
+            : tr('Nothing is sent. Confirm your email address and Shopyo will send your order emails for you.')}
       </FieldDescription>
     </Field>
   )
@@ -257,10 +265,10 @@ function EmailForm({ settings }: { settings: Settings }) {
                 setEnabled(true)
               }}
             >
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button type="button" disabled={update.isPending} onClick={() => void turnOff()}>
-              {update.isPending ? 'Saving…' : 'Save'}
+              {update.isPending ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}
@@ -278,24 +286,26 @@ function EmailForm({ settings }: { settings: Settings }) {
         <TextField
           control={form.control}
           name="fromEmail"
-          label="From address"
+          label={tr('From address')}
           type="email"
           placeholder="orders@yourshop.com"
-          description="Use an address on a domain you've verified with the provider, or messages may land in spam."
+          description={tr(
+            "Use an address on a domain you've verified with the provider, or messages may land in spam.",
+          )}
           autoComplete="off"
         />
         <TextField
           control={form.control}
           name="fromName"
-          label="From name"
-          placeholder="Acme Store"
-          description="The sender name customers see in their inbox."
+          label={tr('From name')}
+          placeholder={tr('Acme Store')}
+          description={tr('The sender name customers see in their inbox.')}
           autoComplete="off"
         />
         <TextField
           control={form.control}
           name="host"
-          label="SMTP host"
+          label={tr('SMTP host')}
           placeholder="smtp.example.com"
           disabled={!preset.hostEditable}
           autoComplete="off"
@@ -303,27 +313,27 @@ function EmailForm({ settings }: { settings: Settings }) {
         <IntegerField
           control={form.control}
           name="port"
-          label="Port"
+          label={tr('Port')}
           min={1}
           disabled={!isOther}
-          description="465 uses TLS from the start; other ports switch to TLS before logging in."
+          description={tr('465 uses TLS from the start; other ports switch to TLS before logging in.')}
         />
         <TextField
           control={form.control}
           name="username"
-          label="Username"
-          placeholder={preset.usernamePlaceholder}
+          label={tr('Username')}
+          placeholder={preset.usernamePlaceholder && tr(preset.usernamePlaceholder)}
           disabled={Boolean(preset.username)}
           autoComplete="off"
         />
         <TextField
           control={form.control}
           name="password"
-          label={preset.passwordLabel}
+          label={tr(preset.passwordLabel)}
           type="password"
           autoComplete="new-password"
-          placeholder={hasPassword ? 'Saved. Leave empty to keep it' : undefined}
-          description="Stored encrypted. It's never shown again."
+          placeholder={hasPassword ? tr('Saved. Leave empty to keep it') : undefined}
+          description={tr("Stored encrypted. It's never shown again.")}
         />
 
         {testResult && (
@@ -336,7 +346,7 @@ function EmailForm({ settings }: { settings: Settings }) {
                   <XIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
                 )}
                 <span>
-                  {stepLabels[s.step]}
+                  {tr(stepLabels[s.step] ?? s.step)}
                   {s.error && <span className="block text-muted-foreground">{s.error}</span>}
                 </span>
               </li>
@@ -356,14 +366,14 @@ function EmailForm({ settings }: { settings: Settings }) {
                 setTestResult(null)
               }}
             >
-              Cancel
+              {tr('Cancel')}
             </Button>
           )}
           <Button type="button" variant="outline" disabled={busy} onClick={() => void runTest()}>
-            {test.isPending ? 'Sending…' : 'Send test email'}
+            {test.isPending ? tr('Sending…') : tr('Send test email')}
           </Button>
           <Button type="submit" disabled={busy || (settings.provider === 'smtp' && !isDirty)}>
-            {isSubmitting ? 'Checking and saving…' : 'Save'}
+            {isSubmitting ? tr('Checking and saving…') : tr('Save')}
           </Button>
         </Field>
       </FieldGroup>

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { discountCreateInput } from '@shopnex/pricing/contract'
 import { type DiscountType } from '@shopnex/pricing/schema'
-import { describeDiscount } from '@shopnex/pricing/calculate'
 import { DataTable, columnHelper } from '@/components/admin/data-table'
 import {
   CheckboxField,
@@ -37,6 +36,7 @@ import { orpc, type Outputs } from '@/lib/orpc'
 import { client } from '@/lib/orpc'
 import { ImportDiscountsDialog } from './import-discounts'
 import { ExportDiscountsDialog } from './export-discounts'
+import { tr } from '@/lib/tr'
 
 type Discount = Outputs['admin']['discounts']['list'][number]
 
@@ -46,14 +46,19 @@ const typeOptions: { value: DiscountType; label: string }[] = [
   { value: 'free_shipping', label: 'Free shipping' },
 ]
 
+function discountText(d: Discount, money: (cents: number) => string) {
+  if (d.type === 'free_shipping') return tr('Free shipping')
+  return tr('{amount} off', { amount: d.type === 'percentage' ? `${d.value}%` : money(d.value) })
+}
+
 // Shopify-style status, derived from the switch, the dates and usage
 function status(d: Discount): { label: string; variant: 'default' | 'secondary' | 'outline' } {
   const now = new Date()
-  if (!d.active) return { label: 'Inactive', variant: 'outline' }
-  if (d.endsAt && new Date(d.endsAt) <= now) return { label: 'Expired', variant: 'outline' }
-  if (d.usageLimit != null && d.usageCount >= d.usageLimit) return { label: 'Used up', variant: 'outline' }
-  if (d.startsAt && new Date(d.startsAt) > now) return { label: 'Scheduled', variant: 'secondary' }
-  return { label: 'Active', variant: 'default' }
+  if (!d.active) return { label: tr('Inactive'), variant: 'outline' }
+  if (d.endsAt && new Date(d.endsAt) <= now) return { label: tr('Expired'), variant: 'outline' }
+  if (d.usageLimit != null && d.usageCount >= d.usageLimit) return { label: tr('Used up'), variant: 'outline' }
+  if (d.startsAt && new Date(d.startsAt) > now) return { label: tr('Scheduled'), variant: 'secondary' }
+  return { label: tr('Active'), variant: 'default' }
 }
 
 export function DiscountList({ currency }: { currency: string }) {
@@ -63,7 +68,7 @@ export function DiscountList({ currency }: { currency: string }) {
   const col = columnHelper<Discount>()
   const columns = [
     col.accessor('code', {
-      header: 'Code',
+      header: tr('Code'),
       cell: ({ row: { original: d } }) => {
         const s = status(d)
         return (
@@ -76,19 +81,19 @@ export function DiscountList({ currency }: { currency: string }) {
     }),
     col.display({
       id: 'summary',
-      header: 'Discount',
+      header: tr('Discount'),
       cell: ({ row: { original: d } }) =>
         [
-          describeDiscount(d, money),
-          d.minSubtotalCents != null && `orders from ${money(d.minSubtotalCents)}`,
-          d.oncePerCustomer && 'once per customer',
-          d.endsAt && `until ${formatDate(d.endsAt, 'en')}`,
+          discountText(d, money),
+          d.minSubtotalCents != null && tr('orders from {amount}', { amount: money(d.minSubtotalCents) }),
+          d.oncePerCustomer && tr('once per customer'),
+          d.endsAt && tr('until {date}', { date: formatDate(d.endsAt) }),
         ]
           .filter(Boolean)
           .join(' · '),
     }),
     col.accessor('usageCount', {
-      header: 'Used',
+      header: tr('Used'),
       cell: ({ row: { original: d } }) => (d.usageLimit != null ? `${d.usageCount} / ${d.usageLimit}` : d.usageCount),
       meta: { className: 'text-end tabular-nums' },
     }),
@@ -102,7 +107,7 @@ export function DiscountList({ currency }: { currency: string }) {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Discounts"
+        title={tr('Discounts')}
         actions={
           <div className="flex gap-2">
             <ImportDiscountsDialog currency={currency} />
@@ -121,10 +126,10 @@ export function DiscountList({ currency }: { currency: string }) {
         blank={
           <EmptyState
             icon={TicketPercentIcon}
-            title="Create your first discount"
+            title={tr('Create your first discount')}
             action={<DiscountDialog currency={currency} />}
           >
-            Codes that buyers enter at checkout, one code per order.
+            {tr('Codes that buyers enter at checkout, one code per order.')}
           </EmptyState>
         }
         bulkDelete={{
@@ -189,7 +194,7 @@ function DiscountDialog({ discount, currency }: { discount?: Discount; currency:
       if (discount) await update.mutateAsync({ id: discount.id, ...values })
       else await create.mutateAsync(values)
       await refresh()
-      toast.success(discount ? 'Discount saved' : 'Discount created')
+      toast.success(discount ? tr('Discount saved') : tr('Discount created'))
       setOpen(false)
     } catch (error) {
       setServerError(form, error, { CONFLICT: 'code' })
@@ -200,7 +205,7 @@ function DiscountDialog({ discount, currency }: { discount?: Discount; currency:
     try {
       await remove.mutateAsync({ id: discount!.id })
       await refresh()
-      toast.success('Discount deleted')
+      toast.success(tr('Discount deleted'))
       setOpen(false)
     } catch (error) {
       setServerError(form, error)
@@ -220,21 +225,26 @@ function DiscountDialog({ discount, currency }: { discount?: Discount; currency:
     >
       <DialogTrigger render={<Button variant={discount ? 'ghost' : 'default'} size={discount ? 'sm' : 'default'} />}>
         {discount ? (
-          'Edit'
+          tr('Edit')
         ) : (
           <>
             <PlusIcon />
-            Create discount
+            {tr('Create discount')}
           </>
         )}
       </DialogTrigger>
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{discount ? 'Edit discount' : 'Create discount'}</DialogTitle>
+          <DialogTitle>{discount ? tr('Edit discount') : tr('Create discount')}</DialogTitle>
           <DialogDescription>
             {discount && discount.usageCount > 0
-              ? `Used ${discount.usageCount} time${discount.usageCount === 1 ? '' : 's'}. Orders already placed keep their discount.`
-              : 'Buyers enter the code at checkout.'}
+              ? tr(
+                  discount.usageCount === 1
+                    ? 'Used once. Orders already placed keep their discount.'
+                    : 'Used {count} times. Orders already placed keep their discount.',
+                  { count: discount.usageCount },
+                )
+              : tr('Buyers enter the code at checkout.')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
@@ -242,50 +252,55 @@ function DiscountDialog({ discount, currency }: { discount?: Discount; currency:
             <TextField
               control={form.control}
               name="code"
-              label="Code"
+              label={tr('Code')}
               placeholder="SUMMER20"
               autoComplete="off"
-              description="Not case-sensitive."
+              description={tr('Not case-sensitive.')}
             />
-            <SelectField control={form.control} name="type" label="Type" options={typeOptions} />
+            <SelectField
+              control={form.control}
+              name="type"
+              label={tr('Type')}
+              options={typeOptions.map((o) => ({ ...o, label: tr(o.label) }))}
+            />
             {type === 'percentage' && (
-              <IntegerField control={form.control} name="value" label="Percentage" min={1} placeholder="10" />
+              <IntegerField control={form.control} name="value" label={tr('Percentage')} min={1} placeholder="10" />
             )}
             {type === 'fixed_amount' && (
-              <MoneyField control={form.control} name="value" label="Amount" currency={currency} />
+              <MoneyField control={form.control} name="value" label={tr('Amount')} currency={currency} />
             )}
             <MoneyField
               control={form.control}
               name="minSubtotalCents"
-              label="Minimum subtotal (optional)"
+              label={tr('Minimum subtotal (optional)')}
               currency={currency}
               nullable
             />
             <IntegerField
               control={form.control}
               name="usageLimit"
-              label="Total usage limit (optional)"
+              label={tr('Total usage limit (optional)')}
               min={1}
               nullable
-              description="How many orders can use this code in total."
+              description={tr('How many orders can use this code in total.')}
             />
-            <CheckboxField control={form.control} name="oncePerCustomer" label="Limit to one use per customer" />
+            <CheckboxField control={form.control} name="oncePerCustomer" label={tr('Limit to one use per customer')} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <DateTimeField control={form.control} name="startsAt" label="Starts (optional)" />
-              <DateTimeField control={form.control} name="endsAt" label="Ends (optional)" />
+              <DateTimeField control={form.control} name="startsAt" label={tr('Starts (optional)')} />
+              <DateTimeField control={form.control} name="endsAt" label={tr('Ends (optional)')} />
             </div>
-            <CheckboxField control={form.control} name="active" label="Active" />
+            <CheckboxField control={form.control} name="active" label={tr('Active')} />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-between">
               {discount ? (
                 <Button type="button" variant="ghost" onClick={onDelete} disabled={remove.isPending}>
-                  Delete
+                  {tr('Delete')}
                 </Button>
               ) : (
                 <span />
               )}
               <Button data-ph-capture="save-discount" type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving…' : discount ? 'Save' : 'Create discount'}
+                {form.formState.isSubmitting ? tr('Saving…') : discount ? tr('Save') : tr('Create discount')}
               </Button>
             </Field>
           </FieldGroup>

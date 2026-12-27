@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { orpc } from '@/lib/orpc'
 import { cn } from '@/lib/utils'
 import { newItemId } from '../menu-items'
+import { tr } from '@/lib/tr'
 
 const TYPES: { value: MenuItemType; label: string }[] = [
   { value: 'frontpage', label: 'Home page' },
@@ -21,7 +22,7 @@ const TYPES: { value: MenuItemType; label: string }[] = [
   { value: 'search', label: 'Search' },
   { value: 'http', label: 'Web address' },
 ]
-const typeLabel = (type: MenuItemType) => TYPES.find((t) => t.value === type)!.label
+const typeLabel = (type: MenuItemType) => tr(TYPES.find((t) => t.value === type)!.label)
 
 const useCollections = () => useQuery(orpc.admin.collections.list.queryOptions({ input: { limit: 100, offset: 0 } }))
 const usePages = () => useQuery(orpc.admin.pages.list.queryOptions())
@@ -91,10 +92,10 @@ export function MenuItemDialog({
   function submit(e: React.FormEvent) {
     e.preventDefault()
     const next: Errors = {}
-    if (!title.trim()) next.title = 'Enter a name'
-    if (linksResource(type) && !resourceId) next.resourceId = `Choose a ${type}`
+    if (!title.trim()) next.title = tr('Enter a name')
+    if (linksResource(type) && !resourceId) next.resourceId = tr(`Choose a ${type}`)
     if (type === 'http' && !/^(\/|#|https?:\/\/|mailto:|tel:)/i.test(url.trim())) {
-      next.url = 'Use a path like /about, or a full https:// address'
+      next.url = tr('Use a path like /about, or a full https:// address')
     }
     setErrors(next)
     if (Object.keys(next).length) return
@@ -112,14 +113,14 @@ export function MenuItemDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{item ? 'Edit menu item' : 'Add menu item'}</DialogTitle>
+          <DialogTitle>{item ? tr('Edit menu item') : tr('Add menu item')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit}>
           <FieldGroup>
             <Field>
-              <FieldLabel>Link to</FieldLabel>
+              <FieldLabel>{tr('Link to')}</FieldLabel>
               <Select
-                items={TYPES}
+                items={TYPES.map((t) => ({ value: t.value, label: tr(t.label) }))}
                 value={type}
                 onValueChange={(v) => {
                   setType(v as MenuItemType)
@@ -133,7 +134,7 @@ export function MenuItemDialog({
                 <SelectContent>
                   {TYPES.map((t) => (
                     <SelectItem key={t.value} value={t.value}>
-                      {t.label}
+                      {tr(t.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -144,7 +145,7 @@ export function MenuItemDialog({
             {type === 'page' && <PagePicker value={resourceId} onPick={pick} error={errors.resourceId} />}
             {type === 'http' && (
               <Field data-invalid={!!errors.url || undefined}>
-                <FieldLabel htmlFor={urlId}>Address</FieldLabel>
+                <FieldLabel htmlFor={urlId}>{tr('Address')}</FieldLabel>
                 <Input
                   id={urlId}
                   value={url}
@@ -156,7 +157,7 @@ export function MenuItemDialog({
               </Field>
             )}
             <Field data-invalid={!!errors.title || undefined}>
-              <FieldLabel htmlFor={titleId}>Name</FieldLabel>
+              <FieldLabel htmlFor={titleId}>{tr('Name')}</FieldLabel>
               <Input
                 id={titleId}
                 value={title}
@@ -166,15 +167,15 @@ export function MenuItemDialog({
               {errors.title ? (
                 <FieldError>{errors.title}</FieldError>
               ) : (
-                <FieldDescription>What buyers see</FieldDescription>
+                <FieldDescription>{tr('What buyers see')}</FieldDescription>
               )}
             </Field>
           </FieldGroup>
           <DialogFooter className="mt-6">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
-            <Button type="submit">{item ? 'Done' : 'Add'}</Button>
+            <Button type="submit">{item ? tr('Done') : tr('Add')}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -189,9 +190,9 @@ function CollectionPicker(props: PickerProps) {
   return (
     <ResourceSelect
       {...props}
-      label="Collection"
+      label={tr('Collection')}
       items={data.map((c) => ({ value: c.id, label: c.title }))}
-      placeholder={isPending ? 'Loading…' : data.length ? 'Choose a collection' : 'No collections yet'}
+      placeholder={isPending ? tr('Loading…') : data.length ? tr('Choose a collection') : tr('No collections yet')}
     />
   )
 }
@@ -201,9 +202,14 @@ function PagePicker(props: PickerProps) {
   return (
     <ResourceSelect
       {...props}
-      label="Page"
-      items={data.map((p) => ({ value: p.id, label: p.publishedAt ? p.title : `${p.title} (hidden)` }))}
-      placeholder={isPending ? 'Loading…' : data.length ? 'Choose a page' : 'No pages yet (add them under Pages)'}
+      label={tr('Page')}
+      items={data.map((p) => ({
+        value: p.id,
+        label: p.publishedAt ? p.title : tr('{title} (hidden)', { title: p.title }),
+      }))}
+      placeholder={
+        isPending ? tr('Loading…') : data.length ? tr('Choose a page') : tr('No pages yet (add them under Pages)')
+      }
     />
   )
 }
@@ -254,16 +260,16 @@ function ProductPicker({ value, onPick, error }: PickerProps) {
   )
   return (
     <Field data-invalid={!!error || undefined}>
-      <FieldLabel htmlFor={id}>Product</FieldLabel>
+      <FieldLabel htmlFor={id}>{tr('Product')}</FieldLabel>
       {selected && (
         <p className="text-sm">
-          Selected: <span className="font-medium">{selected.title}</span>
+          {tr('Selected:')} <span className="font-medium">{selected.title}</span>
         </p>
       )}
       <Input
         id={id}
         value={search}
-        placeholder="Search products"
+        placeholder={tr('Search products')}
         aria-invalid={!!error || undefined}
         onChange={(e) => setSearch(e.target.value)}
       />
@@ -284,13 +290,15 @@ function ProductPicker({ value, onPick, error }: PickerProps) {
           </li>
         ))}
         {data && !data.items.length && (
-          <li className="px-3 py-2 text-sm text-muted-foreground">{isFetching ? 'Searching…' : 'No products found'}</li>
+          <li className="px-3 py-2 text-sm text-muted-foreground">
+            {isFetching ? tr('Searching…') : tr('No products found')}
+          </li>
         )}
       </ul>
       {error ? (
         <FieldError>{error}</FieldError>
       ) : (
-        <FieldDescription>Draft and archived products are hidden from the storefront menu</FieldDescription>
+        <FieldDescription>{tr('Draft and archived products are hidden from the storefront menu')}</FieldDescription>
       )}
     </Field>
   )

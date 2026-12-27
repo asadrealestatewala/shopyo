@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ShopnexBrand } from '@/components/admin/shopnex-logo'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { StoreImportPanel } from '@/screens/store-import/store-import-panel'
+import { tr } from '@/lib/tr'
 
 // Onboarding right after sign-up when the visitor came with a store address (/admin/signup?import=<store>): brings the store
 // across, then continues to naming the shop (already filled in from the store).
@@ -22,8 +23,8 @@ function ImportOnboarding() {
         <ShopnexBrand />
         <Card>
           <CardHeader>
-            <CardTitle>Bringing your store across</CardTitle>
-            <CardDescription>Your products, collections and pages, and the look of your shop.</CardDescription>
+            <CardTitle>{tr('Bringing your store across')}</CardTitle>
+            <CardDescription>{tr('Your products, collections and pages, and the look of your shop.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <StoreImportPanel

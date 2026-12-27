@@ -4,6 +4,7 @@ import { FormatSelect, ImportDialog, createEach, platformOptions } from '@/compo
 import { parseCsv, requireColumns } from '@/lib/csv'
 import { client, orpc } from '@/lib/orpc'
 import { formats, type DiscountRecord, type DiscountSource } from './discount-formats'
+import { tr } from '@/lib/tr'
 
 const sources = platformOptions<DiscountSource>(['shopify', 'woocommerce', 'shopnex'], 'Discounts CSV')
 
@@ -53,12 +54,14 @@ export function ImportDiscountsDialog({ currency }: { currency: string }) {
 
   return (
     <ImportDialog<DiscountRecord>
-      title="Import discounts"
-      description="Upload a discounts CSV from another platform. Codes that already exist are skipped, not changed."
+      title={tr('Import discounts')}
+      description={tr(
+        'Upload a discounts CSV from another platform. Codes that already exist are skipped, not changed.',
+      )}
       noun="discounts"
       resetKey={source}
-      hint="One row per code, with its type, amount, and optional limits and dates."
-      options={<FormatSelect label="Import from" value={source} options={sources} onChange={setSource} />}
+      hint={tr('One row per code, with its type, amount, and optional limits and dates.')}
+      options={<FormatSelect label={tr('Import from')} value={source} options={sources} onChange={setSource} />}
       parse={(text) => parseDiscounts(text, source, currency)}
       previewHeaders={['Code', 'Discount', 'Limit', 'Active']}
       previewRow={(d) => [
@@ -66,10 +69,10 @@ export function ImportDiscountsDialog({ currency }: { currency: string }) {
         d.type === 'percentage'
           ? `${d.value}%`
           : d.type === 'free_shipping'
-            ? 'Free shipping'
+            ? tr('Free shipping')
             : price.format(d.value / 100),
-        d.usageLimit ?? 'Unlimited',
-        d.active ? 'Yes' : 'No',
+        d.usageLimit ?? tr('Unlimited'),
+        d.active ? tr('Yes') : tr('No'),
       ]}
       run={(discounts, onProgress) =>
         createEach(

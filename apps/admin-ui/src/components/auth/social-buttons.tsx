@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldSeparator } from '@/components/ui/field'
 import { GoogleOneTap } from './google-one-tap'
 import { tr } from '@/lib/tr'
+import { trError } from '@/lib/server-errors'
 
 const PROVIDERS: Record<SocialProvider, { label: string; icon: React.ReactNode }> = {
   google: {
@@ -76,7 +77,7 @@ export function SocialButtons({
     })
     if (error) {
       setPending(null)
-      toast.error(error.message ?? tr('Could not start sign in'))
+      toast.error((error.message && trError(error.message)) || tr('Could not start sign in'))
     }
   }
 

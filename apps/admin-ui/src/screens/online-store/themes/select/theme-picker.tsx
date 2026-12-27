@@ -16,6 +16,7 @@ import type { Storefront } from '../definition'
 import { StorefrontThumbnail } from '../storefront-thumbnail'
 import { useThemeDialogs, type Theme } from '../theme-dialogs'
 import { ThemeMenu, copySettings } from '../theme-menu'
+import { tr } from '@/lib/tr'
 
 type Props = {
   /** The storefront's themes; null when it can't be reached */
@@ -29,7 +30,7 @@ export function ThemePicker({ storefront }: Props) {
   const duplicate = useMutation(
     orpc.admin.themes.duplicate.mutationOptions({
       onSuccess: (copy) => {
-        toast.success(`Added ${copy.name}`)
+        toast.success(tr('Added {name}', { name: copy.name }))
         return queryClient.invalidateQueries({ queryKey: orpc.admin.themes.key() })
       },
       onError: (e) => toast.error(e.message),
@@ -40,7 +41,7 @@ export function ThemePicker({ storefront }: Props) {
   const addFromStore = useMutation(
     orpc.admin.themes.addFromStore.mutationOptions({
       onSuccess: (copy) => {
-        toast.success(`Added ${copy.name}. Customize it, then use it when it’s ready.`)
+        toast.success(tr('Added {name}. Customize it, then use it when it’s ready.', { name: copy.name }))
         return queryClient.invalidateQueries({ queryKey: orpc.admin.themes.key() })
       },
       onError: (e) => toast.error(e.message),
@@ -50,7 +51,7 @@ export function ThemePicker({ storefront }: Props) {
   const add = useMutation(
     orpc.admin.themes.add.mutationOptions({
       onSuccess: (copy) => {
-        toast.success(`Added ${copy.name}. It starts from the theme’s defaults.`)
+        toast.success(tr('Added {name}. It starts from the theme’s defaults.', { name: copy.name }))
         return queryClient.invalidateQueries({ queryKey: orpc.admin.themes.key() })
       },
       onError: (e) => toast.error(e.message),
@@ -90,13 +91,15 @@ export function ThemePicker({ storefront }: Props) {
         <>
           <Card>
             <CardHeader>
-              <CardTitle>Your themes</CardTitle>
-              <CardDescription>Customize one without touching your store, then use it when it’s ready</CardDescription>
+              <CardTitle>{tr('Your themes')}</CardTitle>
+              <CardDescription>
+                {tr('Customize one without touching your store, then use it when it’s ready')}
+              </CardDescription>
               {storefront && current && (
                 <CardAction>
                   <Button size="sm" disabled={duplicate.isPending} onClick={() => duplicate.mutate({ id: current.id })}>
                     <PlusIcon />
-                    Copy current theme
+                    {tr('Copy current theme')}
                   </Button>
                 </CardAction>
               )}
@@ -104,7 +107,7 @@ export function ThemePicker({ storefront }: Props) {
             <CardContent>
               {library.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  No other themes yet. Copy the current theme to try changes without touching your store.
+                  {tr('No other themes yet. Copy the current theme to try changes without touching your store.')}
                 </p>
               )}
               <ul className="divide-y">
@@ -115,7 +118,7 @@ export function ThemePicker({ storefront }: Props) {
                         <ThemeThumbnail storefrontUrl={storefront.url} theme={t} screenshot={themeOf(t)?.screenshot} />
                       ) : (
                         <div className="flex aspect-[16/10] items-center justify-center rounded-md border bg-muted text-xs text-muted-foreground">
-                          No preview
+                          {tr('No preview')}
                         </div>
                       )}
                     </div>
@@ -124,12 +127,14 @@ export function ThemePicker({ storefront }: Props) {
                         <span className="truncate">{t.name}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {themeOf(t) && themeOf(t)!.name !== t.name && `${themeOf(t)!.name} theme · `}
-                        Edited {formatDate(t.updatedAt, 'en')}
+                        {themeOf(t) &&
+                          themeOf(t)!.name !== t.name &&
+                          tr('{name} theme', { name: themeOf(t)!.name }) + ' · '}
+                        {tr('Edited {updatedAt}', { updatedAt: formatDate(t.updatedAt) })}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" disabled={!storefront} onClick={() => open('publish', t)}>
-                      Use theme
+                      {tr('Use theme')}
                     </Button>
                     <CustomizeButton theme={t} disabled={!storefront} />
                     <ThemeMenu
@@ -148,9 +153,11 @@ export function ThemePicker({ storefront }: Props) {
           {available.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Add a theme</CardTitle>
+                <CardTitle>{tr('Add a theme')}</CardTitle>
                 <CardDescription>
-                  Included with your storefront. A new copy starts from the theme’s defaults, whatever you already have.
+                  {tr(
+                    'Included with your storefront. A new copy starts from the theme’s defaults, whatever you already have.',
+                  )}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -162,7 +169,9 @@ export function ThemePicker({ storefront }: Props) {
                         <p className="truncate font-medium">{d.name}</p>
                         {copiesOf(d.id) > 0 && (
                           <p className="text-sm text-muted-foreground">
-                            You have {copiesOf(d.id)} {copiesOf(d.id) === 1 ? 'copy' : 'copies'}
+                            {tr(copiesOf(d.id) === 1 ? 'You have 1 copy' : 'You have {count} copies', {
+                              count: copiesOf(d.id),
+                            })}
                           </p>
                         )}
                       </div>
@@ -175,7 +184,7 @@ export function ThemePicker({ storefront }: Props) {
                         }
                       >
                         <PlusIcon />
-                        Add
+                        {tr('Add')}
                       </Button>
                     </li>
                   ))}
@@ -187,10 +196,11 @@ export function ThemePicker({ storefront }: Props) {
           {styles.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Theme Store</CardTitle>
+                <CardTitle>{tr('Theme Store')}</CardTitle>
                 <CardDescription>
-                  Styles from the marketplace for the themes your storefront includes. Adding one gives you a copy to
-                  customize; it doesn’t change your store until you use it.
+                  {tr(
+                    'Styles from the marketplace for the themes your storefront includes. Adding one gives you a copy to customize; it doesn’t change your store until you use it.',
+                  )}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -202,11 +212,14 @@ export function ThemePicker({ storefront }: Props) {
                         <p className="flex items-center gap-2 font-medium">
                           <span className="truncate">{style.name}</span>
                           {data?.some((t) => t.marketplaceThemeId === style.id) && (
-                            <Badge variant="secondary">Added</Badge>
+                            <Badge variant="secondary">{tr('Added')}</Badge>
                           )}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {baseName(style.baseThemeId)} style · by {style.developerName}
+                          {tr('{theme} style · by {developerName}', {
+                            theme: baseName(style.baseThemeId),
+                            developerName: style.developerName,
+                          })}
                         </p>
                         <p className="line-clamp-2 text-sm text-muted-foreground">{style.tagline}</p>
                       </div>
@@ -216,18 +229,18 @@ export function ThemePicker({ storefront }: Props) {
                         nativeButton={false}
                         render={<a href={style.listingUrl} target="_blank" rel="noopener" />}
                       >
-                        Details
+                        {tr('Details')}
                         <ExternalLinkIcon />
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         disabled={!storefront || addFromStore.isPending}
-                        title={storefront ? undefined : 'Your storefront can’t be reached'}
+                        title={storefront ? undefined : tr('Your storefront can’t be reached')}
                         onClick={() => addFromStore.mutate({ id: style.id })}
                       >
                         <PlusIcon />
-                        Add
+                        {tr('Add')}
                       </Button>
                     </li>
                   ))}
@@ -239,9 +252,11 @@ export function ThemePicker({ storefront }: Props) {
           {others.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Other themes</CardTitle>
+                <CardTitle>{tr('Other themes')}</CardTitle>
                 <CardDescription>
-                  Your storefront doesn’t include these themes, so they can’t be used. Their customizations are kept.
+                  {tr(
+                    'Your storefront doesn’t include these themes, so they can’t be used. Their customizations are kept.',
+                  )}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -250,7 +265,9 @@ export function ThemePicker({ storefront }: Props) {
                     <li key={t.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <div className="me-auto min-w-0">
                         <p className="truncate font-medium">{t.name}</p>
-                        <p className="text-sm text-muted-foreground">Edited {formatDate(t.updatedAt, 'en')}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {tr('Edited {updatedAt}', { updatedAt: formatDate(t.updatedAt) })}
+                        </p>
                       </div>
                       <ThemeMenu theme={t} onRename={() => open('rename', t)} onDelete={() => open('delete', t)} />
                     </li>
@@ -298,8 +315,8 @@ function ThemeThumbnail({
 function CustomizeButton({ theme, disabled }: { theme: Theme; disabled: boolean }) {
   if (disabled) {
     return (
-      <Button size="sm" variant="outline" disabled title="Your storefront can’t be reached">
-        Customize
+      <Button size="sm" variant="outline" disabled title={tr('Your storefront can’t be reached')}>
+        {tr('Customize')}
       </Button>
     )
   }
@@ -310,7 +327,7 @@ function CustomizeButton({ theme, disabled }: { theme: Theme; disabled: boolean 
       nativeButton={false}
       render={<Link to="/admin/online-store/editor/$id" params={{ id: theme.id }} />}
     >
-      Customize
+      {tr('Customize')}
     </Button>
   )
 }
@@ -322,7 +339,7 @@ function Screenshot({ url }: { url: string | null }) {
       {url ? (
         <img src={url} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
       ) : (
-        <div className="flex h-full items-center justify-center text-xs text-muted-foreground">No preview</div>
+        <div className="flex h-full items-center justify-center text-xs text-muted-foreground">{tr('No preview')}</div>
       )}
     </div>
   )

@@ -18,6 +18,8 @@ import {
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { client, orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 /** A customer's data on request: a copy to hand over, or erased. Shown to owners and admins only. */
 export function PrivacyCard({ id, email }: { id: string; email: string }) {
@@ -36,7 +38,7 @@ export function PrivacyCard({ id, email }: { id: string; email: string }) {
       link.click()
       URL.revokeObjectURL(url)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not export the data')
+      toast.error(error instanceof Error ? error.message : tr('Could not export the data'))
     } finally {
       setExporting(false)
     }
@@ -47,23 +49,25 @@ export function PrivacyCard({ id, email }: { id: string; email: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ShieldIcon className="size-4" />
-          Privacy
+          {tr('Privacy')}
         </CardTitle>
-        <CardDescription>Give this customer a copy of their data, or remove it when they ask.</CardDescription>
+        <CardDescription>{tr('Give this customer a copy of their data, or remove it when they ask.')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-md text-muted-foreground">
-            Everything held about them as one JSON file: the record, login, orders, carts and emails sent.
+            {tr('Everything held about them as one JSON file: the record, login, orders, carts and emails sent.')}
           </p>
           <Button variant="outline" disabled={exporting} onClick={download}>
             <DownloadIcon />
-            {exporting ? 'Preparing…' : 'Export data'}
+            {exporting ? tr('Preparing…') : tr('Export data')}
           </Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <p className="max-w-md text-muted-foreground">
-            Removes their name, email, phone and addresses. Orders stay as accounting records, without the buyer.
+            {tr(
+              'Removes their name, email, phone and addresses. Orders stay as accounting records, without the buyer.',
+            )}
           </p>
           <EraseDialog id={id} email={email} />
         </div>
@@ -90,31 +94,37 @@ function EraseDialog({ id, email }: { id: string; email: string }) {
         setError(null)
       }}
     >
-      <DialogTrigger render={<Button variant="destructive" />}>Erase personal data</DialogTrigger>
+      <DialogTrigger render={<Button variant="destructive" />}>{tr('Erase personal data')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Erase the personal data of {email}?</DialogTitle>
-          <DialogDescription>This can&apos;t be undone.</DialogDescription>
+          <DialogTitle>{tr('Erase the personal data of {email}?', { email })}</DialogTitle>
+          <DialogDescription>{tr("This can't be undone.")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <p>
-            <span className="font-medium">Removed:</span> their name, email and phone; the name, email, phone and
-            addresses on their orders, and order notes; their carts; the emails stored for them; webhook history that
-            mentions them; and their storefront login.
+            <span className="font-medium">{tr('Removed:')}</span>{' '}
+            {tr(
+              'their name, email and phone; the name, email, phone and addresses on their orders, and order notes; their carts; the emails stored for them; webhook history that mentions them; and their storefront login.',
+            )}
           </p>
           <p>
-            <span className="font-medium">Kept:</span> their orders, as accounting records: number, date, items, totals,
-            tax, payments and the delivery country. Invoices for these orders will no longer show the buyer. If tax law
-            requires you to keep them, print or export them first.
+            <span className="font-medium">{tr('Kept:')}</span>{' '}
+            {tr(
+              'their orders, as accounting records: number, date, items, totals, tax, payments and the delivery country. Invoices for these orders will no longer show the buyer. If tax law requires you to keep them, print or export them first.',
+            )}
           </p>
           <p className="text-muted-foreground">
-            Not touched: values in custom fields on orders, the unsubscribe list, and data held by apps (they are told
-            through the <code>customer.erased</code> webhook).
+            {trParts(
+              tr(
+                'Not touched: values in custom fields on orders, the unsubscribe list, and data held by apps (they are told through the {name} webhook).',
+              ),
+              { name: <code>customer.erased</code> },
+            )}
           </p>
         </div>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="erase-confirm">Type {email} to confirm</FieldLabel>
+            <FieldLabel htmlFor="erase-confirm">{tr('Type {email} to confirm', { email })}</FieldLabel>
             <Input
               id="erase-confirm"
               value={typed}
@@ -126,7 +136,7 @@ function EraseDialog({ id, email }: { id: string; email: string }) {
           </Field>
         </FieldGroup>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Keep customer</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>{tr('Keep customer')}</DialogClose>
           <Button
             variant="destructive"
             disabled={!confirmed || erase.isPending}
@@ -134,7 +144,7 @@ function EraseDialog({ id, email }: { id: string; email: string }) {
               setError(null)
               try {
                 await erase.mutateAsync({ id })
-                toast.success('Personal data erased')
+                toast.success(tr('Personal data erased'))
                 setOpen(false)
                 // Leave first: this customer no longer exists, so refreshing its page would only fail and retry
                 await navigate({ to: '/admin/customers' })
@@ -142,11 +152,11 @@ function EraseDialog({ id, email }: { id: string; email: string }) {
                 void queryClient.invalidateQueries({ queryKey: orpc.admin.customers.key() })
                 void queryClient.invalidateQueries({ queryKey: orpc.admin.orders.key() })
               } catch (e) {
-                setError(e instanceof Error ? e.message : 'Could not erase the data')
+                setError(e instanceof Error ? e.message : tr('Could not erase the data'))
               }
             }}
           >
-            {erase.isPending ? 'Erasing…' : 'Erase personal data'}
+            {erase.isPending ? tr('Erasing…') : tr('Erase personal data')}
           </Button>
         </DialogFooter>
       </DialogContent>

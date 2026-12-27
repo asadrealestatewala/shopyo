@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExportDialog, FormatSelect, platformOptions } from '@/components/admin/import-dialog'
 import { client } from '@/lib/orpc'
 import { discountsCsv, type DiscountSource } from './discount-formats'
+import { tr } from '@/lib/tr'
 
 const formats = platformOptions<DiscountSource>(['shopify', 'woocommerce', 'shopnex'], 'Discounts CSV')
 
@@ -15,13 +16,13 @@ export function ExportDiscountsDialog({ currency }: { currency: string }) {
 
   return (
     <ExportDialog
-      title="Export discounts"
+      title={tr('Export discounts')}
       noun="discounts"
       filename={`shopnex-discounts-${source}`}
       build={build}
-      description="Download your discount codes as a CSV formatted for another commerce platform."
+      description={tr('Download your discount codes as a CSV formatted for another commerce platform.')}
     >
-      <FormatSelect label="Export format" value={source} options={formats} onChange={setSource} />
+      <FormatSelect label={tr('Export format')} value={source} options={formats} onChange={setSource} />
     </ExportDialog>
   )
 }

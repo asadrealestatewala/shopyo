@@ -11,6 +11,7 @@ import { formatMoney } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { CustomerForm } from '../customer-form'
 import { PrivacyCard } from './privacy-card'
+import { tr } from '@/lib/tr'
 
 type Order = Outputs['admin']['orders']['list']['items'][number]
 
@@ -19,7 +20,7 @@ const RECENT_ORDERS = 10
 const col = columnHelper<Order>()
 const orderColumns = [
   col.accessor('orderNumber', { header: 'Order', cell: (c) => orderName(c.getValue()) }),
-  col.accessor('createdAt', { header: 'Date', cell: (c) => formatDate(c.getValue(), 'en') }),
+  col.accessor('createdAt', { header: 'Date', cell: (c) => formatDate(c.getValue()) }),
   col.display({ id: 'status', header: 'Status', cell: ({ row }) => <OrderStatusBadges order={row.original} /> }),
   col.accessor('totalCents', {
     header: 'Total',
@@ -47,7 +48,7 @@ export function CustomerDetail({ id, canManage }: { id: string; canManage: boole
       </div>
     )
   }
-  if (customer.error) return <LoadError error={customer.error} noun="Customer" back={back} />
+  if (customer.error) return <LoadError error={customer.error} noun={tr('Customer')} back={back} />
 
   const c = customer.data
   return (
@@ -55,13 +56,13 @@ export function CustomerDetail({ id, canManage }: { id: string; canManage: boole
       <PageHeader
         back={back}
         title={c.name ?? c.email}
-        description={`${c.name ? `${c.email} · ` : ''}Customer since ${formatDate(c.createdAt, 'en')}`}
+        description={(c.name ? `${c.email} · ` : '') + tr('Customer since {date}', { date: formatDate(c.createdAt) })}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Details</CardTitle>
+              <CardTitle>{tr('Details')}</CardTitle>
             </CardHeader>
             <CardContent>
               {/* key: re-mount with fresh defaults if another customer loads into this view */}
@@ -80,7 +81,7 @@ export function CustomerDetail({ id, canManage }: { id: string; canManage: boole
         </div>
         <Card>
           <CardHeader>
-            <CardTitle>Recent orders</CardTitle>
+            <CardTitle>{tr('Recent orders')}</CardTitle>
           </CardHeader>
           <CardContent>
             <DataTable
@@ -90,7 +91,7 @@ export function CustomerDetail({ id, canManage }: { id: string; canManage: boole
               rowLink={(o) => ({ to: '/admin/orders/$id', params: { id: o.id } })}
               isPending={orders.isPending}
               error={orders.error}
-              empty="No orders yet."
+              empty={tr('No orders yet.')}
             />
           </CardContent>
         </Card>
