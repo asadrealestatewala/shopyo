@@ -41,7 +41,7 @@ export function WhatsappCard() {
   )
 }
 
-function WhatsappForm({ shop }: { shop: Shop }) {
+export function WhatsappForm({ shop }: { shop: Shop }) {
   const queryClient = useQueryClient()
   const form = useZodForm(whatsappInput, { defaultValues: toFields(shop) })
   const update = useMutation(orpc.admin.shop.update.mutationOptions())

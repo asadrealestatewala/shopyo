@@ -136,7 +136,7 @@ export function ProductList({ currency }: { currency: string }) {
               title="Add your first product"
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  <NewProductButton currency={currency} />
+                  <NewProductButton currency={currency} second />
                   <AddSamplesButton />
                 </div>
               }
