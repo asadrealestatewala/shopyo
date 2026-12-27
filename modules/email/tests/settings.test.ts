@@ -27,7 +27,7 @@ after(async () => {
 
 describe('the settings', () => {
   test('a shop that never set up email is off, with nothing saved', async () => {
-    assert.deepEqual(await emailService.getSettings(SHOP, db), { provider: 'off', smtp: null })
+    assert.deepEqual(await emailService.getSettings(SHOP, db), { provider: 'off', platform: false, smtp: null })
   })
 
   test('once set up they say which server, and whether a password is saved, but never the password', async () => {
@@ -80,7 +80,7 @@ describe('saving a setup', () => {
       assert.match(e.message, /Could not log in to 127\.0\.0\.1/)
       return true
     })
-    assert.deepEqual(await emailService.getSettings(SHOP, db), { provider: 'off', smtp: null })
+    assert.deepEqual(await emailService.getSettings(SHOP, db), { provider: 'off', platform: false, smtp: null })
   })
 
   test('a login needs its password: PASSWORD_REQUIRED when none is given and none is saved', async () => {

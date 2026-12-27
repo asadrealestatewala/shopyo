@@ -5,7 +5,8 @@ import { eq } from 'drizzle-orm'
 import nodemailer from 'nodemailer'
 import { type Conn } from '@shopnex/db'
 import { decryptSecret, encryptSecret } from '@shopnex/db/secrets'
-import { isMultiTenant } from '@shopnex/tenancy'
+import { isMultiTenant, platformSenderFor, sendPlatformEmail, takeShopEmail } from '@shopnex/tenancy'
+import { shops } from '@shopnex/core/schema'
 import { assertPublicHost } from '@shopnex/webhooks/network'
 import { EmailError } from './email.errors'
 import { log } from './log'
@@ -26,6 +27,8 @@ export async function getSettings(shopId: string, conn: Conn) {
   const row = await settingsRow(shopId, conn)
   return {
     provider: row?.active ? ('smtp' as const) : ('off' as const),
+    // Own email is off, but the platform sends the shop's order emails and sign-in codes for it
+    platform: !row?.active && (await platformSenderFor(shopId, conn)) !== null,
     smtp: row ? { ...row.config, hasPassword: row.password !== null } : null,
   }
 }
@@ -125,9 +128,35 @@ const activeRow = async (shopId: string, conn: Conn): Promise<EmailSettings | nu
   return row?.active ? row : null
 }
 
-/** Sends from the shop's address. With email off it's only logged, and `sent` is false. */
-export async function send(shopId: string, email: EmailMessage, conn: Conn) {
+/** Whether order emails and sign-in codes go out: through the shop's own email, or the platform's */
+export const canSend = async (shopId: string, conn: Conn) =>
+  Boolean(await activeRow(shopId, conn)) || (await platformSenderFor(shopId, conn)) !== null
+
+// In the shop's name, answered to its owner, a limited number a day
+async function sendThroughPlatform(shopId: string, email: EmailMessage, conn: Conn) {
+  const owner = await platformSenderFor(shopId, conn)
+  if (!owner || !takeShopEmail(shopId)) return false
+  const [shop] = await conn.select({ name: shops.name }).from(shops).where(eq(shops.id, shopId))
+  try {
+    await sendPlatformEmail({ replyTo: owner, ...email, fromName: shop?.name, mailbox: 'orders' })
+  } catch (error) {
+    throw new EmailError('EMAIL_FAILED', `Could not send "${email.subject}": ${message(error)}`)
+  }
+  return true
+}
+
+/**
+ * Sends from the shop's address. With email off it's only logged, and `sent` is false. `platform` lets the platform send
+ * it instead: only for emails an order or a sign-in causes, never for marketing or what apps write.
+ */
+export async function send(
+  shopId: string,
+  email: EmailMessage,
+  conn: Conn,
+  { platform = false }: { platform?: boolean } = {},
+) {
   const row = await activeRow(shopId, conn)
+  if (!row && platform && (await sendThroughPlatform(shopId, email, conn))) return { sent: true }
   if (!row) {
     log.info({ shopId, subject: email.subject }, 'email is off, not sent')
     return { sent: false }

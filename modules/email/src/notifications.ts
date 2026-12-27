@@ -6,14 +6,14 @@ import { and, desc, eq, inArray } from 'drizzle-orm'
 import { all, type Conn } from '@shopnex/db'
 import { getSettings as getAbandonedSettings, updateSettings as updateAbandonedSettings } from './abandoned-settings'
 import { DEFAULTS } from './defaults'
-import { send } from './email'
+import { canSend, send } from './email'
 import { EmailError } from './email.errors'
 import { SafeHtml, checkLiquid, render, type LiquidProblem } from './liquid'
 import { log } from './log'
 import type { OrderEvent, RefundInfo } from '@shopnex/orders'
 import { shopMembers } from '@shopnex/tenancy/schema'
 import { type Shop, shops, user } from '@shopnex/core/schema'
-import { emailDeliveries, emailSettings, type EmailTemplate, emailTemplates, type Notification } from './email.schema'
+import { emailDeliveries, type EmailTemplate, emailTemplates, type Notification } from './email.schema'
 import {
   type Fulfillment,
   fulfillments as fulfillmentsTable,
@@ -359,12 +359,8 @@ export async function notify(
   load: () => Promise<OrderView | null>,
   refund?: RefundInfo,
 ) {
-  const [settings] = await conn
-    .select({ active: emailSettings.active })
-    .from(emailSettings)
-    .where(eq(emailSettings.shopId, shopId))
-  if (!settings?.active) return
   try {
+    if (!(await canSend(shopId, conn))) return
     // A savepoint: a failed insert must not abort the caller's transaction
     await conn.transaction(async (tx) => {
       const order = await load()
@@ -434,7 +430,7 @@ export async function sendLoginCode(shopId: string, to: string, code: string, co
     scope,
     { fallback: true },
   )
-  const { sent } = await send(shopId, { to, subject: email.subject, html: email.html }, conn)
+  const { sent } = await send(shopId, { to, subject: email.subject, html: email.html }, conn, { platform: true })
   if (!sent) throw new EmailError('EMAIL_OFF', 'This shop does not send email, so customers cannot sign in')
 }
 
@@ -674,7 +670,7 @@ export async function sendTest(
 ) {
   const email = await preview(shopId, notification, input, conn)
   if (email.problem) throw new EmailError('INVALID_TEMPLATE', email.problem.message)
-  const { sent } = await send(shopId, { to, subject: `[Test] ${email.subject}`, html: email.html }, conn)
+  const { sent } = await send(shopId, { to, subject: `[Test] ${email.subject}`, html: email.html }, conn, { platform: true })
   if (!sent) throw new EmailError('EMAIL_OFF', 'Email is off. Set up sending in Settings → Email first.')
   return { to }
 }

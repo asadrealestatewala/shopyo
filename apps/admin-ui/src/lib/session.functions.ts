@@ -2,7 +2,7 @@ import { publicFn } from './server-fn'
 import { getRequest } from '@tanstack/react-start/server'
 import { isSetupComplete } from '@shopnex/auth/setup'
 import { auth, enabledSocialProviders, googleClientId, isSuperAdmin, setActiveShop } from '@shopnex/auth'
-import { isOpenSignup, listSwitchableShops, resolveAdminShop } from '@shopnex/tenancy'
+import { isOpenSignup, platformMailOn, listSwitchableShops, resolveAdminShop } from '@shopnex/tenancy'
 
 export const getSocialProviders = publicFn({ method: 'GET' }).handler(() => enabledSocialProviders)
 
@@ -29,15 +29,17 @@ export const getAnalyticsConfig = publicFn({ method: 'GET' }).handler(() => {
 export const getAdminContext = publicFn({ method: 'GET' }).handler(async () => {
   const setupComplete = await isSetupComplete()
   const openSignup = isOpenSignup
-  if (!setupComplete) return { setupComplete, openSignup, session: null, tenant: null }
+  // Password resets and email confirmation need the platform's own email
+  const accountEmails = platformMailOn()
+  if (!setupComplete) return { setupComplete, openSignup, accountEmails, session: null, tenant: null }
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) return { setupComplete, openSignup, session: null, tenant: null }
+  if (!session) return { setupComplete, openSignup, accountEmails, session: null, tenant: null }
   const tenant = await resolveAdminShop({
     userId: session.user.id,
     activeShopId: session.session.activeOrganizationId,
     superAdmin: isSuperAdmin(session.user),
   })
-  return { setupComplete, openSignup, session, tenant }
+  return { setupComplete, openSignup, accountEmails, session, tenant }
 })
 
 export const getSetupStatus = publicFn({ method: 'GET' }).handler(async () => isSetupComplete())

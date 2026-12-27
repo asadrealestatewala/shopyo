@@ -97,6 +97,24 @@ export const ENV_VARS: EnvVar[] = [
       'Multi-shop mode only: every shop is also served at `<slug>.ROOT_DOMAIN`. Needs wildcard DNS and TLS for `*.ROOT_DOMAIN`. See [Tenancy](/docs/concepts/tenancy).',
   },
   {
+    name: 'RESEND_API_KEY',
+    required: false,
+    description:
+      "Multi-shop mode with `ROOT_DOMAIN` only: a Resend key with sending access. Sends password resets, email confirmation, and order emails for shops without their own email.",
+  },
+  {
+    name: 'RESEND_API_URL',
+    required: false,
+    default: '`https://api.resend.com/emails`',
+    description: 'Where platform emails are posted. Only for testing.',
+  },
+  {
+    name: 'SHOP_EMAILS_PER_DAY',
+    required: false,
+    default: '100',
+    description: 'Emails a day the platform sends for one shop that has no email of its own.',
+  },
+  {
     name: 'SIGNUP_RATE_PER_IP',
     required: false,
     default: '5',

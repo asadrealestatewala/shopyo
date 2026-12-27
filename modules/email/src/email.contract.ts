@@ -85,6 +85,7 @@ export const appEmailOutput = z.object({ sent: z.boolean() })
 export const testResultOutput = z.object({ ok: z.boolean(), steps: testSteps })
 export const emailSettingsOutput = z.object({
   provider: z.enum(['off', 'smtp']),
+  platform: z.boolean().describe('Own email is off, but the platform sends order emails and sign-in codes'),
   smtp: z
     .object({
       hasPassword: z.boolean(),

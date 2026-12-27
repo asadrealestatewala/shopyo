@@ -30,6 +30,14 @@ export {
   withStorefrontUrl,
 } from './shops'
 export { getOpenInvitation, userExists } from './invitations'
+export {
+  PLATFORM_NAME,
+  platformMailOn,
+  platformSenderFor,
+  sendPlatformEmail,
+  takeShopEmail,
+  type PlatformEmail,
+} from './platform-mail'
 export { createShop, NEW_SHOP_NAME } from './provisioning'
 export * as staffService from './staff'
 export { StaffError, type StaffErrorCode } from './staff'

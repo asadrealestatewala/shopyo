@@ -16,6 +16,7 @@ export const Route = createFileRoute('/admin/login')({
   loader: async ({ deps, context }) => ({
     providers: await getSocialProviders(),
     openSignup: (await context.queryClient.ensureQueryData(adminContextQuery)).openSignup,
+    accountEmails: (await context.queryClient.ensureQueryData(adminContextQuery)).accountEmails,
     demoLogin: deps.demo ? await getDemoLogin() : null,
   }),
   // A shared demo link (?demo, only set on a DEMO_MODE deployment) gets a link-preview card; a normal install's login page stays plain
@@ -44,7 +45,7 @@ export const Route = createFileRoute('/admin/login')({
 
 function LoginPage() {
   const search = Route.useSearch()
-  const { providers, demoLogin, openSignup } = Route.useLoaderData()
+  const { providers, demoLogin, openSignup, accountEmails } = Route.useLoaderData()
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-md">
@@ -55,6 +56,7 @@ function LoginPage() {
           next={search.next}
           defaults={demoLogin}
           openSignup={openSignup}
+          canReset={accountEmails}
         />
       </div>
     </div>

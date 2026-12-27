@@ -5,7 +5,8 @@ import { createAccessControl } from 'better-auth/plugins/access'
 import { adminAc, defaultStatements, userAc } from 'better-auth/plugins/admin/access'
 import { db } from '@shopnex/db'
 import { sessionSecret } from '@shopnex/db/secrets'
-import { isMultiTenant, isOpenSignup } from '@shopnex/tenancy'
+import { isMultiTenant, isOpenSignup, platformMailOn } from '@shopnex/tenancy'
+import { sendConfirmEmail, sendResetEmail } from './account-emails'
 import type { SocialProvider } from './providers'
 import { account, session, verification } from './auth.schema'
 import { APIError, createAuthMiddleware, getOAuthState } from 'better-auth/api'
@@ -100,7 +101,21 @@ export const auth = betterAuth({
       shopInvitations: shopInvitations,
     },
   }),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: {
+    enabled: true,
+    // Whoever had the old password is signed out
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    ...(platformMailOn() && { sendResetPassword: ({ user, url }) => sendResetEmail(user.email, url) }),
+  },
+  // Signing in works before confirming; the platform only sends a shop's emails once its owner has (platform-mail.ts)
+  ...(platformMailOn() && {
+    emailVerification: {
+      sendOnSignUp: true,
+      expiresIn: 24 * 60 * 60,
+      sendVerificationEmail: ({ user, url }) => sendConfirmEmail(user.email, url),
+    },
+  }),
   // Better Auth limits sign-in and sign-up requests per address (on in production). CLIENT_IP_HEADER says which header
   // carries the address (cf-connecting-ip behind Cloudflare); open sign-up's hourly caps are in the hook below.
   ...(process.env.CLIENT_IP_HEADER && { advanced: { ipAddress: { ipAddressHeaders: clientIpHeaders() } } }),

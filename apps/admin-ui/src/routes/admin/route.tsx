@@ -43,6 +43,10 @@ export const Route = createFileRoute('/admin')({
       if (!access.openSignup || access.session) throw redirect({ to: access.session ? '/admin' : '/admin/login' })
       return { access }
     }
+    if (location.pathname === '/admin/forgot-password' || location.pathname === '/admin/reset-password') {
+      if (!access.accountEmails) throw redirect({ to: '/admin/login' })
+      return { access }
+    }
     if (location.pathname.startsWith('/admin/invite/')) {
       if (!access.setupComplete) throw redirect({ to: '/admin/setup' })
       return { access }

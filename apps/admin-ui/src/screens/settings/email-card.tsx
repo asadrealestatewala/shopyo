@@ -154,7 +154,7 @@ export function EmailCard() {
       <CardHeader>
         <CardTitle>Email</CardTitle>
         <CardDescription>
-          Messages go out from your own address through an email provider. While email is off, nothing is sent.
+          Messages go out from your own address through an email provider.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -234,7 +234,11 @@ function EmailForm({ settings }: { settings: Settings }) {
       <FieldLabel>Send email</FieldLabel>
       <ProviderPicker options={providerOptions} value={choice} onChange={choose} />
       <FieldDescription>
-        {enabled ? preset.help : 'Nothing is sent; messages only show up in the server log.'}
+        {enabled
+          ? preset.help
+          : settings.platform
+            ? 'Shopyo sends your order emails and customer sign-in codes for you, up to 100 a day. Replies come to you. Connect your own email to send from your own address, and to send reminders.'
+            : 'Nothing is sent. Confirm your email address and Shopyo will send your order emails for you.'}
       </FieldDescription>
     </Field>
   )

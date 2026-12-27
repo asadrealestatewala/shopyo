@@ -18,7 +18,11 @@ export function SignupForm({ providers, importUrl }: { providers: SocialProvider
 
   const onSubmit = form.handleSubmit(async (values) => {
     // Signs the new account in too. Better Auth rate limits this per address; the shop comes next.
-    const signUp = await authClient.signUp.email({ ...values, name: values.email.split('@')[0]!.slice(0, 100) })
+    const signUp = await authClient.signUp.email({
+      ...values,
+      name: values.email.split('@')[0]!.slice(0, 100),
+      callbackURL: '/admin',
+    })
     if (signUp.error) {
       form.setError('root', { message: signUp.error.message ?? 'Sign-up failed' })
       return

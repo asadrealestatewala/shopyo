@@ -30,6 +30,8 @@ services:
       ROOT_DOMAIN: ${DOMAIN}
       ADMIN_HOST: ${DOMAIN}
       OPEN_SIGNUP: ${OPEN_SIGNUP:-false}
+      # Password resets, email confirmation and shops' order emails (deploy/shopyo/connect-email.sh sets it)
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       CLIENT_IP_HEADER: x-forwarded-for
       DEFAULT_SHOP_NAME: Shopyo
 volumes:

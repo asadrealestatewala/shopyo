@@ -16,6 +16,14 @@ const LEASE_MS = 120_000
 const BATCH = 10
 const POLL_MS = 3_000
 // Finished deliveries are kept this long for the admin's list of recent emails
+// What the platform sends for a shop without its own email: order emails, not reminders, automations or apps
+const PLATFORM_KINDS: ReadonlySet<string> = new Set([
+  'order_confirmation',
+  'shipping_confirmation',
+  'order_cancelled',
+  'refund_confirmation',
+  'staff_order',
+])
 const RETENTION_MS = 30 * 24 * 3600_000
 
 async function claim(conn: Conn): Promise<EmailDelivery[]> {
@@ -61,6 +69,7 @@ async function attempt(delivery: EmailDelivery, conn: Conn) {
       delivery.shopId,
       { to: delivery.to, subject: delivery.subject, html: delivery.html },
       conn,
+      { platform: PLATFORM_KINDS.has(delivery.notification) },
     )
     if (!sent) {
       status = 'skipped'

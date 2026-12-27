@@ -26,7 +26,7 @@ export function NotificationList() {
   const { data, error } = useQuery(orpc.admin.notifications.list.queryOptions())
   return (
     <>
-      {settings.data?.provider === 'off' && (
+      {settings.data?.provider === 'off' && !settings.data.platform && (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <span>Email is off, so these aren't sent yet.</span>

@@ -20,12 +20,14 @@ export function LoginForm({
   next,
   defaults,
   openSignup,
+  canReset,
 }: {
   providers: SocialProvider[]
   error?: string
   next?: string
   defaults?: { email: string; password: string } | null
   openSignup?: boolean
+  canReset?: boolean
 }) {
   const destination = safeNext(next)
   const navigate = useNavigate()
@@ -82,7 +84,14 @@ export function LoginForm({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <div className="flex items-center justify-between">
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                {canReset && (
+                  <Link to="/admin/forgot-password" className="text-sm underline">
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
               <Input
                 id="password"
                 name="password"
