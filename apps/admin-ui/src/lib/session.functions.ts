@@ -2,7 +2,7 @@ import { publicFn } from './server-fn'
 import { getRequest } from '@tanstack/react-start/server'
 import { isSetupComplete } from '@shopnex/auth/setup'
 import { auth, enabledSocialProviders, googleClientId, isSuperAdmin, setActiveShop } from '@shopnex/auth'
-import { isOpenSignup, platformMailOn, listSwitchableShops, resolveAdminShop } from '@shopnex/tenancy'
+import { isOpenSignup, listSwitchableShops, planService, platformMailOn, resolveAdminShop } from '@shopnex/tenancy'
 
 export const getSocialProviders = publicFn({ method: 'GET' }).handler(() => enabledSocialProviders)
 
@@ -31,15 +31,19 @@ export const getAdminContext = publicFn({ method: 'GET' }).handler(async () => {
   const openSignup = isOpenSignup
   // Password resets and email confirmation need the platform's own email
   const accountEmails = platformMailOn()
-  if (!setupComplete) return { setupComplete, openSignup, accountEmails, session: null, tenant: null }
+  // What a shop costs a month; null while Shopyo doesn't charge
+  const price = await planService.currentPrice()
+  const site = { setupComplete, openSignup, accountEmails, price }
+  if (!setupComplete) return { ...site, session: null, tenant: null, plan: null }
   const session = await auth.api.getSession({ headers: getRequest().headers })
-  if (!session) return { setupComplete, openSignup, accountEmails, session: null, tenant: null }
+  if (!session) return { ...site, session: null, tenant: null, plan: null }
   const tenant = await resolveAdminShop({
     userId: session.user.id,
     activeShopId: session.session.activeOrganizationId,
     superAdmin: isSuperAdmin(session.user),
   })
-  return { setupComplete, openSignup, accountEmails, session, tenant }
+  const plan = tenant && price ? ((await planService.plansOf([tenant.shop])).get(tenant.shop.id) ?? null) : null
+  return { ...site, session, tenant, plan }
 })
 
 export const getSetupStatus = publicFn({ method: 'GET' }).handler(async () => isSetupComplete())

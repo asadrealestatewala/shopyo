@@ -1,6 +1,7 @@
 // Whether a shop is open. Shopyo's owner (a super admin) can pause a shop, close it and reopen it, and delete a closed one after a
 // waiting time that protects against closing the wrong shop. A paused shop's staff keep working on their orders; a closed shop's
-// staff are kept out. Either way customers can't see it or order from it.
+// staff are kept out. Either way customers can't see it or order from it. An unpaid shop is one whose time ran out while Shopyo
+// charges for shops (plan.ts): like paused, but it opens by itself once paid.
 //
 // Asked in the three places a shop is reached: the storefront (resolve.ts), checkout (@shopnex/cart) and the admin (@shopnex/rpc).
 import { and, eq, isNotNull, lte } from 'drizzle-orm'
@@ -14,11 +15,11 @@ import { shopDeleted } from './tenancy.hooks'
 export const KEEP_CLOSED_DAYS = 30
 const KEEP_CLOSED_MS = KEEP_CLOSED_DAYS * 24 * 60 * 60 * 1000
 
-export const SHOP_STATUSES = ['open', 'paused', 'closed'] as const
+export const SHOP_STATUSES = ['open', 'unpaid', 'paused', 'closed'] as const
 export type ShopStatus = (typeof SHOP_STATUSES)[number]
 
-export const shopStatus = (shop: Pick<Shop, 'pausedAt' | 'closedAt'>): ShopStatus =>
-  shop.closedAt ? 'closed' : shop.pausedAt ? 'paused' : 'open'
+export const shopStatus = (shop: Pick<Shop, 'pausedAt' | 'closedAt' | 'planEndedAt'>): ShopStatus =>
+  shop.closedAt ? 'closed' : shop.pausedAt ? 'paused' : shop.planEndedAt ? 'unpaid' : 'open'
 
 /** The first moment a closed shop may be deleted; null while it isn't closed */
 export const deletableAt = (shop: Pick<Shop, 'closedAt'>) =>
@@ -49,7 +50,7 @@ export async function closeShop(id: string, note: string | null) {
   return set(id, { closedAt: shop.closedAt ?? new Date(), statusNote: note?.trim() || null })
 }
 
-/** Back to open, from paused or closed */
+/** Back from paused or closed. What a shop owes is untouched: it may still be unpaid */
 export async function reopenShop(id: string) {
   await find(id)
   return set(id, { pausedAt: null, closedAt: null, statusNote: null })

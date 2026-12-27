@@ -85,6 +85,9 @@ export const shops = pgTable('shops', {
   closedAt: timestamp('closed_at', { withTimezone: true }),
   // Why, in words the shop's staff see
   statusNote: text('status_note'),
+  // Its free days or paid time ran out (tenancy's plan.ts), so customers can't see the shop or order. Staff can still work and pay.
+  // Only ever set while Shopyo charges for shops; null = nothing is due.
+  planEndedAt: timestamp('plan_ended_at', { withTimezone: true }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 

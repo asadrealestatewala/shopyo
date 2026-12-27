@@ -7,11 +7,20 @@ import { FormError, TextField, useZodForm } from '@/components/admin/form'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup } from '@/components/ui/field'
+import { PriceNote, type Price } from '@/screens/plan/price-note'
 import { clearAdminContext } from '@/lib/admin-context'
 import { tr } from '@/lib/tr'
 import { trError } from '@/lib/server-errors'
 
-export function SignupForm({ providers, importUrl }: { providers: SocialProvider[]; importUrl?: string }) {
+export function SignupForm({
+  providers,
+  importUrl,
+  price,
+}: {
+  providers: SocialProvider[]
+  importUrl?: string
+  price: Price | null
+}) {
   const navigate = useNavigate()
   const router = useRouter()
   // After signing up with Google or GitHub the provider sends them back here: the same place email sign-up goes
@@ -67,6 +76,7 @@ export function SignupForm({ providers, importUrl }: { providers: SocialProvider
               description={tr('At least {MIN_PASSWORD} characters.', { MIN_PASSWORD })}
             />
             <FormError form={form} />
+            <PriceNote price={price} />
             <Field>
               <Button data-ph-capture="signup" type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? tr('Creating your store…') : tr('Create store')}

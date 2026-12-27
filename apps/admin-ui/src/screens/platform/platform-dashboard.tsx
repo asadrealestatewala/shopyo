@@ -11,6 +11,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { ManageShopDialog, ShopStatusBadge } from './manage-shop-dialog'
+import { PlanIncome } from './plan-income'
 import { PlatformOverview } from './platform-overview'
 
 type PlatformShop = Outputs['admin']['platform']['shops']['items'][number]
@@ -78,6 +79,7 @@ const userColumns = [
 
 const TABS = [
   { value: '', label: 'Overview' },
+  { value: 'income', label: 'Income' },
   { value: 'shops', label: 'Shops' },
   { value: 'users', label: 'Users' },
 ] as const
@@ -89,7 +91,7 @@ export function PlatformDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader title="Owner dashboard" description="Only you can see this page." />
-      <nav className="flex gap-2" aria-label="Owner dashboard">
+      <nav className="flex flex-wrap gap-2" aria-label="Owner dashboard">
         {TABS.map((t) => (
           // A search or filter belongs to its own list, so it doesn't follow to the next tab
           <Link
@@ -103,7 +105,15 @@ export function PlatformDashboard() {
           </Link>
         ))}
       </nav>
-      {tab === 'shops' ? <ShopsTable /> : tab === 'users' ? <UsersTable /> : <PlatformOverview />}
+      {tab === 'income' ? (
+        <PlanIncome />
+      ) : tab === 'shops' ? (
+        <ShopsTable />
+      ) : tab === 'users' ? (
+        <UsersTable />
+      ) : (
+        <PlatformOverview />
+      )}
     </div>
   )
 }
@@ -111,6 +121,7 @@ export function PlatformDashboard() {
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
   { value: 'open', label: 'Open' },
+  { value: 'unpaid', label: 'Not paid' },
   { value: 'paused', label: 'Paused' },
   { value: 'closed', label: 'Closed' },
   { value: 'no-orders', label: 'No orders yet' },

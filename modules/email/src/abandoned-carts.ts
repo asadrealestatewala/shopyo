@@ -68,8 +68,11 @@ async function dueCarts(conn: Conn) {
     conn
       .select({ id: carts.id })
       .from(carts)
-      // A paused or closed shop has nothing to go back to
-      .innerJoin(shops, and(eq(shops.id, carts.shopId), isNull(shops.pausedAt), isNull(shops.closedAt)))
+      // A paused, unpaid or closed shop has nothing to go back to
+      .innerJoin(
+        shops,
+        and(eq(shops.id, carts.shopId), isNull(shops.pausedAt), isNull(shops.closedAt), isNull(shops.planEndedAt)),
+      )
       .innerJoin(settings, and(eq(settings.shopId, carts.shopId), eq(settings.enabled, true)))
       .innerJoin(emailSettings, and(eq(emailSettings.shopId, carts.shopId), eq(emailSettings.active, true)))
       .where(

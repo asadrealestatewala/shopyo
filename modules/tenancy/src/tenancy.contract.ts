@@ -2,7 +2,15 @@
 // no oRPC or server code.
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
 import { z } from 'zod'
-import { STAFF_ROLES, shopDomains, shopInvitations, shopMembers } from './tenancy.schema'
+import {
+  PLAN_ACCOUNT_KINDS,
+  STAFF_ROLES,
+  planPayments,
+  shopDomains,
+  shopInvitations,
+  shopMembers,
+  PLAN_PAYMENT_STATUSES,
+} from './tenancy.schema'
 import { API_SCOPES, CHECKOUT_FIELD_RULES, apiTokens, shops } from '@shopnex/core/schema'
 import { canonicalLanguage } from '@shopnex/languages/contract'
 import { whatsappNumber } from '@shopnex/storefront-sdk/whatsapp'
@@ -110,6 +118,54 @@ export const apiTokenInput = z.object({
 
 export const apiTokenOutput = createSelectSchema(apiTokens, { scopes }).omit({ tokenHash: true })
 export const apiTokenCreatedOutput = apiTokenOutput.extend({ token: z.string() })
+
+// What sellers pay Shopyo (plan.ts)
+export const planAccountInput = z
+  .object({
+    kind: z.enum(PLAN_ACCOUNT_KINDS),
+    accountName: z.string().trim().min(1, 'Write the name on the account').max(100),
+    accountNumber: z.string().trim().min(4, 'Write the account number').max(60),
+    bankName: z.string().trim().max(100).nullable(),
+  })
+  .refine((a) => a.kind !== 'bank' || a.bankName, { path: ['bankName'], message: 'Write the bank’s name' })
+
+const PLAN_STATES = ['free', 'trial', 'paid', 'checking', 'ended'] as const
+export const planViewOutput = z.object({ state: z.enum(PLAN_STATES), endsAt: z.date().nullable() })
+const planPrice = z.object({ amountMinor: z.number().int(), currency: z.string() })
+const planPaymentStatus = z.enum(PLAN_PAYMENT_STATUSES)
+export const planPaymentOutput = createSelectSchema(planPayments, { status: planPaymentStatus })
+const planAccounts = z.array(
+  z.object({
+    kind: z.enum(PLAN_ACCOUNT_KINDS),
+    accountName: z.string(),
+    accountNumber: z.string(),
+    bankName: z.string().nullable(),
+  }),
+)
+export const sellerPlanOutput = planViewOutput
+  .extend({ price: planPrice, accounts: planAccounts, payments: z.array(planPaymentOutput) })
+  .nullable()
+export const planPaymentInput = z.object({
+  /** The transaction ID from the seller's banking app */
+  reference: z.string().trim().min(4, 'Write the whole transaction ID').max(60),
+})
+
+export const platformPlanOutput = z.object({
+  /** null = charging is off */
+  enabledAt: z.date().nullable(),
+  accounts: planAccounts,
+  price: planPrice,
+  freeDays: z.number().int(),
+  /** Every shop that isn't closed */
+  shops: z.number().int(),
+  waiting: z.number().int(),
+  payingShops: z.number().int(),
+  mrrMinor: z.number().int(),
+  arrMinor: z.number().int(),
+  /** Every payment confirmed so far */
+  receivedMinor: z.number().int(),
+  emailOn: z.boolean(),
+})
 
 /** Deleting something: `{ ok: true }` */
 export const deletedOutput = z.object({ ok: z.boolean() })

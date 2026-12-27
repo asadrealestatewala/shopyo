@@ -2,6 +2,7 @@ import { and, count, desc, ilike, isNotNull, isNull, or, sql, type SQL } from 'd
 import { db } from '@shopnex/db'
 import { shops as shopsTable, user } from '@shopnex/core/schema'
 import { withStorefrontUrl } from './shops'
+import { plansOf } from './plan'
 import { deletableAt, shopStatus, type ShopStatus } from './shop-status'
 
 export { overview } from './platform-activity'
@@ -34,7 +35,16 @@ export async function listShops({
       ? or(ilike(shopsTable.name, pattern), ilike(shopsTable.slug, pattern), sql`${ownerEmail} ilike ${pattern}`)
       : undefined,
     status && (status === 'closed' ? isNotNull(shopsTable.closedAt) : isNull(shopsTable.closedAt)),
-    status === 'paused' ? isNotNull(shopsTable.pausedAt) : status === 'open' ? isNull(shopsTable.pausedAt) : undefined,
+    status === 'paused'
+      ? isNotNull(shopsTable.pausedAt)
+      : status && status !== 'closed'
+        ? isNull(shopsTable.pausedAt)
+        : undefined,
+    status === 'unpaid'
+      ? isNotNull(shopsTable.planEndedAt)
+      : status === 'open'
+        ? isNull(shopsTable.planEndedAt)
+        : undefined,
     // The shops the overview counts as having no orders: still open to the seller, imported orders aside
     withoutOrders
       ? sql`shops.closed_at is null and not exists (select 1 from orders o where o.shop_id = shops.id and o.payment_gateway is distinct from 'imported')`
@@ -53,6 +63,7 @@ export async function listShops({
         ownerEmail,
         pausedAt: shopsTable.pausedAt,
         closedAt: shopsTable.closedAt,
+        planEndedAt: shopsTable.planEndedAt,
         statusNote: shopsTable.statusNote,
         storefrontUrl: shopsTable.storefrontUrl,
       })
@@ -63,10 +74,12 @@ export async function listShops({
       .offset(offset),
     db.select({ total: count() }).from(shopsTable).where(where),
   ])
+  const plans = await plansOf(items)
   return {
     items: await Promise.all(
       items.map(async ({ storefrontUrl, ...shop }) => ({
         ...shop,
+        plan: plans.get(shop.id) ?? null,
         url: (await withStorefrontUrl({ ...shop, storefrontUrl })).storefrontUrl,
         status: shopStatus(shop),
         deletableAt: deletableAt(shop),

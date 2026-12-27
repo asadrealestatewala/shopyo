@@ -150,7 +150,7 @@ describe('checkout with a payments app on the embedded database', () => {
     assert.equal(sessions[0]!.body.instance, 'http://localhost:3000')
   })
 
-  test('a paused or closed shop takes no order, and the cart is still there once it reopens', async () => {
+  test('a paused, closed or unpaid shop takes no order, and the cart is still there once it reopens', async () => {
     const token = await newCart()
     const complete = () =>
       checkoutService.complete(
@@ -163,13 +163,17 @@ describe('checkout with a payments app on the embedded database', () => {
     const set = (patch: Partial<typeof shops.$inferInsert>) => db.update(shops).set(patch).where(eq(shops.id, SHOP))
     const before = await db.$count(ordersTable)
     try {
-      for (const patch of [{ pausedAt: new Date() }, { pausedAt: null, closedAt: new Date() }]) {
+      for (const patch of [
+        { pausedAt: new Date() },
+        { pausedAt: null, closedAt: new Date() },
+        { closedAt: null, planEndedAt: new Date() },
+      ]) {
         await set(patch)
         await assert.rejects(complete(), (e: unknown) => e instanceof CartError && e.code === 'SHOP_UNAVAILABLE')
       }
       assert.equal(await db.$count(ordersTable), before)
     } finally {
-      await set({ pausedAt: null, closedAt: null })
+      await set({ pausedAt: null, closedAt: null, planEndedAt: null })
     }
     const placed = await complete()
     assert.equal(placed.alreadyCompleted, false)

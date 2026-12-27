@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import { useRouteContext } from '@tanstack/react-router'
 import type { ExternalNavItem, NavItem } from '@/components/admin/nav'
 import { orpc } from '@/lib/orpc'
 
-/** Which nav items to show: not the super admin ones to everyone else, not Translations before there is a language. The sidebar and the ⌘K search both use it. */
+/** Which nav items to show: not the super admin ones to everyone else, not Translations before there is a language, not Your plan while Shopyo charges nothing. The sidebar and the ⌘K search both use it. */
 export function useNavFilter(superAdmin: boolean) {
   const languages = useQuery(orpc.admin.languages.list.queryOptions())
   const hasLanguage = !!languages.data?.languages.length
+  const charges = !!useRouteContext({ from: '/admin' }).access.price
   return (item: NavItem | ExternalNavItem) =>
-    (superAdmin || !item.superAdminOnly) && (hasLanguage || !item.needsLanguage)
+    (superAdmin || !item.superAdminOnly) && (hasLanguage || !item.needsLanguage) && (charges || !item.needsPrice)
 }

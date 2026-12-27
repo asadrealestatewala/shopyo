@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { clearAdminContext } from '@/lib/admin-context'
 import { formatDate } from '@/lib/format'
+import { ShopPlanActions, planText } from './shop-plan-actions'
 import { client, orpc, type Outputs } from '@/lib/orpc'
 
 type PlatformShop = Outputs['admin']['platform']['shops']['items'][number]
@@ -18,6 +19,7 @@ type Step = 'look' | 'pause' | 'close' | 'reopen' | 'delete'
 
 export function ShopStatusBadge({ status }: { status: Status }) {
   if (status === 'closed') return <Badge variant="destructive">Closed</Badge>
+  if (status === 'unpaid') return <Badge className="bg-loss/10 text-loss">Not paid</Badge>
   if (status === 'paused') return <Badge className="bg-marigold/30 text-foreground">Paused</Badge>
   return <Badge className="bg-growth/12 text-growth">Open</Badge>
 }
@@ -117,12 +119,14 @@ export function ManageShopDialog({ shop, onClose }: { shop: PlatformShop; onClos
               <Fact label="Owner">{shop.ownerEmail ?? 'No owner'}</Fact>
               <Fact label="Orders">{shop.orders}</Fact>
               <Fact label="Started">{formatDate(shop.createdAt, 'en')}</Fact>
+              {shop.plan && <Fact label="Plan">{planText(shop.plan)}</Fact>}
               {shop.pausedAt && !shop.closedAt && <Fact label="Paused">{formatDate(shop.pausedAt, 'en')}</Fact>}
               {shop.closedAt && <Fact label="Closed">{formatDate(shop.closedAt, 'en')}</Fact>}
               {shop.statusNote && <Fact label="Your message">{shop.statusNote}</Fact>}
             </dl>
+            {shop.plan && shop.status !== 'closed' && <ShopPlanActions shop={shop} plan={shop.plan} onDone={onClose} />}
             <div className="grid gap-2">
-              {shop.status !== 'open' && (
+              {(shop.status === 'paused' || shop.status === 'closed') && (
                 <Button className="h-11" onClick={() => setStep('reopen')}>
                   Reopen shop
                 </Button>
