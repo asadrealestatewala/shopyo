@@ -92,6 +92,7 @@
         >
           <span data-add-label>{% if variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}</span>
         </button>
+        {{ product_share }}
 
         <ul class="ks-specs list-unstyled small text-body-secondary">
           <li data-spec-row="sku"{% if variant.sku == blank %} hidden{% endif %}>{{ 'product.sku' | t }} <span data-spec="sku">{{ variant.sku }}</span></li>

@@ -45,6 +45,17 @@ describe('reading shops', () => {
     assert.equal((await db.select().from(shops).where(eq(shops.id, 'default'))).length, 1)
   })
 
+  test('a WhatsApp number is stored as the digits WhatsApp needs, only for that shop; empty turns it off', async () => {
+    const s = await fx.shop()
+    const other = await fx.shop()
+    assert.equal(s.whatsappNumber, null)
+    assert.equal((await tenancy.updateShop(s.id, { whatsappNumber: '0300 1234567' }))?.whatsappNumber, '923001234567')
+    assert.equal((await tenancy.getShopById(other.id))?.whatsappNumber, null)
+    await assert.rejects(tenancy.updateShop(s.id, { whatsappNumber: '0300' }))
+    assert.equal((await tenancy.updateShop(s.id, { name: 'Zari' }))?.whatsappNumber, '923001234567')
+    assert.equal((await tenancy.updateShop(s.id, { whatsappNumber: '' }))?.whatsappNumber, null)
+  })
+
   test('updateShop changes what it is given, can set the storefront URL in this mode, and null for an unknown shop', async () => {
     const s = await fx.shop()
     const changed = await tenancy.updateShop(s.id, {

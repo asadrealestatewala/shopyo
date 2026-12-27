@@ -17,6 +17,22 @@ export interface paths {
         patch: operations["admin.shop.update"];
         trace?: never;
     };
+    "/shop/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.shop.chooseAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/products/samples": {
         parameters: {
             query?: never;
@@ -2423,6 +2439,7 @@ export interface operations {
                         checkoutCompany: "hidden" | "optional" | "required";
                         /** @enum {string} */
                         checkoutAddress2: "hidden" | "optional" | "required";
+                        whatsappNumber: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         storefrontUrlManaged: boolean;
@@ -2456,6 +2473,7 @@ export interface operations {
                     cookieBanner?: boolean;
                     customerAccounts?: boolean;
                     shipToCountries?: string[];
+                    whatsappNumber?: (string | null) | null;
                     /** @enum {string} */
                     checkoutPhone?: "hidden" | "optional" | "required";
                     /** @enum {string} */
@@ -2499,9 +2517,38 @@ export interface operations {
                         checkoutCompany: "hidden" | "optional" | "required";
                         /** @enum {string} */
                         checkoutAddress2: "hidden" | "optional" | "required";
+                        whatsappNumber: string | null;
                         /** Format: date-time */
                         createdAt: string;
                         storefrontUrlManaged: boolean;
+                    };
+                };
+            };
+        };
+    };
+    "admin.shop.chooseAddress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
                     };
                 };
             };
@@ -8056,6 +8103,8 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         provider: "off" | "smtp";
+                        /** @description Own email is off, but the platform sends order emails and sign-in codes */
+                        platform: boolean;
                         smtp: {
                             hasPassword: boolean;
                             /** @enum {string} */
@@ -8110,6 +8159,8 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         provider: "off" | "smtp";
+                        /** @description Own email is off, but the platform sends order emails and sign-in codes */
+                        platform: boolean;
                         smtp: {
                             hasPassword: boolean;
                             /** @enum {string} */

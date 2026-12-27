@@ -7,6 +7,7 @@ import { CustomerAccountsCard } from '@/screens/settings/customer-accounts-card'
 import { CookieBannerCard } from '@/screens/settings/cookie-banner-card'
 import { ShipToCountriesCard } from '@/screens/settings/ship-to-countries-card'
 import { ShopSettingsCard } from '@/screens/settings/shop-settings-card'
+import { WhatsappCard } from '@/screens/settings/whatsapp-card'
 
 export const Route = createFileRoute('/admin/settings/general')({ component: GeneralSettingsPage })
 function GeneralSettingsPage() {
@@ -14,6 +15,7 @@ function GeneralSettingsPage() {
     <>
       <PageHeader title="General" />
       <ShopSettingsCard />
+      <WhatsappCard />
       <ShipToCountriesCard />
       <BusinessDetailsCard />
       <CheckoutFieldsCard />

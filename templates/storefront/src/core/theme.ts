@@ -53,6 +53,7 @@ import { previewScriptUrl } from './preview-script'
 import { seoTags } from './seo'
 import { appHeaderTags } from './app-scripts'
 import { localizationObject } from './localization'
+import { beforeBodyEnd, productShare, whatsappButton } from './whatsapp'
 import { messagesFor, scriptMessages, translateKey } from './locales'
 import type { Messages } from '@shopnex/storefront-sdk/i18n'
 import { accountText, type Say as AccountSay } from './account-text'
@@ -420,7 +421,8 @@ async function renderPage(loaded: LoadedTheme, url: URL, page: ThemePage): Promi
         ? ((await loader.collections()).find((c) => c.handle === page.product.collectionHandles[0]) ?? null)
         : null
   // The account pages' words: core's, or the theme's own `customer.*` text
-  const account = page.template === 'account' ? page.build(accountText(language, messages), language) : null
+  const sayCore = accountText(language, messages)
+  const account = page.template === 'account' ? page.build(sayCore, language) : null
   if (account) meta.title = account.title
   // The homepage's title and description are the shop's (Settings → General)
   if (page.template === 'index' && shop) Object.assign(meta, shop.seo)
@@ -485,11 +487,22 @@ async function renderPage(loaded: LoadedTheme, url: URL, page: ThemePage): Promi
     [RENDER]: renderData,
   }
 
-  const scope = { ...objects, page_title: meta.title, page_description: meta.description, page_image: meta.image }
+  const product = page.template === 'product' ? page.product : null
+  const scope = {
+    ...objects,
+    // The share row (core/whatsapp), for a theme to place on its product page
+    ...(product && { product_share: new SafeHtml(productShare(product, url, sayCore)) }),
+    page_title: meta.title,
+    page_description: meta.description,
+    page_image: meta.image,
+  }
   const context = new Context(scope, liquid.options, { globals })
   const content = account ? account.html : await liquid.renderFile(`templates/${page.template}`, context)
   context.push({ content_for_layout: new SafeHtml(content) })
-  const html = await liquid.renderFile('layout/theme', context)
+  const html = beforeBodyEnd(
+    await liquid.renderFile('layout/theme', context),
+    whatsappButton(shop, product, url, sayCore),
+  )
 
   return new Response(html, {
     status: page.template === '404' ? 404 : page.template === 'account' ? (page.status ?? 200) : 200,

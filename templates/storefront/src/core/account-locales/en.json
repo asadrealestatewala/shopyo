@@ -70,5 +70,13 @@
       "invalidEmail": "Enter a valid email address.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "share": {
+    "chat": "Chat on WhatsApp",
+    "question": "Hello {{ shop }}, I have a question.",
+    "productQuestion": "Hello {{ shop }}, I'd like to ask about {{ product }}:",
+    "whatsapp": "Share on WhatsApp",
+    "copy": "Copy link",
+    "copied": "Link copied"
   }
 }

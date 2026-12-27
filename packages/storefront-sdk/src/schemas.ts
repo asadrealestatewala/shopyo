@@ -73,6 +73,11 @@ export const Shop = z.object({
   /** ISO 3166-1 alpha-2 codes of the countries the shop sells to. Two or more: a storefront can offer a country picker. */
   shipToCountries: z.array(z.string()),
   /**
+   * The shop's WhatsApp number, digits only with the country code, for a chat link (see `whatsappLink`); null when it has
+   * none. Defaults to null, for a ShopNex that does not send it yet.
+   */
+  whatsappNumber: z.string().nullable().default(null),
+  /**
    * Scripts installed apps add to the store (a reviews widget…), as full URLs. The bundled storefront loads them on every
    * page; a custom storefront decides for itself whether to. Already limited to the apps' own origins. Optional because
    * a storefront (and this SDK) can be newer than the ShopNex it talks to: treat a missing list as none.

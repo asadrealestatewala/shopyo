@@ -106,6 +106,22 @@ describe('which emails an event queues', () => {
     )
   })
 
+  test('the new-order mail opens WhatsApp with the buyer when the order has a number it can use, and never otherwise', async () => {
+    await turnOn()
+    await owner()
+    const staffHtml = async () => {
+      const rows = await db.select().from(emailDeliveries).where(eq(emailDeliveries.shopId, SHOP))
+      await db.delete(emailDeliveries).where(eq(emailDeliveries.shopId, SHOP))
+      return rows.find((d) => d.notification === 'staff_order')!.html
+    }
+    const withPhone = await order({ phone: '0300 1234567' })
+    await notify(db, SHOP, 'order.created', () => Promise.resolve(view(withPhone)))
+    assert.match(await staffHtml(), /href="https:\/\/wa\.me\/923001234567\?text=Hello[^"]+"/)
+    const without = await order()
+    await notify(db, SHOP, 'order.created', () => Promise.resolve(view(without)))
+    assert.doesNotMatch(await staffHtml(), /wa\.me/)
+  })
+
   test('an order paid through an app is confirmed when it is paid, not when it is created', async () => {
     await turnOn()
     await owner()

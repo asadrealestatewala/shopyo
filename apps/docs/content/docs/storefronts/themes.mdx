@@ -10,6 +10,7 @@ themes/<id>/
   theme.json             ThemeDefinition: settings, section types, default pages, styles
   layout/theme.liquid    every page: {{ content_for_header }} in <head>, {{ content_for_layout }} in <body>
   templates/             index, collection, product, page, 404
+                         (product: {{ product_share }} is the "Share on WhatsApp / Copy link" row)
   sections/<type>.liquid one per section type in theme.json
   snippets/              for {% render 'name' %}
   locales/               the theme's text: en.default.json, fr.json, pt-BR.json…

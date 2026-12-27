@@ -59,6 +59,7 @@ export const storefrontRouter = storefront.router({
       cookieBanner: context.shop.cookieBanner,
       customerAccounts: context.shop.customerAccounts,
       shipToCountries: context.shop.shipToCountries,
+      whatsappNumber: context.shop.whatsappNumber,
       scripts: await appService.storefrontScripts(context.shop.id, db),
     })),
   },

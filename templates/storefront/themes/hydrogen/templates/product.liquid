@@ -87,6 +87,7 @@
               <span data-add-label>{% if variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}</span>
             </button>
           </div>
+          {{ product_share }}
 
           {%- if product.description != blank %}
             <details class="tab mb-10" open>

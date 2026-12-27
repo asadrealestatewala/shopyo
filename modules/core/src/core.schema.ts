@@ -76,6 +76,9 @@ export const shops = pgTable('shops', {
   checkoutPhone: text('checkout_phone').$type<CheckoutFieldRule>().notNull().default('optional'),
   checkoutCompany: text('checkout_company').$type<CheckoutFieldRule>().notNull().default('optional'),
   checkoutAddress2: text('checkout_address2').$type<CheckoutFieldRule>().notNull().default('optional'),
+  // Settings -> General -> WhatsApp. The number customers chat with, digits only with the country code (923001234567).
+  // Public: the storefront shows a WhatsApp button that opens a chat with it. null = no button.
+  whatsappNumber: text('whatsapp_number'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 

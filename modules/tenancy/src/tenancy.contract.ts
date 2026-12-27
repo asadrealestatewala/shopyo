@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { STAFF_ROLES, shopDomains, shopInvitations, shopMembers } from './tenancy.schema'
 import { API_SCOPES, CHECKOUT_FIELD_RULES, apiTokens, shops } from '@shopnex/core/schema'
 import { canonicalLanguage } from '@shopnex/languages/contract'
+import { whatsappNumber } from '@shopnex/storefront-sdk/whatsapp'
 
 const scopes = z.array(z.enum(API_SCOPES))
 
@@ -29,6 +30,14 @@ export const shopInput = createInsertSchema(shops, {
   legalName: (s) => s.trim().max(150),
   businessAddress: (s) => s.trim().max(500),
   taxId: (s) => s.trim().max(50),
+  // As people type it (0300 1234567); stored as the digits WhatsApp needs. null or empty = no WhatsApp button
+  whatsappNumber: () =>
+    z
+      .string()
+      .trim()
+      .max(30)
+      .refine((n) => n === '' || whatsappNumber(n) !== null, 'Enter the full number, like 0300 1234567.')
+      .nullable(),
   // ISO 3166-1 alpha-2, upper case
   shipToCountries: () => z.array(z.string().regex(/^[A-Z]{2}$/)).max(250),
   // Checkout fields: hidden, optional (the default) or required
@@ -51,6 +60,7 @@ export const shopInput = createInsertSchema(shops, {
   cookieBanner: true,
   customerAccounts: true,
   shipToCountries: true,
+  whatsappNumber: true,
   checkoutPhone: true,
   checkoutCompany: true,
   checkoutAddress2: true,

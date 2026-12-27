@@ -10,6 +10,7 @@ import { canSend, send } from './email'
 import { EmailError } from './email.errors'
 import { SafeHtml, checkLiquid, render, type LiquidProblem } from './liquid'
 import { log } from './log'
+import { orderMessageLink } from '@shopnex/orders/messages'
 import type { OrderEvent, RefundInfo } from '@shopnex/orders'
 import { shopMembers } from '@shopnex/tenancy/schema'
 import { type Shop, shops, user } from '@shopnex/core/schema'
@@ -163,7 +164,7 @@ export function shopScope(shop: Shop) {
   return { name: shop.name, url: shop.storefrontUrl, logo_url: shop.logo, currency: shop.currency }
 }
 
-function orderScope(order: OrderView) {
+function orderScope(order: OrderView, shopName: string) {
   const name = order.customer?.name ?? addressScope(order.shippingAddress)?.name ?? ''
   const [firstName, ...rest] = name.split(' ')
   const shipping = order.shippingLines[0]
@@ -191,6 +192,7 @@ function orderScope(order: OrderView) {
     payment_instructions: order.paymentInstructions,
     note: order.note,
     admin_url: adminUrl(order.id),
+    whatsapp_url: orderMessageLink('confirm', order, shopName),
     line_items: order.items.map((i) => ({
       title: i.title,
       variant_title: i.variantTitle,
@@ -249,7 +251,7 @@ function scopeOf(shop: Shop, order: OrderView, refund: RefundView = SAMPLE_REFUN
     code: '482913',
     expires_in_minutes: LOGIN_CODE_MINUTES,
     shop: shopScope(shop),
-    order: orderScope(order),
+    order: orderScope(order, shop.name),
     fulfillment: fulfillment && {
       tracking_company: fulfillment.trackingCompany,
       tracking_number: fulfillment.trackingNumber,
