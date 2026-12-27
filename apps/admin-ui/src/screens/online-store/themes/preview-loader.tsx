@@ -1,7 +1,7 @@
 import { ShopnexLoader } from '@/components/admin/shopnex-logo'
 import { cn } from '@/lib/utils'
 
-// Shown over a storefront preview that is still loading: the ShopNex mark drawing itself, centered.
+// Shown over a storefront preview that is still loading: the Shopyo mark drawing itself, centered.
 // Fills its positioned parent.
 export function PreviewLoader({ className, logoClassName }: { className?: string; logoClassName?: string }) {
   return (

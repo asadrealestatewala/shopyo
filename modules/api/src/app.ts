@@ -11,6 +11,7 @@ import { auth } from '@shopnex/auth'
 import { createLogger } from '@shopnex/log'
 import { readLocalFile, readResizedFile, snapWidth, typeOfKey } from '@shopnex/files'
 import { PUBLISHABLE_KEY_HEADER } from '@shopnex/storefront-sdk'
+import { ROOT_DOMAIN, resolveStorefrontShop } from '@shopnex/tenancy'
 import { router } from './router'
 import { createContext } from './orpc'
 import { assertRpcConfigured } from '@shopnex/rpc'
@@ -59,10 +60,10 @@ const apiReference = new OpenAPIReferencePlugin({
   schemaConverters: [new ZodToJsonSchemaConverter()],
   specPath: '/openapi.json',
   docsPath: '/docs',
-  docsTitle: 'ShopNex API',
+  docsTitle: 'Shopyo API',
   specGenerateOptions: {
     info: {
-      title: 'ShopNex API',
+      title: 'Shopyo API',
       version: '1.0.0',
       description: [
         '**Storefront** endpoints are public. Send your publishable key (`pk_…`, created in the admin) in the',
@@ -133,6 +134,15 @@ app.get('/files/:shopId/:name', async (c) => {
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': "default-src 'none'; sandbox",
   })
+})
+
+// Caddy asks before getting an HTTPS certificate for a host (on_demand_tls in deploy/shopyo/Caddyfile): only hosts that
+// belong to a shop get one, so nobody can use up the certificate limits with made-up names.
+app.get('/tls-check', async (c) => {
+  const host = c.req.query('domain')?.toLowerCase() ?? ''
+  if (!host || !ROOT_DOMAIN) return c.text('no', 404)
+  const found = await resolveStorefrontShop(new Headers({ host }))
+  return found.ok ? c.text('ok') : c.text('no', 404)
 })
 
 app.use(secureHeaders())

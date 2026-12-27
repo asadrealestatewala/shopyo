@@ -18,6 +18,7 @@
   "scripts": {
     "typecheck": "tsc",
     "create-super-admin": "tsx --env-file=../../.env scripts/create-super-admin.ts",
+    "create-owner": "tsx scripts/create-owner.ts",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {

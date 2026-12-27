@@ -130,7 +130,7 @@ function Confirmation({
   const { say, language } = useSay()
   const money = (cents: number) => formatMoney(cents, order.currency, language)
   const awaitingPayment = order.financialStatus === 'pending' && !order.cancelledAt
-  // Paid through a payments app (card…) rather than outside ShopNex
+  // Paid through a payments app (card…) rather than outside Shopyo
   const offsite = (order.paymentGateway ?? 'manual') !== 'manual'
   const firstName = order.shippingAddress?.firstName
   return (

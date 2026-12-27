@@ -55,7 +55,7 @@ export function GeneratePage({
           />
         </>
       }
-      // Sanitized by ShopNex before it gets here
+      // Sanitized by Shopyo before it gets here
       preview={(output) => (
         <>
           <p className="text-base font-semibold">{output.title}</p>

@@ -1,0 +1,48 @@
+# shopyo.co: the front page, the admin and the API. <shop>.shopyo.co and shops' own domains: their storefronts.
+{
+	admin off
+	on_demand_tls {
+		ask http://localhost:3001/api/tls-check
+	}
+}
+
+(app) {
+	@admin path /admin /admin/* /_serverFn/* /api/* /checkout/* /assets/* /fonts/* /favicon.svg
+	handle @admin {
+		reverse_proxy localhost:3001
+	}
+	handle {
+		reverse_proxy localhost:4321
+	}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} 308
+}
+
+{$DOMAIN} {
+	encode gzip
+	handle / {
+		root * /app/deploy/shopyo/site
+		rewrite * /home.html
+		file_server
+	}
+	handle_path /site/* {
+		root * /app/deploy/shopyo/site
+		file_server
+	}
+	handle {
+		import app
+	}
+}
+
+# Certificates are made the first time a shop's address is opened, after /api/tls-check says it is a real shop
+https:// {
+	tls {
+		on_demand
+	}
+	encode gzip
+	@shopAdmin path /admin /admin/*
+	redir @shopAdmin https://{$DOMAIN}{uri} 308
+	import app
+}

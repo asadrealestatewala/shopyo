@@ -1,0 +1,37 @@
+# Shopyo on one server: the app (built from this repo) and its database. Settings are in /opt/shopyo/.env
+name: shopyo
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shopyo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: shopyo
+    volumes: ['db:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shopyo']
+      interval: 5s
+      retries: 20
+  app:
+    image: shopyo:local
+    build: { context: ../.., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes: ['data:/data']
+    environment:
+      DATABASE_URL: postgres://shopyo:${DB_PASSWORD}@db:5432/shopyo
+      SHOPNEX_SECRET: ${SHOPNEX_SECRET:?}
+      CADDY_CONFIG: deploy/shopyo/Caddyfile
+      DOMAIN: ${DOMAIN:?}
+      APP_URL: https://${DOMAIN}
+      TENANCY_MODE: multi
+      ROOT_DOMAIN: ${DOMAIN}
+      ADMIN_HOST: ${DOMAIN}
+      OPEN_SIGNUP: ${OPEN_SIGNUP:-false}
+      CLIENT_IP_HEADER: x-forwarded-for
+      DEFAULT_SHOP_NAME: Shopyo
+volumes:
+  db:
+  data:

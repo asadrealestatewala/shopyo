@@ -112,10 +112,13 @@ announce_ready() {
 announce_ready &
 disown
 
+# Shopyo's front page: its buttons depend on whether anyone may sign up (OPEN_SIGNUP).
+node deploy/shopyo/front-page.mjs
+
 (cd apps/admin-ui && PORT=$ADMIN_PORT node server.mjs) &
 (cd templates/storefront && HOST=127.0.0.1 PORT=$STOREFRONT_PORT \
   SHOPNEX_URL="http://localhost:$ADMIN_PORT" SHOPNEX_PUBLIC_URL="$APP_URL" node dist/server/entry.mjs) &
-caddy run --config deploy/Caddyfile --adapter caddyfile &
+caddy run --config "${CADDY_CONFIG:-deploy/Caddyfile}" --adapter caddyfile &
 
 wait -n
 exit 1

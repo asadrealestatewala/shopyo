@@ -16,7 +16,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'ShopNex Admin' },
+      { title: 'Shopyo' },
       { name: 'darkreader-lock', content: 'true' },
       // Imported images (products, collections, descriptions) stay on the old store, and many refuse another site's Referer
       { name: 'referrer', content: 'same-origin' },

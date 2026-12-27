@@ -32,7 +32,7 @@ type Reply =
 
 export function EmbeddedApp({ installationId, src, name, iconUrl }: Props) {
   const frame = useRef<HTMLIFrameElement>(null)
-  // The ShopNex loader shows over the app until its page has loaded
+  // The Shopyo loader shows over the app until its page has loaded
   const [loaded, setLoaded] = useState(false)
   // The iframe is only mounted in the browser: on a reload the server-rendered one can finish loading before React
   // attaches onLoad, and the loader would never go away
