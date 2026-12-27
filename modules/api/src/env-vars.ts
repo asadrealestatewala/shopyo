@@ -206,4 +206,4 @@ export const ENV_VARS: EnvVar[] = [
 ]
 
 /** Read by the server but set by the Docker image or the release process, not by operators */
-export const INTERNAL_ENV_VARS = ['NODE_ENV', 'APP_VERSION', 'SHOPNEX_UPDATER_DIR'] as const
+export const INTERNAL_ENV_VARS = ['NODE_ENV', 'APP_VERSION', 'SHOPNEX_UPDATER_DIR', 'DATA_DIR', 'STOREFRONT_PORT'] as const
