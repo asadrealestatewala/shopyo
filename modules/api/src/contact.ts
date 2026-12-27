@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { SUPER_ADMIN_ROLE, clientIp, takeRate } from '@shopnex/auth'
 import { user } from '@shopnex/core/schema'
 import { db } from '@shopnex/db'
-import { platformMailOn, sendPlatformEmail } from '@shopnex/tenancy'
+import { platformEmailPage, platformMailOn, sendPlatformEmail } from '@shopnex/tenancy'
 import { log } from './log'
 
 const HOUR_MS = 60 * 60 * 1000
@@ -46,6 +46,13 @@ contact.post('/', bodyLimit({ maxSize: 20_000 }), async (c) => {
         replyTo: email,
         subject: `Shopyo website: message from ${name.replace(/\s+/g, ' ')}`,
         text: `${input.data.message}\n\n${name}\n${email}\n\nReply to this email to answer them.`,
+        html: platformEmailPage({
+          preview: input.data.message.slice(0, 120),
+          title: `Message from ${name}`,
+          text: `${email} wrote to you on the Shopyo website.`,
+          quote: input.data.message,
+          note: `Press Reply to answer. Your answer goes straight to ${name}.`,
+        }),
       })
   } catch (error) {
     log.error({ err: error }, 'could not send a contact message')

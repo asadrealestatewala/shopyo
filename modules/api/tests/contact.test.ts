@@ -34,7 +34,11 @@ const post = (body: unknown, ip = '10.0.0.1', type = 'application/json') =>
     headers: { 'content-type': type, 'x-forwarded-for': ip },
     body: JSON.stringify(body),
   })
-const good = { name: 'Ayesha\r\nBcc: x@example.test', email: 'ayesha@example.test', message: 'How do I add a size?' }
+const good = {
+  name: 'Ayesha\r\nBcc: x@example.test',
+  email: 'ayesha@example.test',
+  message: 'How do I add a size?\n<b>Thanks</b>',
+}
 
 before(async () => {
   await prepareDatabase()
@@ -48,6 +52,7 @@ test('a message reaches the platform owner only, with the visitor as the reply a
   assert.equal(sent.length, 1)
   assert.deepEqual(sent[0]!.to, ['boss@example.test'])
   assert.equal(sent[0]!.reply_to, 'ayesha@example.test')
+  assert.ok(String(sent[0]!.html).includes('How do I add a size?<br>&#60;b&#62;Thanks'))
   assert.ok(!/[\r\n]/.test(String(sent[0]!.subject)))
 })
 

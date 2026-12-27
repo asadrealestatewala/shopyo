@@ -3,18 +3,18 @@ import { type Notification } from './email.schema'
 // what "Revert to default" goes back to. Simple table HTML with inline styles, the kind email clients render.
 
 const BUTTON =
-  'display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;'
-const BOX = 'background:#f4f4f5;border-radius:6px;padding:16px;margin:0 0 24px;'
-const MUTED = 'color:#71717a;'
+  'display:inline-block;background:#0b7f4f;color:#ffffff;text-decoration:none;padding:14px 24px;border-radius:12px;font-weight:600;'
+const BOX = 'background:#eefaf3;border-radius:12px;padding:18px 20px;margin:0 0 24px;'
+const MUTED = 'color:#456357;'
 
 const ITEMS = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px;">
   {% for line in order.line_items %}
   <tr>
-    <td style="padding:10px 0;border-bottom:1px solid #e4e4e7;vertical-align:middle;">
-      {% if line.image_url %}<img src="{{ line.image_url }}" alt="" width="48" height="48" style="border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:12px;">{% endif %}
+    <td style="padding:10px 0;border-bottom:1px solid #cde9da;vertical-align:middle;">
+      {% if line.image_url %}<img src="{{ line.image_url }}" alt="" width="56" height="56" style="border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:12px;">{% endif %}
       {{ line.title }}{% if line.variant_title %} <span style="${MUTED}">· {{ line.variant_title }}</span>{% endif %} × {{ line.quantity }}
     </td>
-    <td align="right" style="padding:10px 0;border-bottom:1px solid #e4e4e7;vertical-align:middle;white-space:nowrap;">{{ line.line_price | money }}</td>
+    <td align="right" style="padding:10px 0;border-bottom:1px solid #cde9da;vertical-align:middle;white-space:nowrap;">{{ line.line_price | money }}</td>
   </tr>
   {% endfor %}
 </table>`
@@ -29,7 +29,7 @@ const TOTALS = `<table role="presentation" width="100%" cellpadding="0" cellspac
 
 const ADDRESS = `{% if order.shipping_address %}
 <h2 style="font-size:15px;margin:24px 0 4px;">Shipping address</h2>
-<p style="margin:0;color:#3f3f46;">
+<p style="margin:0;color:#456357;">
   {{ order.shipping_address.name }}<br>
   {% if order.shipping_address.company %}{{ order.shipping_address.company }}<br>{% endif %}
   {{ order.shipping_address.address1 }}{% if order.shipping_address.address2 %}, {{ order.shipping_address.address2 }}{% endif %}<br>
@@ -38,7 +38,7 @@ const ADDRESS = `{% if order.shipping_address %}
 </p>
 {% endif %}{% if order.shipping_method.pickup_point %}
 <h2 style="font-size:15px;margin:24px 0 4px;">Pickup point</h2>
-<p style="margin:0;color:#3f3f46;">
+<p style="margin:0;color:#456357;">
   {{ order.shipping_method.pickup_point.name }}<br>
   {{ order.shipping_method.pickup_point.address1 }}{% if order.shipping_method.pickup_point.address2 %}, {{ order.shipping_method.pickup_point.address2 }}{% endif %}<br>
   {{ order.shipping_method.pickup_point.zip }} {{ order.shipping_method.pickup_point.city }}
@@ -52,24 +52,25 @@ const LAYOUT = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ subject }}</title>
 </head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px 12px;">
+<body style="margin:0;padding:0;background:#eefaf3;font-family:Figtree,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#06281a;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eefaf3;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;text-align:left;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;border-top:6px solid #0b7f4f;text-align:left;">
           <tr>
-            <td style="padding:24px 32px;border-bottom:1px solid #e4e4e7;">
-              {% if shop.logo_url %}<img src="{{ shop.logo_url }}" alt="{{ shop.name }}" height="40" style="display:block;height:40px;width:auto;">{% else %}<strong style="font-size:18px;">{{ shop.name }}</strong>{% endif %}
+            <td style="padding:24px 32px;border-bottom:1px solid #cde9da;">
+              {% if shop.logo_url %}<img src="{{ shop.logo_url }}" alt="{{ shop.name }}" height="40" style="display:block;height:40px;width:auto;">{% else %}<strong style="font-size:22px;line-height:28px;font-weight:800;">{{ shop.name }}</strong>{% endif %}
             </td>
           </tr>
           <tr>
-            <td style="padding:32px;font-size:15px;line-height:1.5;">
+            <td style="padding:32px;font-size:16px;line-height:1.55;">
               {{ content_for_layout }}
             </td>
           </tr>
         </table>
         <p style="font-size:12px;${MUTED}margin:16px 0 0;">
-          {{ shop.name }}{% if shop.url %} · <a href="{{ shop.url }}" style="${MUTED}">{{ shop.url | remove: 'https://' | remove: 'http://' }}</a>{% endif %}
+          {{ shop.name }}{% if shop.url %} · <a href="{{ shop.url }}" style="${MUTED}">{{ shop.url | remove: 'https://' | remove: 'http://' }}</a>{% endif %}<br>
+          Shop made with <a href="https://shopyo.co" style="${MUTED}">Shopyo</a>
         </p>
       </td>
     </tr>
@@ -78,7 +79,7 @@ const LAYOUT = `<!doctype html>
 </html>
 `
 
-const ORDER_CONFIRMATION = `<h1 style="font-size:22px;margin:0 0 8px;">Thank you for your order!</h1>
+const ORDER_CONFIRMATION = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">Thank you for your order!</h1>
 <p style="margin:0 0 24px;">Hi {{ order.customer.first_name | default: 'there' }}, we've received order {{ order.name }} and are getting it ready.</p>
 
 {% if order.financial_status == 'pending' and order.payment_instructions %}
@@ -93,7 +94,7 @@ ${TOTALS}
 ${ADDRESS}
 `
 
-const SHIPPING_CONFIRMATION = `<h1 style="font-size:22px;margin:0 0 8px;">Your order is on its way</h1>
+const SHIPPING_CONFIRMATION = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">Your order is on its way</h1>
 <p style="margin:0 0 24px;">Hi {{ order.customer.first_name | default: 'there' }}, order {{ order.name }} has shipped.</p>
 
 {% if fulfillment.tracking_number or fulfillment.tracking_url %}
@@ -109,7 +110,7 @@ ${ITEMS}
 ${ADDRESS}
 `
 
-const ORDER_CANCELLED = `<h1 style="font-size:22px;margin:0 0 8px;">Your order has been cancelled</h1>
+const ORDER_CANCELLED = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">Your order has been cancelled</h1>
 <p style="margin:0 0 24px;">
   Hi {{ order.customer.first_name | default: 'there' }}, order {{ order.name }} was cancelled{% case order.cancel_reason %}{% when 'customer' %} at your request{% when 'inventory' %} because some items are no longer in stock{% when 'declined' %} because the payment was declined{% endcase %}.
   {% if order.financial_status == 'paid' or order.financial_status == 'partially_paid' or order.financial_status == 'refunded' %}Your payment is being refunded to the way you paid.{% endif %}
@@ -119,7 +120,7 @@ ${ITEMS}
 ${TOTALS}
 `
 
-const REFUND_CONFIRMATION = `<h1 style="font-size:22px;margin:0 0 8px;">Your refund is on its way</h1>
+const REFUND_CONFIRMATION = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">Your refund is on its way</h1>
 <p style="margin:0 0 24px;">
   Hi {{ order.customer.first_name | default: 'there' }}, we refunded {{ refund.amount | money }} for order {{ order.name }}{% if order.payment_method %} to the way you paid ({{ order.payment_method }}){% endif %}.
   {% if refund.fully_refunded %}That is everything you paid for this order.{% endif %}
@@ -130,38 +131,40 @@ ${ITEMS}
 ${TOTALS}
 `
 
-const STAFF_ORDER = `<h1 style="font-size:22px;margin:0 0 8px;">New order {{ order.name }}</h1>
+const STAFF_ORDER = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">New order {{ order.name }}</h1>
 <p style="margin:0 0 24px;">
   {{ order.customer.name | default: order.email }} placed an order for {{ order.total_price | money }}{% if order.financial_status == 'pending' %}, awaiting payment{% if order.payment_method %} by {{ order.payment_method }}{% endif %}{% endif %}.
 </p>
 <p style="margin:0 0 24px;"><a href="{{ order.admin_url }}" style="${BUTTON}">View order</a></p>
+{% assign phone = order.shipping_address.phone | default: order.phone %}
+{% if phone %}<p style="margin:0 0 24px;">Call to confirm: <a href="tel:{{ phone }}" style="color:#075c39;font-weight:600;">{{ phone }}</a></p>{% endif %}
 
 ${ITEMS}
 ${TOTALS}
 {% if order.note %}
 <h2 style="font-size:15px;margin:24px 0 4px;">Note from the customer</h2>
-<p style="margin:0;color:#3f3f46;">{{ order.note | newline_to_br }}</p>
+<p style="margin:0;color:#456357;">{{ order.note | newline_to_br }}</p>
 {% endif %}
 ${ADDRESS}
 `
 
-const LOGIN_CODE = `<h1 style="font-size:22px;margin:0 0 8px;">Your sign-in code</h1>
+const LOGIN_CODE = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">Your sign-in code</h1>
 <p style="margin:0 0 24px;">Enter this code to sign in to {{ shop.name }}. It expires in {{ expires_in_minutes }} minutes.</p>
 <div style="${BOX}text-align:center;font-size:32px;font-weight:700;letter-spacing:8px;">{{ code }}</div>
 <p style="margin:0;${MUTED}font-size:13px;">If you didn't ask for this code, you can ignore this email.</p>
 `
 
-const ABANDONED_CART = `<h1 style="font-size:22px;margin:0 0 8px;">You left something behind</h1>
+const ABANDONED_CART = `<h1 style="font-size:26px;line-height:32px;font-weight:800;margin:0 0 8px;">You left something behind</h1>
 <p style="margin:0 0 24px;">Hi{% if checkout.first_name %} {{ checkout.first_name }}{% endif %}, your cart at {{ shop.name }} is waiting for you.</p>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px;">
   {% for line in checkout.line_items %}
   <tr>
-    <td style="padding:10px 0;border-bottom:1px solid #e4e4e7;vertical-align:middle;">
-      {% if line.image_url %}<img src="{{ line.image_url }}" alt="" width="48" height="48" style="border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:12px;">{% endif %}
+    <td style="padding:10px 0;border-bottom:1px solid #cde9da;vertical-align:middle;">
+      {% if line.image_url %}<img src="{{ line.image_url }}" alt="" width="56" height="56" style="border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:12px;">{% endif %}
       {{ line.title }}{% if line.variant_title %} <span style="${MUTED}">· {{ line.variant_title }}</span>{% endif %} × {{ line.quantity }}
     </td>
-    <td align="right" style="padding:10px 0;border-bottom:1px solid #e4e4e7;vertical-align:middle;white-space:nowrap;">{{ line.line_price | money }}</td>
+    <td align="right" style="padding:10px 0;border-bottom:1px solid #cde9da;vertical-align:middle;white-space:nowrap;">{{ line.line_price | money }}</td>
   </tr>
   {% endfor %}
 </table>

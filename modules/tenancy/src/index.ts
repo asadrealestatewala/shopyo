@@ -53,3 +53,4 @@ export {
   subdomainUrl,
   type RootDomain,
 } from './subdomains'
+export { platformEmailPage, type PlatformEmailPage } from './platform-mail-page'
