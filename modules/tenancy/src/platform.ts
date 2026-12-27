@@ -1,40 +1,30 @@
-import { and, count, desc, gte, ilike, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
+import { and, count, desc, ilike, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
 import { db } from '@shopnex/db'
 import { shops as shopsTable, user } from '@shopnex/core/schema'
 import { withStorefrontUrl } from './shops'
 import { deletableAt, shopStatus, type ShopStatus } from './shop-status'
 
-// Platform-wide numbers for super admins: every shop and user on the install, whatever shop they are acting in.
+export { overview } from './platform-activity'
+export { health } from './platform-health'
+
+// Platform-wide lists for super admins: every shop and user on the install, whatever shop they are acting in.
 // Read-only (shop-status.ts changes a shop); callers must check the platform role (the API does, with superAdminOnly).
 //
 // The per-row counts are subqueries written out with table aliases: Drizzle drops table prefixes from columns
 // interpolated into a select, so `id` and `shop_id` would resolve to the inner table instead of the listed row.
 
-const RECENT_DAYS = 7
-
 type Paging = { limit: number; offset: number; search?: string }
 
 export const likePattern = (search: string) => `%${search.replace(/[\\%_]/g, '\\$&')}%`
 
-export async function overview(now = new Date()) {
-  const since = new Date(now.getTime() - RECENT_DAYS * 24 * 60 * 60 * 1000)
-  const [[shops], [users], [recentShops], [recentUsers]] = await Promise.all([
-    db.select({ total: count() }).from(shopsTable),
-    db.select({ total: count() }).from(user),
-    db.select({ total: count() }).from(shopsTable).where(gte(shopsTable.createdAt, since)),
-    db.select({ total: count() }).from(user).where(gte(user.createdAt, since)),
-  ])
-  return {
-    shops: shops?.total ?? 0,
-    users: users?.total ?? 0,
-    newShops: recentShops?.total ?? 0,
-    newUsers: recentUsers?.total ?? 0,
-    recentDays: RECENT_DAYS,
-  }
-}
-
 // Newest first. Each row carries its member and order counts and its owner's email.
-export async function listShops({ limit, offset, search, status }: Paging & { status?: ShopStatus }) {
+export async function listShops({
+  limit,
+  offset,
+  search,
+  status,
+  withoutOrders,
+}: Paging & { status?: ShopStatus; withoutOrders?: boolean }) {
   const ownerEmail = sql<
     string | null
   >`(select u.email from shop_members sm inner join "user" u on u.id = sm.user_id where sm.shop_id = shops.id and sm.role = 'owner' order by sm.created_at limit 1)`
@@ -45,6 +35,10 @@ export async function listShops({ limit, offset, search, status }: Paging & { st
       : undefined,
     status && (status === 'closed' ? isNotNull(shopsTable.closedAt) : isNull(shopsTable.closedAt)),
     status === 'paused' ? isNotNull(shopsTable.pausedAt) : status === 'open' ? isNull(shopsTable.pausedAt) : undefined,
+    // The shops the overview counts as having no orders: still open to the seller, imported orders aside
+    withoutOrders
+      ? sql`shops.closed_at is null and not exists (select 1 from orders o where o.shop_id = shops.id and o.payment_gateway is distinct from 'imported')`
+      : undefined,
   )
   const [items, [counted]] = await Promise.all([
     db

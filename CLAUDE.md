@@ -59,6 +59,8 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 - Only Shopyo's owner (super admin) pauses, closes, reopens or deletes a shop, on the Platform page. Paused: customers can't
   open it, the seller still works on their orders. Closed: the seller is locked out too, data is kept 30 days, and only then
   can it be deleted, by hand. No email is sent; the seller reads the message in the admin.
+- The owner dashboard (Platform, super admin only) keeps sellers' sales apart from Shopyo's own income, per currency, and shows
+  MRR and ARR as 0 until paid plans exist. What can't be measured says so, never a guess. `backup.sh` records the last backup.
 - The setup steps on the seller's Home tick themselves off from the shop's own data. A new shop never starts with a payment
   method or delivery charge the seller didn't choose.
 - Checkout starts on the country of the shop's currency (PKR opens on Pakistan).

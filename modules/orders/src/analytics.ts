@@ -2,7 +2,7 @@
 // Like Shopify, a period is a run of whole days in the viewer's timezone, compared with the run just before it.
 // Sales count every order that isn't cancelled, returned, voided or fully refunded; partial refunds aren't subtracted.
 import { sql } from 'drizzle-orm'
-import { all, type Conn } from '@shopnex/db'
+import { all, daysEndingToday, resolveTimezone, type Conn } from '@shopnex/db'
 
 export type OverviewInput = {
   /** Days in the period, ending today (1 = today only) */
@@ -23,30 +23,6 @@ export type OverviewTotals = {
 // timezone; casting to timestamptz reads it back in that same timezone
 const localDate = (timezone: string) => sql`(o.created_at::timestamptz at time zone ${timezone})::date`
 const counted = sql`o.cancelled_at is null and o.returned_at is null and o.financial_status not in ('voided', 'refunded')`
-
-// Browsers report some zones under their old names ("Asia/Saigon"), which Node knows but a Postgres built without
-// the legacy aliases rejects ("time zone not recognized"). Ask Postgres, try the current name, else use UTC.
-const RENAMED: Record<string, string> = {
-  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
-  'Asia/Calcutta': 'Asia/Kolkata',
-  'Asia/Katmandu': 'Asia/Kathmandu',
-  'Asia/Rangoon': 'Asia/Yangon',
-  'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
-  'Europe/Kiev': 'Europe/Kyiv',
-}
-const known = new Map<string, boolean>()
-async function inPostgres(name: string, conn: Conn) {
-  let ok = known.get(name)
-  if (ok === undefined) {
-    ok = (await conn.execute(sql`select 1 from pg_timezone_names where name = ${name}`)).rows.length > 0
-    known.set(name, ok)
-  }
-  return ok
-}
-async function resolveTimezone(timezone: string, conn: Conn) {
-  for (const name of [timezone, RENAMED[timezone]]) if (name && (await inPostgres(name, conn))) return name
-  return 'UTC'
-}
 
 export async function overview(shopId: string, input: OverviewInput, conn: Conn) {
   const { days } = input
@@ -136,16 +112,7 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
 
   // One entry per day, zero-filled, with the matching day of the previous period alongside
   const byDay = new Map(daily.rows.map((r) => [r.day, r]))
-  // en-CA formats as YYYY-MM-DD
-  const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())
-  const dayKey = (offset: number) => {
-    const d = new Date(`${todayKey}T00:00:00Z`)
-    d.setUTCDate(d.getUTCDate() - offset)
-    return d.toISOString().slice(0, 10)
-  }
-  const series = Array.from({ length: days }, (_, i) => {
-    const date = dayKey(days - 1 - i)
-    const previousDate = dayKey(2 * days - 1 - i)
+  const series = daysEndingToday(days, timezone).map(({ date, previousDate }) => {
     const cur = byDay.get(date)
     const prev = byDay.get(previousDate)
     return {

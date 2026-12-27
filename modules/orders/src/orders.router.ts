@@ -2,7 +2,7 @@ import { db } from '@shopnex/db'
 import type { Conn } from '@shopnex/db'
 import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
-import { createProcedures, pagination } from '@shopnex/rpc'
+import { createProcedures, pagination, timezoneInput } from '@shopnex/rpc'
 import {
   analyticsOverviewOutput,
   fulfillOrderInput,
@@ -212,23 +212,13 @@ export const orders = {
     .handler(({ input: { id, ...input }, context }) => delivery.markReturned(context.shop.id, id, input, db)),
 }
 
-const timezone = z.string().refine(
-  (tz) => {
-    try {
-      new Intl.DateTimeFormat('en', { timeZone: tz })
-      return true
-    } catch {
-      return false
-    }
-  },
-  { message: 'Unknown timezone' },
-)
-
 export const analytics = {
   // Home dashboard: sales, orders, average order value and returning customers vs the previous period
   overview: scoped('read_orders')
     .route({ method: 'GET', path: '/admin/analytics/overview' })
     .output(analyticsOverviewOutput)
-    .input(z.object({ days: z.coerce.number().int().min(1).max(365).default(30), timezone: timezone.default('UTC') }))
+    .input(
+      z.object({ days: z.coerce.number().int().min(1).max(365).default(30), timezone: timezoneInput.default('UTC') }),
+    )
     .handler(({ input, context }) => orderAnalytics.overview(context.shop.id, input, db)),
 }
