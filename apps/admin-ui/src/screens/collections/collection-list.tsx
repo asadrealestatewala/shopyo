@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/admin/empty-state'
 import { PageHeader } from '@/components/admin/page-header'
 import { Button } from '@/components/ui/button'
 import { client, orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Collection = Outputs['admin']['collections']['list'][number]
 
@@ -17,22 +18,26 @@ export function CollectionList() {
   const col = columnHelper<Collection>()
   const columns = [
     col.accessor('title', {
-      header: 'Title',
+      header: tr('Title'),
       cell: ({ row: { original: c } }) => (
         <span className="flex items-center gap-2">
           <span className="font-medium">{c.title}</span>
-          <span className="font-mono text-xs text-muted-foreground">/{c.slug}</span>
+          <span dir="ltr" className="font-mono text-xs text-muted-foreground">
+            /{c.slug}
+          </span>
         </span>
       ),
     }),
     col.display({
       id: 'channels',
-      header: 'Sales channels',
+      header: tr('Sales channels'),
       cell: ({ row: { original: c } }) =>
-        publishedOn(c.publications, channels.data) ?? <span className="text-muted-foreground">Not published</span>,
+        publishedOn(c.publications, channels.data) ?? (
+          <span className="text-muted-foreground">{tr('Not published')}</span>
+        ),
     }),
     col.accessor('productCount', {
-      header: 'Products',
+      header: tr('Products'),
       cell: ({ row: { original: c } }) => c.productCount,
       meta: { className: 'text-end tabular-nums' },
     }),
@@ -41,13 +46,13 @@ export function CollectionList() {
   const createButton = (
     <Button render={<Link to="/admin/collections/new" />}>
       <PlusIcon />
-      Create collection
+      {tr('Create collection')}
     </Button>
   )
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Collections" actions={createButton} />
+      <PageHeader title={tr('Collections')} actions={createButton} />
       <DataTable
         countKey="collections"
         columns={columns}
@@ -57,8 +62,8 @@ export function CollectionList() {
         isPending={isPending}
         error={error}
         blank={
-          <EmptyState icon={LayersIcon} title="Group your products into collections" action={createButton}>
-            Collections organize your products in your store and navigation.
+          <EmptyState icon={LayersIcon} title={tr('Group your products into collections')} action={createButton}>
+            {tr('Collections organize your products in your store and navigation.')}
           </EmptyState>
         }
         bulkDelete={{

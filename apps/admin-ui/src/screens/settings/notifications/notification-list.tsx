@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/format'
 import { CustomEmailsCard } from './custom-emails-card'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Item = Outputs['admin']['notifications']['list'][number]
 type Delivery = Outputs['admin']['notifications']['deliveries'][number]
@@ -29,9 +30,9 @@ export function NotificationList() {
       {settings.data?.provider === 'off' && !settings.data.platform && (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span>Email is off, so these aren't sent yet.</span>
+            <span>{tr("Email is off, so these aren't sent yet.")}</span>
             <Button size="sm" render={<Link to="/admin/settings/email" />}>
-              Set up email
+              {tr('Set up email')}
             </Button>
           </CardContent>
         </Card>
@@ -39,8 +40,8 @@ export function NotificationList() {
       {GROUPS.map((group) => (
         <Card key={group.audience}>
           <CardHeader>
-            <CardTitle>{group.title}</CardTitle>
-            <CardDescription>{group.description}</CardDescription>
+            <CardTitle>{tr(group.title)}</CardTitle>
+            <CardDescription>{tr(group.description)}</CardDescription>
           </CardHeader>
           <CardContent>
             {data ? (
@@ -72,26 +73,26 @@ function NotificationRow({ item }: { item: Item }) {
     try {
       await update.mutateAsync({ notification: item.notification, enabled: !item.enabled })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.notifications.list.queryKey() })
-      toast.success(`${item.title} ${item.enabled ? 'turned off' : 'turned on'}`)
+      toast.success(tr(item.enabled ? '{name} turned off' : '{name} turned on', { name: tr(item.title) }))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save')
+      toast.error(error instanceof Error ? error.message : tr('Could not save'))
     }
   }
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 font-medium">
-          {item.title}
-          {item.customized && <Badge variant="secondary">Edited</Badge>}
-          {!item.enabled && <Badge variant="outline">Off</Badge>}
+          {tr(item.title)}
+          {item.customized && <Badge variant="secondary">{tr('Edited')}</Badge>}
+          {!item.enabled && <Badge variant="outline">{tr('Off')}</Badge>}
         </div>
-        <p className="text-sm text-muted-foreground">{item.description}</p>
+        <p className="text-sm text-muted-foreground">{tr(item.description)}</p>
         {item.notification === 'abandoned_cart' && <ReminderDelay />}
       </div>
       <div className="flex gap-1">
         {item.audience !== 'layout' && (
           <Button variant="ghost" size="sm" disabled={update.isPending} onClick={() => void toggle()}>
-            {item.enabled ? 'Turn off' : 'Turn on'}
+            {item.enabled ? tr('Turn off') : tr('Turn on')}
           </Button>
         )}
         <Button
@@ -101,7 +102,7 @@ function NotificationRow({ item }: { item: Item }) {
             <Link to="/admin/settings/notifications/$notification" params={{ notification: item.notification }} />
           }
         >
-          Edit
+          {tr('Edit')}
         </Button>
       </div>
     </li>
@@ -128,10 +129,12 @@ function ReminderDelay() {
   if (!data) return null
   const options = DELAYS.some(([m]) => m === data.delayMinutes)
     ? DELAYS
-    : [...DELAYS, [data.delayMinutes, `${data.delayMinutes} minutes`] as [number, string]].sort((a, b) => a[0] - b[0])
+    : [...DELAYS, [data.delayMinutes, tr('{count} minutes', { count: data.delayMinutes })] as [number, string]].sort(
+        (a, b) => a[0] - b[0],
+      )
   return (
     <label className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-      Send after
+      {tr('Send after')}
       <select
         value={data.delayMinutes}
         disabled={save.isPending}
@@ -139,35 +142,35 @@ function ReminderDelay() {
           try {
             await save.mutateAsync({ delayMinutes: Number(e.target.value) })
             await queryClient.invalidateQueries({ queryKey: orpc.admin.notifications.abandonedCartSettings.key() })
-            toast.success('Saved')
+            toast.success(tr('Saved'))
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Could not save')
+            toast.error(error instanceof Error ? error.message : tr('Could not save'))
           }
         }}
         className="h-8 rounded-md border bg-background px-2 text-sm"
       >
         {options.map(([minutes, label]) => (
           <option key={minutes} value={minutes}>
-            {label}
+            {tr(label)}
           </option>
         ))}
       </select>
-      without a completed order
+      {tr('without a completed order')}
     </label>
   )
 }
 
 const statusBadge = (d: Delivery) =>
   d.status === 'sent' ? (
-    <Badge variant="secondary">Sent</Badge>
+    <Badge variant="secondary">{tr('Sent')}</Badge>
   ) : d.status === 'failed' ? (
-    <Badge variant="destructive">Failed</Badge>
+    <Badge variant="destructive">{tr('Failed')}</Badge>
   ) : d.status === 'skipped' ? (
-    <Badge variant="outline">Not sent</Badge>
+    <Badge variant="outline">{tr('Not sent')}</Badge>
   ) : d.attempts > 0 ? (
-    <Badge variant="outline">Retrying</Badge>
+    <Badge variant="outline">{tr('Retrying')}</Badge>
   ) : (
-    <Badge variant="outline">Queued</Badge>
+    <Badge variant="outline">{tr('Queued')}</Badge>
   )
 
 const col = columnHelper<Delivery>()
@@ -184,7 +187,7 @@ const columns = [
           <div className="truncate">{d.subject}</div>
         )}
         <div className="truncate text-xs text-muted-foreground">
-          To {d.to} · <span className="tabular-nums">{formatDateTime(d.createdAt, 'en')}</span>
+          <bdi>{d.to}</bdi> · <span className="tabular-nums">{formatDateTime(d.createdAt)}</span>
         </div>
       </div>
     ),
@@ -213,9 +216,9 @@ function RecentEmails() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent emails</CardTitle>
+        <CardTitle>{tr('Recent emails')}</CardTitle>
         <CardDescription>
-          The last notifications your shop sent. Failed sends are retried for a few hours.
+          {tr('The last notifications your shop sent. Failed sends are retried for a few hours.')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -225,7 +228,7 @@ function RecentEmails() {
           getRowId={(d) => d.id}
           isPending={isPending}
           error={error}
-          empty="No emails sent yet."
+          empty={tr('No emails sent yet.')}
         />
       </CardContent>
     </Card>

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import { client, orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Page = Outputs['admin']['pages']['list'][number]
 
@@ -19,23 +20,27 @@ export function PageList() {
   const col = columnHelper<Page>()
   const columns = [
     col.accessor('title', {
-      header: 'Title',
+      header: tr('Title'),
       cell: ({ row: { original: p } }) => (
         <span className="flex items-center gap-2">
           <Link to="/admin/online-store/pages/$id" params={{ id: p.id }} className="font-medium hover:underline">
             {p.title}
           </Link>
-          {!p.publishedAt && <Badge variant="outline">Hidden</Badge>}
+          {!p.publishedAt && <Badge variant="outline">{tr('Hidden')}</Badge>}
         </span>
       ),
     }),
     col.accessor('handle', {
       header: 'URL',
-      cell: ({ getValue }) => <span className="font-mono text-sm text-muted-foreground">/pages/{getValue()}</span>,
+      cell: ({ getValue }) => (
+        <span dir="ltr" className="font-mono text-sm text-muted-foreground">
+          /pages/{getValue()}
+        </span>
+      ),
     }),
     col.accessor('updatedAt', {
-      header: 'Updated',
-      cell: ({ getValue }) => formatDate(getValue(), 'en'),
+      header: tr('Updated'),
+      cell: ({ getValue }) => formatDate(getValue()),
       meta: { className: 'text-end' },
     }),
   ]
@@ -43,13 +48,13 @@ export function PageList() {
   const addButton = (
     <Button nativeButton={false} render={<Link to="/admin/online-store/pages/$id" params={{ id: 'new' }} />}>
       <PlusIcon />
-      Add page
+      {tr('Add page')}
     </Button>
   )
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Pages" actions={addButton} />
+      <PageHeader title={tr('Pages')} actions={addButton} />
       <DataTable
         countKey="pages"
         columns={columns}
@@ -58,8 +63,8 @@ export function PageList() {
         isPending={isPending}
         error={error}
         blank={
-          <EmptyState icon={NotebookTextIcon} title="Add your first page" action={addButton}>
-            Pages like About, FAQ or shipping and return policies. Link them from a menu under Navigation.
+          <EmptyState icon={NotebookTextIcon} title={tr('Add your first page')} action={addButton}>
+            {tr('Pages like About, FAQ or shipping and return policies. Link them from a menu under Navigation.')}
           </EmptyState>
         }
         bulkDelete={{

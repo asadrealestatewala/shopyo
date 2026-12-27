@@ -4,6 +4,7 @@ import { FormatSelect, ImportDialog, platformOptions, createEach } from '@/compo
 import { parseCsv, type CsvRow } from '@/lib/csv'
 import { minorPerUnit } from '@/lib/money'
 import { client, orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type ImportSource = 'shopify' | 'woocommerce' | 'magento'
 type ImportProduct = {
@@ -398,12 +399,17 @@ export function ImportProductsDialog({ currency }: { currency: string }) {
 
   return (
     <ImportDialog<ImportProduct>
-      title="Import products"
-      description="Bring products into Shopyo from a platform product export CSV. Existing products are not changed."
+      title={tr('Import products')}
+      description={tr(
+        'Bring products into Shopyo from a platform product export CSV. Existing products are not changed.',
+      )}
       noun="products"
       resetKey={source}
-      hint={`Export products from ${sourceNames[source]} and upload the CSV. Names, variants, prices, stock and image links are imported.`}
-      options={<FormatSelect label="Import from" value={source} options={sources} onChange={setSource} />}
+      hint={tr(
+        'Export products from {source} and upload the CSV. Names, variants, prices, stock and image links are imported.',
+        { source: sourceNames[source] },
+      )}
+      options={<FormatSelect label={tr('Import from')} value={source} options={sources} onChange={setSource} />}
       parse={(text) => parseProducts(text, source, currency)}
       previewHeaders={['Product', 'Variants', 'Status']}
       previewRow={(product) => [

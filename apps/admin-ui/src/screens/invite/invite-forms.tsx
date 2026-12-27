@@ -9,11 +9,13 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { clearAdminContext } from '@/lib/admin-context'
+import { tr } from '@/lib/tr'
+import { trError } from '@/lib/server-errors'
 
 // Accepting makes them a member and sets this shop as their active one
 async function accept(invitationId: string) {
   const { error } = await authClient.organization.acceptInvitation({ invitationId })
-  if (error) toast.error(error.message ?? 'Could not accept the invitation')
+  if (error) toast.error((error.message && trError(error.message)) || tr('Could not accept the invitation'))
   return !error
 }
 
@@ -36,7 +38,7 @@ export function AcceptInvitation({ invitationId }: { invitationId: string }) {
         }
       }}
     >
-      {pending ? 'Joining…' : 'Accept invitation'}
+      {pending ? tr('Joining…') : tr('Accept invitation')}
     </Button>
   )
 }
@@ -67,7 +69,7 @@ export function InviteSignUpForm({
     })
     if (error) {
       setPending(false)
-      toast.error(error.message ?? 'Could not create account')
+      toast.error((error.message && trError(error.message)) || tr('Could not create account'))
       return
     }
     // Signed in now; joining can still fail (e.g. the invite was cancelled meanwhile) — the page then explains
@@ -81,15 +83,15 @@ export function InviteSignUpForm({
     <form onSubmit={onSubmit}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">{tr('Email')}</FieldLabel>
           <Input id="email" value={email} readOnly disabled />
         </Field>
         <Field>
-          <FieldLabel htmlFor="name">Full name</FieldLabel>
+          <FieldLabel htmlFor="name">{tr('Full name')}</FieldLabel>
           <Input id="name" name="name" autoComplete="name" required />
         </Field>
         <Field>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
+          <FieldLabel htmlFor="password">{tr('Password')}</FieldLabel>
           <Input
             id="password"
             name="password"
@@ -98,11 +100,11 @@ export function InviteSignUpForm({
             minLength={MIN_PASSWORD}
             required
           />
-          <FieldDescription>At least {MIN_PASSWORD} characters.</FieldDescription>
+          <FieldDescription>{tr('At least {MIN_PASSWORD} characters.', { MIN_PASSWORD })}</FieldDescription>
         </Field>
         <Field>
           <Button type="submit" disabled={pending}>
-            {pending ? 'Joining…' : 'Create account and join'}
+            {pending ? tr('Joining…') : tr('Create account and join')}
           </Button>
         </Field>
         {/* OAuth comes back to the invite page, which then shows "Accept" (the provider email must match) */}

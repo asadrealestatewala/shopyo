@@ -3,6 +3,7 @@ import { ExportDialog, FormatSelect, platformOptions } from '@/components/admin/
 import { csvTable, fetchAll, mapPool } from '@/lib/csv'
 import { formatMinorInput } from '@/lib/money'
 import { client } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 const shopifyHeaders = [
   'Name',
@@ -205,13 +206,15 @@ export function ExportOrdersDialog() {
 
   return (
     <ExportDialog
-      title="Export orders"
+      title={tr('Export orders')}
       noun="orders"
       filename={`shopnex-orders-${source}`}
       build={build}
-      description="Download every order as a CSV formatted for another commerce platform, including addresses, discounts and line items."
+      description={tr(
+        'Download every order as a CSV formatted for another commerce platform, including addresses, discounts and line items.',
+      )}
     >
-      <FormatSelect label="Export format" value={source} options={formats} onChange={setSource} />
+      <FormatSelect label={tr('Export format')} value={source} options={formats} onChange={setSource} />
     </ExportDialog>
   )
 }

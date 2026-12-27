@@ -4,19 +4,25 @@ import { SignOutButton } from '@/components/auth/sign-out-button'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { AcceptInvitation, InviteSignUpForm } from './invite-forms'
+import { tr } from '@/lib/tr'
 
 export function InvitePage() {
   const { invitation, session, existingUser, providers } = useLoaderData({ from: '/admin/invite/$id' })
   if (!invitation)
     return (
       <Shell
-        title="Invitation not valid"
-        description="It may have expired, been cancelled, or already been used. Ask the shop owner for a new link."
+        title={tr('Invitation not valid')}
+        description={tr(
+          'It may have expired, been cancelled, or already been used. Ask the shop owner for a new link.',
+        )}
       />
     )
   const { id, email, role, shopName } = invitation
-  const title = `Join ${shopName}`
-  const description = `You're invited as ${roleLabel[role ?? 'member'] ?? role} (${email}).`
+  const title = tr('Join {shopName}', { shopName })
+  const description = tr("You're invited as {role} ({email}).", {
+    role: tr(roleLabel[role ?? 'member'] ?? role ?? ''),
+    email,
+  })
   const path = `/admin/invite/${id}`
   if (session) {
     const sameEmail = session.user.email.toLowerCase() === email.toLowerCase()
@@ -27,7 +33,10 @@ export function InvitePage() {
         ) : (
           <div className="space-y-4 text-sm">
             <p className="text-muted-foreground">
-              You&apos;re signed in as {session.user.email}. Sign out, then open this link again to accept as {email}.
+              {tr("You're signed in as {email}. Sign out, then open this link again to accept as {email2}.", {
+                email: session.user.email,
+                email2: email,
+              })}
             </p>
             <SignOutButton />
           </div>
@@ -39,12 +48,12 @@ export function InvitePage() {
     return (
       <Shell title={title} description={description}>
         <Button className="w-full" render={<Link to="/admin/login" search={{ next: path }} />}>
-          Sign in as {email} to accept
+          {tr('Sign in as {email} to accept', { email })}
         </Button>
       </Shell>
     )
   return (
-    <Shell title={title} description={`${description} Create your account to accept.`}>
+    <Shell title={title} description={tr('{description} Create your account to accept.', { description })}>
       <InviteSignUpForm invitationId={id} email={email} providers={providers} callbackURL={path} />
     </Shell>
   )

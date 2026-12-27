@@ -11,6 +11,7 @@ import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { OriginalBox, TranslationBox } from './text-box'
 import { bundledCheckoutText, checkoutKeys } from '@/screens/checkout/i18n'
 import { client, orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 // The checkout's texts are grouped by where they appear (the first word of the key); the rest are the page itself
 const GROUPS: [id: string, title: string][] = [
@@ -42,7 +43,7 @@ const inWords = (key: string) => {
 export function checkoutRecords(language: string) {
   return GROUPS.map(([id, title]) => ({
     id,
-    title,
+    title: tr(title),
     fields: checkoutKeys
       .filter((key) => groupOf(key) === id)
       .map((key): TranslatableField => ({
@@ -79,9 +80,9 @@ export function CheckoutEditor({
       )
       await queryClient.invalidateQueries({ queryKey: orpc.admin.languages.checkoutTexts.key() })
       setDrafts({})
-      toast.success('Checkout text saved')
+      toast.success(tr('Checkout text saved'))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save')
+      toast.error(error instanceof Error ? error.message : tr('Could not save'))
     } finally {
       setSaving(false)
     }
@@ -92,8 +93,9 @@ export function CheckoutEditor({
       <div>
         <h2 className="text-lg font-semibold">{record.title}</h2>
         <p className="text-sm text-muted-foreground">
-          What buyers read on the checkout. Leave a text empty to keep ours. Keep placeholders such as {'{{ name }}'}{' '}
-          where they are: they are filled in for each order.
+          {tr(
+            'What buyers read on the checkout. Leave a text empty to keep ours. Keep placeholders such as {{ name }} where they are: they are filled in for each order.',
+          )}
         </p>
       </div>
       <UnsavedBar
@@ -105,7 +107,7 @@ export function CheckoutEditor({
       <Card>
         <CardContent>
           <div className="mb-3 hidden gap-4 text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-2">
-            <span>Ours</span>
+            <span>{tr('Ours')}</span>
             <span>{nameOf(language)}</span>
           </div>
           <FieldGroup>
@@ -121,7 +123,7 @@ export function CheckoutEditor({
                     <TranslationBox
                       id={id}
                       value={valueOf(field.key)}
-                      placeholder="Same as ours"
+                      placeholder={tr('Same as ours')}
                       onChange={(value) => setDrafts((d) => ({ ...d, [field.key]: value }))}
                     />
                   </div>

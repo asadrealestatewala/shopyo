@@ -3,6 +3,7 @@
 import { AI_LENGTHS, AI_TONES, aiCapabilities } from '@shopnex/marketplace-sdk/ai'
 import { AiDialog, options } from '@/components/admin/ai-dialog'
 import { SelectField, TextareaField, useZodForm } from '@/components/admin/form'
+import { tr } from '@/lib/tr'
 
 const descriptionInput = aiCapabilities['collection.description'].input
 
@@ -18,20 +19,20 @@ export function GenerateCollectionDescription({
     <AiDialog
       capability="collection.description"
       subject={{ collectionId }}
-      title="Generate a description"
-      description="Written from the collection's title and the products in it."
+      title={tr('Generate a description')}
+      description={tr("Written from the collection's title and the products in it.")}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <>
           <div className="grid grid-cols-2 gap-4">
-            <SelectField control={form.control} name="tone" label="Tone" options={options(AI_TONES)} />
-            <SelectField control={form.control} name="length" label="Length" options={options(AI_LENGTHS)} />
+            <SelectField control={form.control} name="tone" label={tr('Tone')} options={options(AI_TONES)} />
+            <SelectField control={form.control} name="length" label={tr('Length')} options={options(AI_LENGTHS)} />
           </div>
           <TextareaField
             control={form.control}
             name="instructions"
-            label="Instructions"
-            description="Optional, e.g. “mention free returns”"
+            label={tr('Instructions')}
+            description={tr('Optional, e.g. “mention free returns”')}
             rows={2}
           />
         </>
@@ -62,15 +63,15 @@ export function GenerateCollectionSeo({
     <AiDialog
       capability="collection.seo"
       subject={{ collectionId }}
-      title="Generate a search listing"
-      description="A page title and meta description for search engines."
+      title={tr('Generate a search listing')}
+      description={tr('A page title and meta description for search engines.')}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <TextareaField
           control={form.control}
           name="instructions"
-          label="Instructions"
-          description="Optional, e.g. “target ‘linen summer dresses’”"
+          label={tr('Instructions')}
+          description={tr('Optional, e.g. “target ‘linen summer dresses’”')}
           rows={2}
         />
       }

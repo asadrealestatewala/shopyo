@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { FormatSelect, ImportDialog, platformOptions, createEach } from '@/components/admin/import-dialog'
 import { parseCsv } from '@/lib/csv'
 import { client, orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type ImportedCustomer = { email: string; name: string | null; phone: string | null }
 
@@ -68,15 +69,17 @@ export function ImportCustomersDialog() {
 
   return (
     <ImportDialog<ImportedCustomer>
-      title="Import customers"
-      description="Upload a customers CSV from another platform. Customers whose email already exists are skipped, not changed."
+      title={tr('Import customers')}
+      description={tr(
+        'Upload a customers CSV from another platform. Customers whose email already exists are skipped, not changed.',
+      )}
       noun="customers"
-      hint="Needs an email column; name and phone are optional."
+      hint={tr('Needs an email column; name and phone are optional.')}
       resetKey={source}
-      options={<FormatSelect label="Import from" value={source} options={sources} onChange={setSource} />}
+      options={<FormatSelect label={tr('Import from')} value={source} options={sources} onChange={setSource} />}
       parse={(text) => parseCustomers(text, source)}
       previewHeaders={['Email', 'Name', 'Phone']}
-      previewRow={(customer) => [customer.email, customer.name ?? '—', customer.phone ?? '—']}
+      previewRow={(customer) => [customer.email, customer.name ?? '—', <bdi>{customer.phone ?? '—'}</bdi>]}
       run={(customers, onProgress) =>
         createEach(
           customers,

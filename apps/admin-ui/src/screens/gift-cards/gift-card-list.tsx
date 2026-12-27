@@ -15,6 +15,7 @@ import { formatDate } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { useOpenOnNew } from '@/hooks/use-open-on-new'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type GiftCard = Outputs['admin']['giftCards']['list'][number]
 
@@ -22,10 +23,10 @@ type GiftCard = Outputs['admin']['giftCards']['list'][number]
 const formatCode = (code: string) => code.replace(/(.{4})(?=.)/g, '$1-')
 
 function status(card: GiftCard): { label: string; variant: 'default' | 'secondary' | 'outline' } {
-  if (!card.active) return { label: 'Disabled', variant: 'outline' }
-  if (card.expiresAt && new Date(card.expiresAt) <= new Date()) return { label: 'Expired', variant: 'outline' }
-  if (card.balanceCents <= 0) return { label: 'Used up', variant: 'outline' }
-  return { label: 'Active', variant: 'default' }
+  if (!card.active) return { label: tr('Disabled'), variant: 'outline' }
+  if (card.expiresAt && new Date(card.expiresAt) <= new Date()) return { label: tr('Expired'), variant: 'outline' }
+  if (card.balanceCents <= 0) return { label: tr('Used up'), variant: 'outline' }
+  return { label: tr('Active'), variant: 'default' }
 }
 
 export function GiftCardList({ currency }: { currency: string }) {
@@ -35,7 +36,7 @@ export function GiftCardList({ currency }: { currency: string }) {
   const col = columnHelper<GiftCard>()
   const columns = [
     col.accessor('code', {
-      header: 'Code',
+      header: tr('Code'),
       cell: ({ row: { original: card } }) => {
         const s = status(card)
         return (
@@ -47,19 +48,22 @@ export function GiftCardList({ currency }: { currency: string }) {
       },
     }),
     col.accessor('balanceCents', {
-      header: 'Balance',
+      header: tr('Balance'),
       cell: ({ row: { original: card } }) => (
         <span className="tabular-nums">
-          {money(card.balanceCents)} <span className="text-muted-foreground">of {money(card.initialCents)}</span>
+          {money(card.balanceCents)}{' '}
+          <span className="text-muted-foreground">
+            {tr('of {initialCents}', { initialCents: money(card.initialCents) })}
+          </span>
         </span>
       ),
     }),
     col.display({
       id: 'recipient',
-      header: 'For',
+      header: tr('For'),
       cell: ({ row: { original: card } }) => card.recipientEmail ?? '',
     }),
-    col.accessor('createdAt', { header: 'Issued', cell: ({ getValue }) => formatDate(getValue(), 'en') }),
+    col.accessor('createdAt', { header: tr('Issued'), cell: ({ getValue }) => formatDate(getValue()) }),
     col.display({
       id: 'actions',
       cell: ({ row: { original: card } }) => <GiftCardDialog card={card} currency={currency} />,
@@ -69,7 +73,7 @@ export function GiftCardList({ currency }: { currency: string }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Gift cards" actions={<IssueDialog currency={currency} />} />
+      <PageHeader title={tr('Gift cards')} actions={<IssueDialog currency={currency} />} />
       <DataTable
         columns={columns}
         data={data}
@@ -77,8 +81,12 @@ export function GiftCardList({ currency }: { currency: string }) {
         isPending={isPending}
         error={error}
         blank={
-          <EmptyState icon={GiftIcon} title="Issue your first gift card" action={<IssueDialog currency={currency} />}>
-            Buyers pay with the code at checkout.
+          <EmptyState
+            icon={GiftIcon}
+            title={tr('Issue your first gift card')}
+            action={<IssueDialog currency={currency} />}
+          >
+            {tr('Buyers pay with the code at checkout.')}
           </EmptyState>
         }
       />
@@ -99,7 +107,7 @@ function IssueDialog({ currency }: { currency: string }) {
     try {
       const card = await issue.mutateAsync(values)
       await queryClient.invalidateQueries({ queryKey: orpc.admin.giftCards.key() })
-      toast.success(`Gift card ${formatCode(card.code)} issued`)
+      toast.success(tr('Gift card {code} issued', { code: formatCode(card.code) }))
       setOpen(false)
     } catch (error) {
       setServerError(form, error)
@@ -116,29 +124,29 @@ function IssueDialog({ currency }: { currency: string }) {
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        Issue gift card
+        {tr('Issue gift card')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Issue gift card</DialogTitle>
+          <DialogTitle>{tr('Issue gift card')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <MoneyField control={form.control} name="amountCents" label="Amount" currency={currency} />
+            <MoneyField control={form.control} name="amountCents" label={tr('Amount')} currency={currency} />
             <TextField
               control={form.control}
               name="recipientEmail"
-              label="For (optional)"
+              label={tr('For (optional)')}
               type="email"
               placeholder="friend@example.com"
               nullable
             />
-            <DateTimeField control={form.control} name="expiresAt" label="Expires (optional)" />
-            <TextField control={form.control} name="note" label="Note (optional)" nullable />
+            <DateTimeField control={form.control} name="expiresAt" label={tr('Expires (optional)')} />
+            <TextField control={form.control} name="note" label={tr('Note (optional)')} nullable />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-end">
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Issuing…' : 'Issue gift card'}
+                {form.formState.isSubmitting ? tr('Issuing…') : tr('Issue gift card')}
               </Button>
             </Field>
           </FieldGroup>
@@ -162,15 +170,15 @@ function GiftCardDialog({ card, currency }: { card: GiftCard; currency: string }
       if (card.active) await disable.mutateAsync({ id: card.id })
       else await enable.mutateAsync({ id: card.id })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.giftCards.key() })
-      toast.success(card.active ? 'Gift card disabled' : 'Gift card enabled')
+      toast.success(card.active ? tr('Gift card disabled') : tr('Gift card enabled'))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not change the gift card')
+      toast.error(error instanceof Error ? error.message : tr('Could not change the gift card'))
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>View</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>{tr('View')}</DialogTrigger>
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-mono">{formatCode(card.code)}</DialogTitle>
@@ -184,7 +192,7 @@ function GiftCardDialog({ card, currency }: { card: GiftCard; currency: string }
               <li key={t.id} className="flex items-center justify-between py-2">
                 <span className="capitalize">
                   {t.kind}
-                  <span className="text-muted-foreground"> · {formatDate(t.createdAt, 'en')}</span>
+                  <span className="text-muted-foreground"> · {formatDate(t.createdAt)}</span>
                 </span>
                 <span className="tabular-nums">
                   {t.amountCents > 0 ? '+' : ''}
@@ -195,7 +203,7 @@ function GiftCardDialog({ card, currency }: { card: GiftCard; currency: string }
         </ul>
         <Field orientation="horizontal" className="justify-end">
           <Button variant="outline" onClick={toggle} disabled={disable.isPending || enable.isPending}>
-            {card.active ? 'Disable' : 'Enable'}
+            {card.active ? tr('Disable') : tr('Enable')}
           </Button>
         </Field>
       </DialogContent>

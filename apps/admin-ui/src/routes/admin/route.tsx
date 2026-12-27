@@ -95,8 +95,16 @@ export const Route = createFileRoute('/admin')({
 })
 
 // The pages that are in Urdu so far. The others stay English and read left to right, inside the Urdu menu.
-const TRANSLATED =
-  /^\/admin\/(orders(\/(new|abandoned|\$id)?)?|products(\/.*)?|settings\/(general|payments|shipping|languages)|login|signup|setup|welcome|closed|forgot-password|reset-password)?$/
+const TRANSLATED = new RegExp(
+  `^/admin/(${[
+    '', // Home
+    'orders(/(new|abandoned|\\$id)?)?',
+    '(products|customers|collections|discounts|gift-cards|staff|translations|import)(/.*)?',
+    'online-store(/|/(pages|navigation)(/.*)?)?',
+    'settings/(general|payments|shipping|languages|taxes|domains|staff|import|email|notifications(/.*)?)',
+    'invite/.*|login|signup|setup|welcome|closed|forgot-password|reset-password',
+  ].join('|')})$`,
+)
 
 function AdminLayout() {
   return (

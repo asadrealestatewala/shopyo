@@ -29,6 +29,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { client, orpc } from '@/lib/orpc'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/tr'
 
 /** What is translated: a kind of record, or the checkout's own texts */
 type Kind = Resource | 'checkout'
@@ -62,10 +63,10 @@ const FILTERS: { value: Filter; label: string }[] = [
 const PAGE_SIZE = 100
 
 const withText = (row: { title: string; description: string | null; descriptionHtml: string | null }) => [
-  { key: 'title', label: 'Title', kind: 'text' as const, source: row.title },
+  { key: 'title', label: tr('Title'), kind: 'text' as const, source: row.title },
   {
     key: 'description',
-    label: 'Description',
+    label: tr('Description'),
     kind: 'html' as const,
     source: row.descriptionHtml ?? row.description ?? '',
   },
@@ -133,8 +134,8 @@ function useRecords(resource: Kind, search: string, language: string) {
         id: r.id,
         title: r.title,
         fields: [
-          { key: 'title', label: 'Title', kind: 'text', source: r.title },
-          { key: 'body', label: 'Content', kind: 'html', source: r.bodyHtml },
+          { key: 'title', label: tr('Title'), kind: 'text', source: r.title },
+          { key: 'body', label: tr('Content'), kind: 'html', source: r.bodyHtml },
         ],
       }))
       .filter(match)
@@ -160,22 +161,22 @@ function StatusBadge({ status, checkout }: { status: Status; checkout?: boolean 
   if (checkout) {
     return status === 'translated' ? (
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-        <CheckIcon className="size-3" /> Reworded
+        <CheckIcon className="size-3" /> {tr('Reworded')}
       </span>
     ) : (
-      <span className="text-xs text-muted-foreground">Our text</span>
+      <span className="text-xs text-muted-foreground">{tr('Our text')}</span>
     )
   }
   if (status === 'translated') {
     return (
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-        <CheckIcon className="size-3" /> Translated
+        <CheckIcon className="size-3" /> {tr('Translated')}
       </span>
     )
   }
   return (
     <Badge variant={status === 'outdated' ? 'secondary' : 'outline'}>
-      {status === 'outdated' ? 'Outdated' : 'Needs translation'}
+      {status === 'outdated' ? tr('Outdated') : tr('Needs translation')}
     </Badge>
   )
 }
@@ -232,7 +233,7 @@ export function TranslationWorkspace({
 
   return (
     <Workspace>
-      <PageHeader title="Translations" />
+      <PageHeader title={tr('Translations')} />
 
       {languages.isPending ? (
         <Skeleton className="m-4 h-24" />
@@ -249,7 +250,7 @@ export function TranslationWorkspace({
               value={language}
               onValueChange={(value) => onChange({ language: value ?? undefined, id: undefined })}
             >
-              <SelectTrigger className="col-span-2 w-full sm:w-52" aria-label="Language to translate into">
+              <SelectTrigger className="col-span-2 w-full sm:w-52" aria-label={tr('Language to translate into')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -261,34 +262,34 @@ export function TranslationWorkspace({
               </SelectContent>
             </Select>
             <Select
-              items={RESOURCES}
+              items={RESOURCES.map((r) => ({ value: r.value, label: tr(r.label) }))}
               value={resource}
               onValueChange={(value) => onChange({ resource: (value as Kind | null) ?? 'product', id: undefined })}
             >
-              <SelectTrigger className="w-full sm:w-40" aria-label="Kind of record">
+              <SelectTrigger className="w-full sm:w-40" aria-label={tr('Kind of record')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {RESOURCES.map((r) => (
                   <SelectItem key={r.value} value={r.value}>
-                    {r.label}
+                    {tr(r.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {resource !== 'checkout' && (
               <Select
-                items={FILTERS}
+                items={FILTERS.map((f) => ({ value: f.value, label: tr(f.label) }))}
                 value={filter}
                 onValueChange={(value) => setFilter((value as Filter | null) ?? 'all')}
               >
-                <SelectTrigger className="w-full sm:w-44" aria-label="Show">
+                <SelectTrigger className="w-full sm:w-44" aria-label={tr('Show')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {FILTERS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {tr(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -298,8 +299,8 @@ export function TranslationWorkspace({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by title"
-              aria-label="Search by title"
+              placeholder={tr('Search by title')}
+              aria-label={tr('Search by title')}
               className="col-span-2 w-full sm:ms-auto sm:w-56"
             />
           </div>
@@ -308,7 +309,13 @@ export function TranslationWorkspace({
             {/* On a phone the list sits above the record instead of beside it */}
             <aside className="flex h-52 w-full shrink-0 flex-col border-b md:h-auto md:w-80 md:border-e md:border-b-0">
               <p className="px-4 py-3 text-sm text-muted-foreground">
-                {records.loading ? 'Loading…' : `${String(shown.length)} of ${String(records.total)} ${noun}`}
+                {records.loading
+                  ? tr('Loading…')
+                  : tr('{count} of {total} {noun}', {
+                      count: String(shown.length),
+                      total: String(records.total),
+                      noun: tr(noun),
+                    })}
               </p>
               <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-3">
                 {records.error && <li className="p-2 text-sm text-destructive">{records.error.message}</li>}
@@ -323,18 +330,18 @@ export function TranslationWorkspace({
                         open?.record.id === record.id && 'bg-muted',
                       )}
                     >
-                      <span className="line-clamp-2 font-medium">{record.title || 'Untitled'}</span>
+                      <span className="line-clamp-2 font-medium">{record.title || tr('Untitled')}</span>
                       <StatusBadge status={status} checkout={resource === 'checkout'} />
                     </button>
                   </li>
                 ))}
                 {!records.loading && shown.length === 0 && (
-                  <li className="p-2 text-sm text-muted-foreground">Nothing matches.</li>
+                  <li className="p-2 text-sm text-muted-foreground">{tr('Nothing matches.')}</li>
                 )}
                 {records.more && (
                   <li className="pt-2">
                     <Button type="button" variant="outline" size="sm" className="w-full" onClick={records.more}>
-                      Load more
+                      {tr('Load more')}
                     </Button>
                   </li>
                 )}
@@ -358,7 +365,9 @@ export function TranslationWorkspace({
                 />
               ) : (
                 !records.loading && (
-                  <p className="p-6 text-sm text-muted-foreground">Choose something on the left to translate.</p>
+                  <p className="p-6 text-sm text-muted-foreground">
+                    {tr('Choose something on the left to translate.')}
+                  </p>
                 )
               )}
             </section>
@@ -415,10 +424,10 @@ function RecordFields({
   return (
     <div className="space-y-6 p-4 md:p-6">
       <div className="flex items-center gap-3">
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{record.title || 'Untitled'}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{record.title || tr('Untitled')}</h2>
         {t.anyOutdated && (
           <Button type="button" variant="outline" size="sm" disabled={t.saving} onClick={() => t.save(true)}>
-            Mark as up to date
+            {tr('Mark as up to date')}
           </Button>
         )}
       </div>
@@ -430,12 +439,12 @@ function RecordFields({
           {group && (
             <CardHeader>
               <CardTitle>{group}</CardTitle>
-              <CardDescription>Names and values shoppers pick from. Variants are made of them.</CardDescription>
+              <CardDescription>{tr('Names and values shoppers pick from. Variants are made of them.')}</CardDescription>
             </CardHeader>
           )}
           <CardContent>
             <div className="mb-3 hidden gap-4 text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-2">
-              <span>Original</span>
+              <span>{tr('Original')}</span>
               <span>{nameOf(language)}</span>
             </div>
             <FieldGroup>
@@ -447,7 +456,7 @@ function RecordFields({
                     <Field key={field.key}>
                       <div className="flex items-center gap-2">
                         <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-                        {t.isOutdated(field) && <Badge variant="outline">Outdated</Badge>}
+                        {t.isOutdated(field) && <Badge variant="outline">{tr('Outdated')}</Badge>}
                         {/* The original's headings, paragraphs and bullets to overwrite one by one, in the same order */}
                         {field.kind === 'html' && field.source.trim() && !(t.drafts[field.key] ?? '').trim() && (
                           <Button
@@ -457,7 +466,7 @@ function RecordFields({
                             className="ms-auto"
                             onClick={() => t.setDraft(field.key, field.source)}
                           >
-                            Copy original
+                            {tr('Copy original')}
                           </Button>
                         )}
                       </div>
@@ -475,7 +484,7 @@ function RecordFields({
                         {field.kind === 'html' && field.source.trim() ? (
                           <RichTextEditor value={field.source} onChange={() => undefined} readOnly grow />
                         ) : (
-                          <OriginalBox value={field.source} empty="Nothing to translate yet" />
+                          <OriginalBox value={field.source} empty={tr('Nothing to translate yet')} />
                         )}
                         {field.kind === 'html' ? (
                           <RichTextEditor

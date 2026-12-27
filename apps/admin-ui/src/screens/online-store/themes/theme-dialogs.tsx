@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 export type Theme = Outputs['admin']['themes']['list'][number]
 
@@ -57,7 +58,7 @@ function RenameDialog({ theme, open, onClose, onDone }: DialogProps) {
       await onDone()
       onClose()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not rename')
+      toast.error(error instanceof Error ? error.message : tr('Could not rename'))
     }
   }
 
@@ -65,15 +66,21 @@ function RenameDialog({ theme, open, onClose, onDone }: DialogProps) {
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Rename theme</DialogTitle>
-          <DialogDescription>Only you and your staff see this name.</DialogDescription>
+          <DialogTitle>{tr('Rename theme')}</DialogTitle>
+          <DialogDescription>{tr('Only you and your staff see this name.')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} aria-label="Name" autoFocus />
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={100}
+            aria-label={tr('Name')}
+            autoFocus
+          />
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>{tr('Cancel')}</DialogClose>
             <Button type="submit" disabled={!name.trim() || rename.isPending}>
-              Save
+              {tr('Save')}
             </Button>
           </DialogFooter>
         </form>
@@ -86,7 +93,7 @@ function PublishDialog({ theme, open, onClose, onDone }: DialogProps) {
   const publish = useMutation(
     orpc.admin.themes.publish.mutationOptions({
       onSuccess: async () => {
-        toast.success(`${theme?.name} is now your current theme`)
+        toast.success(tr('{name} is now your current theme', { name: theme?.name }))
         await onDone()
         onClose()
       },
@@ -97,16 +104,17 @@ function PublishDialog({ theme, open, onClose, onDone }: DialogProps) {
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Use {theme?.name}?</DialogTitle>
+          <DialogTitle>{tr('Use {name}?', { name: theme?.name })}</DialogTitle>
           <DialogDescription>
-            It’s published and replaces your current theme, so buyers see it right away. The theme it replaces stays in
-            your themes.
+            {tr(
+              'It’s published and replaces your current theme, so buyers see it right away. The theme it replaces stays in your themes.',
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>{tr('Cancel')}</DialogClose>
           <Button disabled={publish.isPending} onClick={() => theme && publish.mutate({ id: theme.id })}>
-            {publish.isPending ? 'Publishing…' : 'Use theme'}
+            {publish.isPending ? tr('Publishing…') : tr('Use theme')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -128,17 +136,17 @@ function DeleteDialog({ theme, open, onClose, onDone }: DialogProps) {
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete {theme?.name}?</DialogTitle>
-          <DialogDescription>Its customizations are deleted too. This can’t be undone.</DialogDescription>
+          <DialogTitle>{tr('Delete {name}?', { name: theme?.name })}</DialogTitle>
+          <DialogDescription>{tr('Its customizations are deleted too. This can’t be undone.')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Keep it</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>{tr('Keep it')}</DialogClose>
           <Button
             variant="destructive"
             disabled={remove.isPending}
             onClick={() => theme && remove.mutate({ id: theme.id })}
           >
-            Delete theme
+            {tr('Delete theme')}
           </Button>
         </DialogFooter>
       </DialogContent>

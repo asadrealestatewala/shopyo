@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExportDialog, FormatSelect, platformOptions } from '@/components/admin/import-dialog'
 import { csvTable, fetchAll } from '@/lib/csv'
 import { client } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Source = 'shopify' | 'woocommerce' | 'magento'
 type Customer = Awaited<ReturnType<typeof client.admin.customers.list>>['items'][number]
@@ -48,13 +49,13 @@ export function ExportCustomersDialog() {
 
   return (
     <ExportDialog
-      title="Export customers"
+      title={tr('Export customers')}
       noun="customers"
       filename={`shopnex-customers-${source}`}
       build={build}
-      description="Download your customers as a CSV formatted for another commerce platform."
+      description={tr('Download your customers as a CSV formatted for another commerce platform.')}
     >
-      <FormatSelect label="Export format" value={source} options={formats} onChange={setSource} />
+      <FormatSelect label={tr('Export format')} value={source} options={formats} onChange={setSource} />
     </ExportDialog>
   )
 }

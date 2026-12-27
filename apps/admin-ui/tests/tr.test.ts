@@ -4,9 +4,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
 import { addAdminTexts, asAdminLanguage, translate } from '../src/lib/tr'
+import { addServerErrors, translateError } from '../src/lib/server-errors'
 import ur from '../src/lib/locales/ur.json'
+import urErrors from '../src/lib/locales/ur-errors.json'
 
 addAdminTexts('ur', ur)
+addServerErrors('ur', urErrors)
 
 const SRC = join(import.meta.dirname, '../src')
 const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter(
@@ -39,7 +42,9 @@ describe('the seller’s screens in Urdu', () => {
 
   it('keeps the same {names} in the Urdu', () => {
     assert.deepEqual(
-      Object.entries(ur).filter(([en, urdu]) => names(en).join() !== names(urdu).join()),
+      [...Object.entries(ur), ...Object.entries(urErrors)].filter(
+        ([en, urdu]) => names(en).join() !== names(urdu).join(),
+      ),
       [],
     )
   })
@@ -48,6 +53,16 @@ describe('the seller’s screens in Urdu', () => {
     assert.equal(translate('ur', 'Sent to {email}', { email: 'a@b.test' }), 'a@b.test پر بھیج دی')
     assert.equal(translate('ur', 'No such text, {name}', { name: 'Sana' }), 'No such text, Sana')
     assert.equal(translate('en', 'Orders'), 'Orders')
+  })
+
+  it('shows what the API answers in Urdu, with the names it filled in', () => {
+    assert.equal(translateError('ur', 'Order is cancelled'), 'یہ آرڈر منسوخ ہے')
+    assert.equal(
+      translateError('ur', 'Slug "red-kurta" is already used by another product'),
+      'لنک “red-kurta” کسی اور پروڈکٹ پر لگا ہوا ہے',
+    )
+    assert.equal(translateError('ur', 'Something nobody wrote Urdu for'), 'Something nobody wrote Urdu for')
+    assert.equal(translateError('en', 'Order is cancelled'), 'Order is cancelled')
   })
 
   it('opens in English unless Urdu was picked', () => {

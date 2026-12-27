@@ -3,6 +3,7 @@
 import { AI_LENGTHS, AI_PAGE_KINDS, AI_TONES, aiCapabilities } from '@shopnex/marketplace-sdk/ai'
 import { AiDialog, options } from '@/components/admin/ai-dialog'
 import { SelectField, TextareaField, useZodForm } from '@/components/admin/form'
+import { tr } from '@/lib/tr'
 
 const pageInput = aiCapabilities['page.content'].input
 
@@ -31,26 +32,28 @@ export function GeneratePage({
     <AiDialog
       capability="page.content"
       subject={{ pageId }}
-      title="Draft this page"
-      description="Written from what your shop sells and the facts you give. Anything it doesn't know is left as [a placeholder] to fill in."
+      title={tr('Draft this page')}
+      description={tr(
+        "Written from what your shop sells and the facts you give. Anything it doesn't know is left as [a placeholder] to fill in.",
+      )}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <>
           <SelectField
             control={form.control}
             name="kind"
-            label="Page"
-            options={AI_PAGE_KINDS.map((value) => ({ value, label: KIND_LABELS[value] }))}
+            label={tr('Page')}
+            options={AI_PAGE_KINDS.map((value) => ({ value, label: tr(KIND_LABELS[value]) }))}
           />
           <div className="grid grid-cols-2 gap-4">
-            <SelectField control={form.control} name="tone" label="Tone" options={options(AI_TONES)} />
-            <SelectField control={form.control} name="length" label="Length" options={options(AI_LENGTHS)} />
+            <SelectField control={form.control} name="tone" label={tr('Tone')} options={options(AI_TONES)} />
+            <SelectField control={form.control} name="length" label={tr('Length')} options={options(AI_LENGTHS)} />
           </div>
           <TextareaField
             control={form.control}
             name="instructions"
-            label="Facts and instructions"
-            description="e.g. “30-day returns, we ship within 2 days from Lisbon, free shipping over €50”"
+            label={tr('Facts and instructions')}
+            description={tr('e.g. “30-day returns, we ship within 2 days from Lisbon, free shipping over €50”')}
             rows={4}
           />
         </>

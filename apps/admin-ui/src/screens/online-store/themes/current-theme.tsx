@@ -13,6 +13,8 @@ import type { Storefront } from './definition'
 import { StorefrontThumbnail } from './storefront-thumbnail'
 import { useThemeDialogs, type Theme } from './theme-dialogs'
 import { ThemeMenu, copySettings } from './theme-menu'
+import { trError } from '@/lib/server-errors'
+import { tr } from '@/lib/tr'
 
 type Props = {
   /** The storefront's themes; null when it can't be reached */
@@ -21,9 +23,9 @@ type Props = {
 }
 
 function status(theme: Theme) {
-  if (!theme.publishedAt) return 'Not published yet: buyers see the theme’s defaults'
-  const published = `Published ${formatDate(theme.publishedAt, 'en')}`
-  return theme.unpublishedChanges ? `${published} · unpublished changes` : published
+  if (!theme.publishedAt) return tr('Not published yet: buyers see the theme’s defaults')
+  const published = tr('Published {publishedAt}', { publishedAt: formatDate(theme.publishedAt) })
+  return theme.unpublishedChanges ? tr('{published} · unpublished changes', { published }) : published
 }
 
 export function CurrentTheme({ storefront, storefrontError }: Props) {
@@ -33,7 +35,7 @@ export function CurrentTheme({ storefront, storefrontError }: Props) {
   const duplicate = useMutation(
     orpc.admin.themes.duplicate.mutationOptions({
       onSuccess: (copy) => {
-        toast.success(`Added ${copy.name}`)
+        toast.success(tr('Added {name}', { name: copy.name }))
         return queryClient.invalidateQueries({ queryKey: orpc.admin.themes.key() })
       },
       onError: (e) => toast.error(e.message),
@@ -46,13 +48,15 @@ export function CurrentTheme({ storefront, storefrontError }: Props) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Online store" />
+      <PageHeader title={tr('Online store')} />
 
       {!storefront && (
         <Card>
           <CardContent className="flex gap-3 text-sm text-muted-foreground">
             <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-600" />
-            <p>{storefrontError}</p>
+            <p className="min-w-0 break-words">
+              {typeof storefrontError === 'string' ? trError(storefrontError) : storefrontError}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -66,7 +70,7 @@ export function CurrentTheme({ storefront, storefrontError }: Props) {
       ) : !current ? (
         <Card>
           <CardContent className="text-sm text-muted-foreground">
-            No theme yet. It’s added when Shopyo can reach your storefront.
+            {tr('No theme yet. It’s added when Shopyo can reach your storefront.')}
           </CardContent>
         </Card>
       ) : (
@@ -82,24 +86,28 @@ export function CurrentTheme({ storefront, storefrontError }: Props) {
               />
             ) : (
               <div className="flex aspect-[16/10] items-center justify-center rounded-md border bg-muted text-sm text-muted-foreground">
-                No preview
+                {tr('No preview')}
               </div>
             )}
             <div className="min-w-0 space-y-4">
               <div className="space-y-1">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Current theme</p>
+                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  {tr('Current theme')}
+                </p>
                 <p className="flex items-center gap-2 text-lg font-semibold">
                   <span className="truncate">{current.name}</span>
-                  <Badge variant="secondary">Live</Badge>
+                  <Badge variant="secondary">{tr('Live')}</Badge>
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {theme && current.name !== theme.name && `${theme.name} theme · `}
+                  {theme && current.name !== theme.name && `${tr('{name} theme', { name: theme.name })} · `}
                   {status(current)}
                 </p>
                 {missing && (
                   <p className="text-sm text-amber-700 dark:text-amber-400">
-                    Your storefront doesn’t include this theme, so buyers see {storefront.themes[0]!.name}’s defaults.
-                    Choose another one under Your themes.
+                    {tr(
+                      'Your storefront doesn’t include this theme, so buyers see {name}’s defaults. Choose another one under Your themes.',
+                      { name: storefront.themes[0]!.name },
+                    )}
                   </p>
                 )}
               </div>
@@ -109,16 +117,18 @@ export function CurrentTheme({ storefront, storefrontError }: Props) {
                     nativeButton={false}
                     render={<Link to="/admin/online-store/editor/$id" params={{ id: current.id }} />}
                   >
-                    Customize
+                    {tr('Customize')}
                   </Button>
                 ) : (
                   <Button
                     disabled
                     title={
-                      storefront ? 'Your storefront doesn’t include this theme' : 'Your storefront can’t be reached'
+                      storefront
+                        ? tr('Your storefront doesn’t include this theme')
+                        : tr('Your storefront can’t be reached')
                     }
                   >
-                    Customize
+                    {tr('Customize')}
                   </Button>
                 )}
                 {storefront && (
@@ -127,7 +137,7 @@ export function CurrentTheme({ storefront, storefrontError }: Props) {
                     nativeButton={false}
                     render={<a href={storefront.url} target="_blank" rel="noopener" />}
                   >
-                    View store
+                    {tr('View store')}
                   </Button>
                 )}
                 <ThemeMenu

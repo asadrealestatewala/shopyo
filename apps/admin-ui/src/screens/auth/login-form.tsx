@@ -11,6 +11,7 @@ import { clearAdminContext } from '@/lib/admin-context'
 import { oauthErrorMessage } from './oauth-errors'
 import { SocialButtons } from '@/components/auth/social-buttons'
 import { tr } from '@/lib/tr'
+import { trError } from '@/lib/server-errors'
 
 // Only same-app admin paths, so ?next= can't be used to send people elsewhere
 const safeNext = (next?: string) => (next?.startsWith('/admin/') && !next.startsWith('//') ? next : '/admin')
@@ -54,7 +55,7 @@ export function LoginForm({
     })
     if (error) {
       setPending(false)
-      toast.error(error.message ?? tr('Could not sign in'))
+      toast.error((error.message && trError(error.message)) || tr('Could not sign in'))
       return
     }
     // Stay on "Logging in…" until the admin is on screen, so the form can't be submitted twice or look like it failed

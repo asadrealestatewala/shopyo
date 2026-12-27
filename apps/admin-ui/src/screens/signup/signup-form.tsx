@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Field, FieldGroup } from '@/components/ui/field'
 import { clearAdminContext } from '@/lib/admin-context'
 import { tr } from '@/lib/tr'
+import { trError } from '@/lib/server-errors'
 
 export function SignupForm({ providers, importUrl }: { providers: SocialProvider[]; importUrl?: string }) {
   const navigate = useNavigate()
@@ -25,7 +26,9 @@ export function SignupForm({ providers, importUrl }: { providers: SocialProvider
       callbackURL: '/admin',
     })
     if (signUp.error) {
-      form.setError('root', { message: signUp.error.message ?? tr('Sign-up failed') })
+      form.setError('root', {
+        message: (signUp.error.message && trError(signUp.error.message)) || tr('Sign-up failed'),
+      })
       return
     }
     // Signing up made the shop too (createShopForNewAccount in @shopnex/auth)

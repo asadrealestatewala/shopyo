@@ -1,5 +1,7 @@
 // What the sign-in page says for the error code Better Auth puts in /admin/login?error=... after a failed OAuth
 // sign-in (Google, GitHub). The codes are its messages with underscores ("account not linked").
+import { tr } from '@/lib/tr'
+
 const RETRY = 'We couldn’t finish signing you in with that provider. Please try again.'
 const EXPIRED = 'The sign-in expired or was interrupted. Please try again.'
 
@@ -27,5 +29,6 @@ const MESSAGES: Record<string, string> = {
 }
 
 export function oauthErrorMessage(code: string) {
-  return MESSAGES[code] ?? `Sign in failed: ${code.replaceAll('_', ' ')}`
+  const message = MESSAGES[code]
+  return message ? tr(message) : tr('Sign in failed: {x}', { x: code.replaceAll('_', ' ') })
 }
