@@ -187,7 +187,7 @@ function StatTile({
         <Skeleton className="mt-1 h-7 w-24" />
       ) : (
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-2xl font-semibold tabular-nums">{value}</span>
+          <span className="text-xl font-semibold whitespace-nowrap tabular-nums xl:text-2xl">{value}</span>
           <Change value={change ?? null} />
         </div>
       )}

@@ -142,42 +142,43 @@
 }
 
 :root {
-  /* Shopyo brand: Rani Pink, Dark Plum ink, blush neutrals */
-  --background: #fffafc;
-  --foreground: #2b0a1c;
+  --brand-mark: #0b7f4f;
+  /* Shopyo brand: Emerald, Night Green ink, leaf neutrals. Growth is emerald and loss is red, never the brand colour */
+  --background: #fbfefc;
+  --foreground: #06281a;
   --card: oklch(1 0 0);
-  --card-foreground: #2b0a1c;
+  --card-foreground: #06281a;
   --popover: oklch(1 0 0);
-  --popover-foreground: #2b0a1c;
-  --primary: #e0126d;
+  --popover-foreground: #06281a;
+  --primary: #0b7f4f;
   --primary-foreground: #ffffff;
-  --secondary: #fff0f6;
-  --secondary-foreground: #2b0a1c;
-  --muted: #fff0f6;
-  --muted-foreground: #6b4a5b;
-  --accent: #fff0f6;
-  --accent-foreground: #2b0a1c;
+  --secondary: #eefaf3;
+  --secondary-foreground: #06281a;
+  --muted: #eefaf3;
+  --muted-foreground: #456357;
+  --accent: #eefaf3;
+  --accent-foreground: #06281a;
   --destructive: #b3261e;
-  --border: #f3d3e1;
-  --input: #a37f91;
-  --ring: #e0126d;
-  --brand: #e0126d;
+  --border: #cde9da;
+  --input: #768d7f;
+  --ring: #0b7f4f;
+  --brand: #0b7f4f;
   --brand-foreground: #ffffff;
   /* Series colors for charts: the brand green first, then hues that sit beside it without clashing */
-  --chart-1: #e0126d;
+  --chart-1: #0b7f4f;
   --chart-2: #ffb81c;
-  --chart-3: #2b0a1c;
-  --chart-4: #0b7a4b;
-  --chart-5: #a37f91;
+  --chart-3: #06281a;
+  --chart-4: #15803d;
+  --chart-5: #768d7f;
   --radius: 0.625rem;
-  --sidebar: #fff0f6;
-  --sidebar-foreground: #2b0a1c;
-  --sidebar-primary: #e0126d;
+  --sidebar: #eefaf3;
+  --sidebar-foreground: #06281a;
+  --sidebar-primary: #0b7f4f;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ffd9e8;
-  --sidebar-accent-foreground: #2b0a1c;
-  --sidebar-border: #f3d3e1;
-  --sidebar-ring: #e0126d;
+  --sidebar-accent: #d6f0e1;
+  --sidebar-accent-foreground: #06281a;
+  --sidebar-border: #cde9da;
+  --sidebar-ring: #0b7f4f;
 
   /* Layered "shadow borders": a hairline ring plus soft drop shadows instead of flat 1px borders */
   --elevation-card:
@@ -186,52 +187,53 @@
   --elevation-button:
     0 0 0 1px rgb(28 25 23 / 0.1), 0 1px 2px 0 rgb(28 25 23 / 0.08), inset 0 -1px 0 rgb(28 25 23 / 0.04);
   --elevation-button-primary:
-    0 0 0 1px #e0126d, 0 1px 2px 0 rgb(28 25 23 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.16);
+    0 0 0 1px #0b7f4f, 0 1px 2px 0 rgb(28 25 23 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.16);
   --elevation-flyout:
     0 0 0 1px rgb(28 25 23 / 0.07), 0 4px 8px 0 rgb(28 25 23 / 0.06), 0 12px 24px -4px rgb(28 25 23 / 0.1);
 }
 
 .dark {
-  --background: #1c0812;
-  --foreground: #fff3f8;
-  --card: #2a0f1e;
-  --card-foreground: #fff3f8;
-  --popover: #2f1222;
-  --popover-foreground: #fff3f8;
-  --primary: #ff7db0;
-  --primary-foreground: #1c0812;
-  --secondary: #3a1a2b;
-  --secondary-foreground: #fff3f8;
-  --muted: #3a1a2b;
-  --muted-foreground: #d9b7c7;
-  --accent: #3a1a2b;
-  --accent-foreground: #fff3f8;
+  --brand-mark: #ffffff;
+  --background: #0a1712;
+  --foreground: #f4faf0;
+  --card: #0f2119;
+  --card-foreground: #f4faf0;
+  --popover: #12261d;
+  --popover-foreground: #f4faf0;
+  --primary: #a8e6c5;
+  --primary-foreground: #0a1712;
+  --secondary: #1a3226;
+  --secondary-foreground: #f4faf0;
+  --muted: #1a3226;
+  --muted-foreground: #b8cbbd;
+  --accent: #1a3226;
+  --accent-foreground: #f4faf0;
   --destructive: #ff9a8f;
-  --border: #4a2236;
-  --input: #9c7489;
-  --ring: #ff7db0;
-  --brand: #ff7db0;
-  --brand-foreground: #1c0812;
-  --chart-1: #ff7db0;
+  --border: #24402f;
+  --input: #6f8a7a;
+  --ring: #a8e6c5;
+  --brand: #a8e6c5;
+  --brand-foreground: #0a1712;
+  --chart-1: #a8e6c5;
   --chart-2: #ffb81c;
-  --chart-3: #fff3f8;
+  --chart-3: #f4faf0;
   --chart-4: #5fd6a0;
-  --chart-5: #9c7489;
-  --sidebar: #1c0812;
-  --sidebar-foreground: #fff3f8;
-  --sidebar-primary: #ff7db0;
-  --sidebar-primary-foreground: #1c0812;
-  --sidebar-accent: #3a1a2b;
-  --sidebar-accent-foreground: #fff3f8;
-  --sidebar-border: #4a2236;
-  --sidebar-ring: #ff7db0;
+  --chart-5: #6f8a7a;
+  --sidebar: #0a1712;
+  --sidebar-foreground: #f4faf0;
+  --sidebar-primary: #a8e6c5;
+  --sidebar-primary-foreground: #0a1712;
+  --sidebar-accent: #1a3226;
+  --sidebar-accent-foreground: #f4faf0;
+  --sidebar-border: #24402f;
+  --sidebar-ring: #a8e6c5;
 
   --elevation-card: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 2px 6px 0 rgb(0 0 0 / 0.2);
   --elevation-field: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --elevation-button:
     0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.05);
   --elevation-button-primary:
-    0 0 0 1px #ff7db0, 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.08);
+    0 0 0 1px #a8e6c5, 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.08);
   --elevation-flyout:
     0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 8px 0 rgb(0 0 0 / 0.3), 0 12px 24px -4px rgb(0 0 0 / 0.4);
 }
