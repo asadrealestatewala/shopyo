@@ -25,29 +25,34 @@ import { orpc, type Outputs } from '@/lib/orpc'
 import { AppIcon, InstallButton } from '../apps/installed-apps-card'
 import { samplePaymentMethod } from './samples'
 import { AddTransferButton, TransferDialog } from './transfer-dialog'
+import { tr } from '@/lib/tr'
 
 type Method = Outputs['admin']['paymentMethods']['list'][number]
 
 const col = columnHelper<Method>()
 const columns = (installations: Map<string, { id: string; name: string }>) => [
   col.accessor('name', {
-    header: 'Name',
+    header: tr('Name'),
     cell: ({ row: { original: m } }) => (
       <span className="flex items-center gap-2">
-        {m.name}
-        {!m.active && <Badge variant="outline">Inactive</Badge>}
-        {m.active && !m.ready && <Badge variant="outline">Setup needed</Badge>}
+        {tr(m.name)}
+        {!m.active && <Badge variant="outline">{tr('Inactive')}</Badge>}
+        {m.active && !m.ready && <Badge variant="outline">{tr('Setup needed')}</Badge>}
       </span>
     ),
   }),
   col.display({
     id: 'type',
-    header: 'Type',
+    header: tr('Type'),
     cell: ({ row: { original: m } }) => (
       <span className="text-muted-foreground">
-        {m.provider === 'app'
-          ? (installations.get(m.appId ?? '')?.name ?? 'App')
-          : (m.transfer?.accountNumber ?? 'Manual')}
+        {m.provider === 'app' ? (
+          (installations.get(m.appId ?? '')?.name ?? tr('App'))
+        ) : m.transfer ? (
+          <bdi dir="ltr">{m.transfer.accountNumber}</bdi>
+        ) : (
+          tr('Manual')
+        )}
       </span>
     ),
   }),
@@ -59,13 +64,13 @@ const columns = (installations: Map<string, { id: string; name: string }>) => [
         <span className="inline-flex gap-1">
           {installation && (
             <Button variant="ghost" size="sm" render={<Link to="/admin/apps/$id" params={{ id: installation.id }} />}>
-              Manage
+              {tr('Manage')}
             </Button>
           )}
         </span>
       )
     },
-    meta: { className: 'text-right' },
+    meta: { className: 'text-end' },
   }),
 ]
 
@@ -78,10 +83,11 @@ export function PaymentMethodsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Payments</CardTitle>
+        <CardTitle>{tr('Payments')}</CardTitle>
         <CardDescription>
-          Customers pay you directly. Unless a payments app takes the money, orders arrive unpaid and you mark them as
-          paid when it reaches you. Checkout needs at least one way to pay that is switched on.
+          {tr(
+            'Customers pay you directly. Unless a payments app takes the money, orders arrive unpaid and you mark them as paid when it reaches you. Checkout needs at least one way to pay that is switched on.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -99,11 +105,11 @@ export function PaymentMethodsCard() {
           onRowClick={setEditing}
           isPending={isPending}
           error={error}
-          empty="No payment methods — buyers can't check out yet."
+          empty={tr("No payment methods — buyers can't check out yet.")}
           blank={
             <EmptyState
               icon={CreditCardIcon}
-              title="Add a way to get paid"
+              title={tr('Add a way to get paid')}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <AddTransferButton />
@@ -112,8 +118,9 @@ export function PaymentMethodsCard() {
                 </div>
               }
             >
-              Buyers can't check out until there's at least one payment method. Add your own, or try checkout with a
-              sample.
+              {tr(
+                "Buyers can't check out until there's at least one payment method. Add your own, or try checkout with a sample.",
+              )}
             </EmptyState>
           }
         />
@@ -137,7 +144,7 @@ function AddSample() {
   return (
     <AddSampleButton
       icon={CreditCardIcon}
-      label="Add sample payment method"
+      label={tr('Add sample payment method')}
       added="Sample payment method added"
       invalidate={orpc.admin.paymentMethods.key()}
       onAdd={() => add.mutateAsync(samplePaymentMethod)}
@@ -176,7 +183,7 @@ function MethodDialog({ method, onClose }: { method?: Method; onClose?: () => vo
       if (method) await update.mutateAsync({ id: method.id, ...values })
       else await create.mutateAsync(values)
       await refresh()
-      toast.success(method ? 'Payment method saved' : 'Payment method added')
+      toast.success(method ? tr('Payment method saved') : tr('Payment method added'))
       close()
     } catch (error) {
       setServerError(form, error)
@@ -187,7 +194,7 @@ function MethodDialog({ method, onClose }: { method?: Method; onClose?: () => vo
     try {
       await remove.mutateAsync({ id: method!.id })
       await refresh()
-      toast.success('Payment method deleted')
+      toast.success(tr('Payment method deleted'))
       close()
     } catch (error) {
       setServerError(form, error)
@@ -209,16 +216,18 @@ function MethodDialog({ method, onClose }: { method?: Method; onClose?: () => vo
       {!method && (
         <DialogTrigger render={<Button variant="outline" className="min-h-11" />}>
           <PlusIcon />
-          Add another way
+          {tr('Add another way')}
         </DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{method ? 'Edit payment method' : 'Add a way to pay'}</DialogTitle>
+          <DialogTitle>{method ? tr('Edit payment method') : tr('Add a way to pay')}</DialogTitle>
           <DialogDescription>
             {appMethod
-              ? 'Taken by a payments app. Its settings (keys, accounts) are in the app: Manage.'
-              : 'Like cash on delivery. For JazzCash, Easypaisa or a bank, use the other button: customers get your account to copy.'}
+              ? tr('Taken by a payments app. Its settings (keys, accounts) are in the app: Manage.')
+              : tr(
+                  'Like cash on delivery. For JazzCash, Easypaisa or a bank, use the other button: customers get your account to copy.',
+                )}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
@@ -226,35 +235,35 @@ function MethodDialog({ method, onClose }: { method?: Method; onClose?: () => vo
             <TextField
               control={form.control}
               name="name"
-              label="Name"
-              placeholder="Cash on delivery"
+              label={tr('Name')}
+              placeholder={tr('Cash on delivery')}
               autoComplete="off"
             />
             <TextareaField
               control={form.control}
               name="additionalDetails"
-              label="Additional details"
+              label={tr('Additional details')}
               nullable
               rows={2}
-              description="Shown when the buyer picks this method at checkout."
+              description={tr('Shown when the buyer picks this method at checkout.')}
             />
             {!appMethod && (
               <TextareaField
                 control={form.control}
                 name="instructions"
-                label="Payment instructions"
+                label={tr('Payment instructions')}
                 nullable
                 rows={4}
-                placeholder="Please keep the exact amount ready for the rider."
-                description="Shown after the order is placed, so the buyer knows how to pay."
+                placeholder={tr('Please keep the exact amount ready for the rider.')}
+                description={tr('Shown after the order is placed, so the buyer knows how to pay.')}
               />
             )}
-            <CheckboxField control={form.control} name="active" label="Offer at checkout" />
+            <CheckboxField control={form.control} name="active" label={tr('Offer at checkout')} />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-between">
               {method && !appMethod ? <DialogDeleteButton onDelete={onDelete} pending={remove.isPending} /> : <span />}
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving…' : method ? 'Save' : 'Add method'}
+                {form.formState.isSubmitting ? tr('Saving…') : method ? tr('Save') : tr('Add method')}
               </Button>
             </Field>
           </FieldGroup>
@@ -272,8 +281,10 @@ export function PaymentAppsCard({ shopId }: { shopId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Accept card payments</CardTitle>
-        <CardDescription>Payments apps take the payment at checkout and mark the order as paid.</CardDescription>
+        <CardTitle>{tr('Accept card payments')}</CardTitle>
+        <CardDescription>
+          {tr('Payments apps take the payment at checkout and mark the order as paid.')}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ul className="divide-y surface-inset">

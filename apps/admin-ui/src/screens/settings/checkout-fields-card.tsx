@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -31,10 +32,11 @@ export function CheckoutFieldsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Checkout fields</CardTitle>
+        <CardTitle>{tr('Checkout fields')}</CardTitle>
         <CardDescription>
-          Which details checkout asks for besides the address. Optional ones sit behind an “Add” link; required ones are
-          always shown and an order can’t be placed without them.
+          {tr(
+            'Which details checkout asks for besides the address. Optional ones sit behind an “Add” link; required ones are always shown and an order can’t be placed without them.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -60,7 +62,7 @@ function CheckoutFieldsForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toFields(saved))
-      toast.success('Checkout fields saved')
+      toast.success(tr('Checkout fields saved'))
     } catch (error) {
       setServerError(form, error)
     }
@@ -73,25 +75,30 @@ function CheckoutFieldsForm({ shop }: { shop: Shop }) {
         <SelectField
           control={form.control}
           name="checkoutPhone"
-          label="Phone number"
-          description="Required is useful when your carriers text the buyer (pickup points, delivery slots)."
-          options={RULES}
+          label={tr('Phone number')}
+          description={tr('Required is useful when your carriers text the buyer (pickup points, delivery slots).')}
+          options={RULES.map((r) => ({ ...r, label: tr(r.label) }))}
         />
-        <SelectField control={form.control} name="checkoutCompany" label="Company name" options={RULES} />
+        <SelectField
+          control={form.control}
+          name="checkoutCompany"
+          label={tr('Company name')}
+          options={RULES.map((r) => ({ ...r, label: tr(r.label) }))}
+        />
         <SelectField
           control={form.control}
           name="checkoutAddress2"
-          label="Address line 2 (apartment, suite, etc.)"
-          options={RULES}
+          label={tr('Address line 2 (apartment, suite, etc.)')}
+          options={RULES.map((r) => ({ ...r, label: tr(r.label) }))}
         />
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" variant="outline" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}

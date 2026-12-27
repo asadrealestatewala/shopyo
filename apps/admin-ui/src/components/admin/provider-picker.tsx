@@ -27,7 +27,7 @@ export function ProviderPicker<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative flex items-center gap-2.5 rounded-md border px-3 py-2.5 text-left text-sm font-medium hover:bg-muted/50',
+              'relative flex items-center gap-2.5 rounded-md border px-3 py-2.5 text-start text-sm font-medium hover:bg-muted/50',
               active && 'border-primary ring-1 ring-primary',
             )}
           >
@@ -45,7 +45,7 @@ export function ProviderPicker<T extends string>({
             )}
             {option.label}
             {active && (
-              <CheckIcon className="absolute top-1.5 right-1.5 size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+              <CheckIcon className="absolute top-1.5 end-1.5 size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
             )}
           </button>
         )

@@ -26,6 +26,7 @@ import { useSignOut } from '@/components/auth/sign-out-button'
 import { orderName } from '@/lib/format'
 import { AppIcon } from '@/screens/apps/installed-apps-card'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 const LIMIT = 5
 
@@ -36,7 +37,9 @@ const ACTIONS = [
   { href: '/admin/collections/new', label: 'New collection', icon: LayersIcon },
 ] as const
 
-const matches = (label: string, query: string) => label.toLowerCase().includes(query.toLowerCase())
+// Found by its name in the language on screen, and by the English one
+const matches = (label: string, query: string) =>
+  [label, tr(label)].some((name) => name.toLowerCase().includes(query.toLowerCase()))
 
 // Search across products, orders and customers; opens with ⌘K / Ctrl+K
 export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolean; canManageApps: boolean }) {
@@ -101,12 +104,12 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
     : []
   const general = [
     {
-      label: 'API reference',
+      label: tr('API reference'),
       icon: BookOpenIcon,
       // Served by the API, not an admin page: open it in a new tab like the sidebar link does
       run: () => window.open('/api/v1/docs', '_blank', 'noopener'),
     },
-    { label: 'Sign out', icon: LogOutIcon, run: () => void signOut() },
+    { label: tr('Sign out'), icon: LogOutIcon, run: () => void signOut() },
   ].filter((g) => search && matches(g.label, search))
   const actions = search ? ACTIONS.filter((a) => matches(a.label, search)) : []
   const staticCount = pages.length + settings.length + actions.length + general.length + appItems.length
@@ -136,31 +139,33 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
     <>
       <SidebarMenuItem>
         <SidebarMenuButton
-          tooltip="Search"
+          tooltip={tr('Search')}
           onClick={() => setOpen(true)}
           className="bg-card text-muted-foreground shadow-field hover:bg-card hover:text-foreground"
         >
           <SearchIcon />
-          <span>Search</span>
-          <kbd className="ml-auto rounded border px-1 text-xs">⌘K</kbd>
+          <span>{tr('Search')}</span>
+          <kbd className="ms-auto rounded border px-1 text-xs">⌘K</kbd>
         </SidebarMenuButton>
       </SidebarMenuItem>
       <CommandDialog
         open={open}
         onOpenChange={close}
         shouldFilter={false}
-        title="Search"
-        description="Search products, orders and customers"
+        title={tr('Search')}
+        description={tr('Search products, orders and customers')}
       >
-        <CommandInput value={draft} onValueChange={setDraft} placeholder="Search products, orders, customers…" />
+        <CommandInput value={draft} onValueChange={setDraft} placeholder={tr('Search products, orders, customers…')} />
         <CommandList>
           {staticCount === 0 && !searching && productItems.length + orderItems.length + customerItems.length === 0 && (
             <CommandEmpty>
-              {search ? `No results for “${search}”.` : 'Search products, orders, customers or pages'}
+              {search
+                ? tr('No results for “{search}”.', { search })
+                : tr('Search products, orders, customers or pages')}
             </CommandEmpty>
           )}
           {actions.length > 0 && (
-            <CommandGroup heading="Actions">
+            <CommandGroup heading={tr('Actions')}>
               {actions.map((a) => (
                 <CommandItem
                   key={a.label}
@@ -168,13 +173,13 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
                   onSelect={() => goTo(a.href, 'search' in a ? a.search : undefined)}
                 >
                   <a.icon />
-                  <span>{a.label}</span>
+                  <span>{tr(a.label)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
           )}
           {general.length > 0 && (
-            <CommandGroup heading="General">
+            <CommandGroup heading={tr('General')}>
               {general.map(({ label, icon: Icon, run }) => (
                 <CommandItem
                   key={label}
@@ -185,33 +190,33 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
                   }}
                 >
                   <Icon />
-                  <span>{label}</span>
+                  <span>{tr(label)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
           )}
           {pages.length > 0 && (
-            <CommandGroup heading="Pages">
+            <CommandGroup heading={tr('Pages')}>
               {pages.map(({ href, label, icon: Icon }) => (
                 <CommandItem key={href} value={`page-${href}`} onSelect={() => goTo(href)}>
                   <Icon />
-                  <span>{label}</span>
+                  <span>{tr(label)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
           )}
           {settings.length > 0 && (
-            <CommandGroup heading="Settings">
+            <CommandGroup heading={tr('Settings')}>
               {settings.map(({ href, label, icon: Icon }) => (
                 <CommandItem key={href} value={`setting-${href}`} onSelect={() => goTo(href)}>
                   <Icon />
-                  <span>{label}</span>
+                  <span>{tr(label)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
           )}
           {appItems.length > 0 && (
-            <CommandGroup heading="Apps">
+            <CommandGroup heading={tr('Apps')}>
               {appItems.map((i) => (
                 <CommandItem key={i.id} value={`app-${i.id}`} onSelect={() => goToApp(i.id)}>
                   <AppIcon url={i.app.iconUrl} className="size-4 rounded-sm" />
@@ -221,7 +226,7 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
             </CommandGroup>
           )}
           {productItems.length > 0 && (
-            <CommandGroup heading="Products">
+            <CommandGroup heading={tr('Products')}>
               {productItems.map((p) => (
                 <CommandItem key={p.id} value={`product-${p.id}`} onSelect={() => go('/admin/products/$id', p.id)}>
                   <PackageIcon />
@@ -231,7 +236,7 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
             </CommandGroup>
           )}
           {orderItems.length > 0 && (
-            <CommandGroup heading="Orders">
+            <CommandGroup heading={tr('Orders')}>
               {orderItems.map((o) => (
                 <CommandItem key={o.id} value={`order-${o.id}`} onSelect={() => go('/admin/orders/$id', o.id)}>
                   <ShoppingCartIcon />
@@ -242,7 +247,7 @@ export function GlobalSearch({ superAdmin, canManageApps }: { superAdmin: boolea
             </CommandGroup>
           )}
           {customerItems.length > 0 && (
-            <CommandGroup heading="Customers">
+            <CommandGroup heading={tr('Customers')}>
               {customerItems.map((c) => (
                 <CommandItem key={c.id} value={`customer-${c.id}`} onSelect={() => go('/admin/customers/$id', c.id)}>
                   <UserIcon />

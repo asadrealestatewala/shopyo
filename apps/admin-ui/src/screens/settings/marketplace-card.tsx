@@ -133,7 +133,9 @@ function Connected({ connection }: { connection: Connection }) {
         <dt className="text-muted-foreground">This install</dt>
         <dd className="truncate font-mono text-xs">{connection.publicUrl}</dd>
         <dt className="text-muted-foreground">Last sync</dt>
-        <dd className="tabular-nums">{connection.lastSyncAt ? formatDateTime(connection.lastSyncAt) : 'Never'}</dd>
+        <dd className="tabular-nums">
+          {connection.lastSyncAt ? formatDateTime(connection.lastSyncAt, 'en') : 'Never'}
+        </dd>
       </dl>
       {connection.lastSyncError && <p className="text-destructive">Last sync failed: {connection.lastSyncError}</p>}
       <div className="flex justify-end gap-2">

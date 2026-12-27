@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { tr } from '@/lib/tr'
 
 export function ForgotPasswordForm() {
   const [pending, setPending] = useState(false)
@@ -23,8 +24,8 @@ export function ForgotPasswordForm() {
     if (result.error) {
       setError(
         result.error.status === 429
-          ? 'Too many tries. Wait a minute, then try again.'
-          : "We couldn't send the email. Try again in a few minutes.",
+          ? tr('Too many tries. Wait a minute, then try again.')
+          : tr("We couldn't send the email. Try again in a few minutes."),
       )
     } else setSentTo(email)
   }
@@ -32,11 +33,13 @@ export function ForgotPasswordForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{sentTo ? 'Check your email' : 'Forgot your password?'}</CardTitle>
+        <CardTitle>{sentTo ? tr('Check your email') : tr('Forgot your password?')}</CardTitle>
         <CardDescription>
           {sentTo
-            ? `If ${sentTo} has a Shopyo account, a link to choose a new password is on its way. Look in spam too.`
-            : "Enter your email and we'll send you a link to choose a new one."}
+            ? tr('If {sentTo} has a Shopyo account, a link to choose a new password is on its way. Look in spam too.', {
+                sentTo,
+              })
+            : tr("Enter your email and we'll send you a link to choose a new one.")}
         </CardDescription>
       </CardHeader>
       {!sentTo && (
@@ -44,7 +47,7 @@ export function ForgotPasswordForm() {
           <form onSubmit={(e) => void onSubmit(e)}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{tr('Email')}</FieldLabel>
                 <Input id="email" name="email" type="email" autoComplete="email" required autoFocus />
               </Field>
               {error && (
@@ -53,7 +56,7 @@ export function ForgotPasswordForm() {
                 </p>
               )}
               <Button type="submit" disabled={pending || !ready}>
-                {pending ? 'Sending…' : 'Send the link'}
+                {pending ? tr('Sending…') : tr('Send the link')}
               </Button>
             </FieldGroup>
           </form>
@@ -61,7 +64,7 @@ export function ForgotPasswordForm() {
       )}
       <CardFooter className="justify-center text-sm">
         <Link to="/admin/login" className="underline">
-          Back to log in
+          {tr('Back to log in')}
         </Link>
       </CardFooter>
     </Card>

@@ -31,7 +31,7 @@ export function healthChecks(h: Health, now = new Date()): HealthCheck[] {
     {
       name: 'Admin',
       state: 'good',
-      detail: `Working. Last started ${formatDateTime(h.runningSince)}.`,
+      detail: `Working. Last started ${formatDateTime(h.runningSince, 'en')}.`,
     },
     h.storefront
       ? h.storefront.ok
@@ -80,7 +80,7 @@ function backupCheck({ backup }: Health, now: Date): HealthCheck {
   if (!backup) {
     return { name, state: 'unknown', detail: 'Not known yet. It shows here after the next nightly backup.' }
   }
-  const made = `${formatDateTime(backup.at)}, ${formatBytes(backup.bytes)}.`
+  const made = `${formatDateTime(backup.at, 'en')}, ${formatBytes(backup.bytes)}.`
   return now.getTime() - new Date(backup.at).getTime() > BACKUP_LATE_HOURS * HOUR
     ? { name, state: 'bad', detail: `${made} No newer backup was recorded, so last night’s may have failed.` }
     : { name, state: 'good', detail: made }

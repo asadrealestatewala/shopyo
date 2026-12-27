@@ -274,7 +274,7 @@ function ProductPicker({ value, onPick, error }: PickerProps) {
               type="button"
               onClick={() => onPick(p.id, p.title)}
               className={cn(
-                'flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-muted',
+                'flex w-full items-center justify-between px-3 py-1.5 text-start text-sm hover:bg-muted',
                 p.id === value && 'bg-muted font-medium',
               )}
             >

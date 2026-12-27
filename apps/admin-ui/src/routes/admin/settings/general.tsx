@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { BusinessDetailsCard } from '@/screens/settings/business-details-card'
 import { AddressSuggestionsCard } from '@/screens/settings/address-suggestions-card'
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/admin/settings/general')({ component: Gen
 function GeneralSettingsPage() {
   return (
     <>
-      <PageHeader title="General" />
+      <PageHeader title={tr('General')} />
       <ShopSettingsCard />
       <WhatsappCard />
       <ShipToCountriesCard />

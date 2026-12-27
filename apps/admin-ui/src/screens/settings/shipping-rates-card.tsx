@@ -23,6 +23,7 @@ import { Field, FieldGroup } from '@/components/ui/field'
 import { formatMoney } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { sampleShippingRate } from './samples'
+import { tr } from '@/lib/tr'
 
 type Rate = Outputs['admin']['shippingRates']['list'][number]
 
@@ -34,19 +35,19 @@ export function ShippingRatesCard({ currency }: { currency: string }) {
   const col = columnHelper<Rate>()
   const columns = [
     col.accessor('name', {
-      header: 'Name',
+      header: tr('Name'),
       cell: ({ row: { original: r } }) => (
         <span className="flex items-center gap-2">
           {r.name}
-          {!r.active && <Badge variant="outline">Inactive</Badge>}
+          {!r.active && <Badge variant="outline">{tr('Inactive')}</Badge>}
         </span>
       ),
     }),
     col.accessor('priceCents', {
-      header: 'Price',
+      header: tr('Price'),
       cell: ({ row: { original: r } }) =>
         r.priceCents === 0
-          ? 'Free'
+          ? tr('Free')
           : `${money(r.priceCents)}${r.freeAboveCents != null ? ` · free from ${money(r.freeAboveCents)}` : ''}`,
       meta: { className: 'tabular-nums' },
     }),
@@ -55,9 +56,9 @@ export function ShippingRatesCard({ currency }: { currency: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Shipping</CardTitle>
+        <CardTitle>{tr('Shipping')}</CardTitle>
         <CardDescription>
-          Rates buyers choose from at checkout, for every address. Without any, orders ship free.
+          {tr('Rates buyers choose from at checkout, for every address. Without any, orders ship free.')}
         </CardDescription>
         <CardAction>
           <RateDialog currency={currency} />
@@ -72,11 +73,11 @@ export function ShippingRatesCard({ currency }: { currency: string }) {
           onRowClick={setEditing}
           isPending={isPending}
           error={error}
-          empty="No shipping rates — checkout charges no shipping."
+          empty={tr('No shipping rates — checkout charges no shipping.')}
           blank={
             <EmptyState
               icon={TruckIcon}
-              title="Add a shipping rate"
+              title={tr('Add a shipping rate')}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <RateDialog currency={currency} size="default" />
@@ -84,7 +85,9 @@ export function ShippingRatesCard({ currency }: { currency: string }) {
                 </div>
               }
             >
-              Without a rate, orders ship free. Add the rates buyers choose from at checkout, or try it with a sample.
+              {tr(
+                'Without a rate, orders ship free. Add the rates buyers choose from at checkout, or try it with a sample.',
+              )}
             </EmptyState>
           }
         />
@@ -100,7 +103,7 @@ function AddSample() {
   return (
     <AddSampleButton
       icon={TruckIcon}
-      label="Add sample rate"
+      label={tr('Add sample rate')}
       added="Sample shipping rate added"
       invalidate={orpc.admin.shippingRates.key()}
       onAdd={() => add.mutateAsync(sampleShippingRate)}
@@ -142,7 +145,7 @@ function RateDialog({
       if (rate) await update.mutateAsync({ id: rate.id, ...values })
       else await create.mutateAsync(values)
       await refresh()
-      toast.success(rate ? 'Rate saved' : 'Rate added')
+      toast.success(rate ? tr('Rate saved') : tr('Rate added'))
       close()
     } catch (error) {
       setServerError(form, error)
@@ -153,7 +156,7 @@ function RateDialog({
     try {
       await remove.mutateAsync({ id: rate!.id })
       await refresh()
-      toast.success('Rate deleted')
+      toast.success(tr('Rate deleted'))
       close()
     } catch (error) {
       setServerError(form, error)
@@ -175,44 +178,44 @@ function RateDialog({
       {!rate && (
         <DialogTrigger render={<Button variant="outline" size={size} />}>
           <PlusIcon />
-          Add rate
+          {tr('Add rate')}
         </DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{rate ? 'Edit shipping rate' : 'Add shipping rate'}</DialogTitle>
-          <DialogDescription>Buyers see the name and price at checkout.</DialogDescription>
+          <DialogTitle>{rate ? tr('Edit shipping rate') : tr('Add shipping rate')}</DialogTitle>
+          <DialogDescription>{tr('Buyers see the name and price at checkout.')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
             <TextField
               control={form.control}
               name="name"
-              label="Name"
-              placeholder="Standard shipping"
+              label={tr('Name')}
+              placeholder={tr('Standard shipping')}
               autoComplete="off"
             />
             <MoneyField
               control={form.control}
               name="priceCents"
-              label="Price"
+              label={tr('Price')}
               currency={currency}
-              description="0 for free shipping."
+              description={tr('0 for free shipping.')}
             />
             <MoneyField
               control={form.control}
               name="freeAboveCents"
-              label="Free from (optional)"
+              label={tr('Free from (optional)')}
               currency={currency}
               nullable
-              description="Orders with at least this subtotal ship free."
+              description={tr('Orders with at least this subtotal ship free.')}
             />
-            <CheckboxField control={form.control} name="active" label="Offer at checkout" />
+            <CheckboxField control={form.control} name="active" label={tr('Offer at checkout')} />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-between">
               {rate ? <DialogDeleteButton onDelete={onDelete} pending={remove.isPending} /> : <span />}
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving…' : rate ? 'Save' : 'Add rate'}
+                {form.formState.isSubmitting ? tr('Saving…') : rate ? tr('Save') : tr('Add rate')}
               </Button>
             </Field>
           </FieldGroup>

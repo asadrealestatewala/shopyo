@@ -4,6 +4,7 @@ import { Page } from '@/components/admin/page'
 import { PageHeader } from '@/components/admin/page-header'
 import { Button } from '@/components/ui/button'
 import { isMissing } from '@/lib/not-found'
+import { tr } from '@/lib/tr'
 
 type Back = { to: ToOptions['to']; label: string }
 
@@ -13,8 +14,8 @@ type Back = { to: ToOptions['to']; label: string }
  * a page, not a redirect: the person sees what happened and the Back button still works.
  */
 export function NotFound({
-  title = 'Page not found',
-  message = 'It may have been removed, moved, or belong to another shop.',
+  title = tr('Page not found'),
+  message = tr('It may have been removed, moved, or belong to another shop.'),
   back,
 }: {
   title?: string
@@ -29,7 +30,7 @@ export function NotFound({
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         <p className="max-w-md text-sm text-muted-foreground">{message}</p>
         <Button nativeButton={false} render={<Link to={back?.to ?? '/admin'} />}>
-          {back ? `Back to ${back.label}` : 'Back to Home'}
+          {back ? tr('Back to {label}', { label: tr(back.label) }) : tr('Back to Home')}
         </Button>
       </div>
     </Page>
@@ -41,10 +42,10 @@ export function NotFound({
  * URL is not valid), the error itself otherwise.
  */
 export function LoadError({ error, noun, back }: { error: Error; noun: string; back: Back }) {
-  if (isMissing(error)) return <NotFound title={`${noun} not found`} back={back} />
+  if (isMissing(error)) return <NotFound title={tr('{noun} not found', { noun: tr(noun) })} back={back} />
   return (
     <div className="space-y-4">
-      <PageHeader back={back} title={`Could not load ${noun.toLowerCase()}`} />
+      <PageHeader back={back} title={tr('Could not load {noun}', { noun: tr(noun).toLowerCase() })} />
       <p className="text-muted-foreground">{error.message}</p>
     </div>
   )

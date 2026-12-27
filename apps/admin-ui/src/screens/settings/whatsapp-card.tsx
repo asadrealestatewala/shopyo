@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -22,10 +23,11 @@ export function WhatsappCard() {
   return (
     <Card id="whatsapp">
       <CardHeader>
-        <CardTitle>WhatsApp</CardTitle>
+        <CardTitle>{tr('WhatsApp')}</CardTitle>
         <CardDescription>
-          Add your number and your shop gets a WhatsApp button. Customers tap it to message you. Your number will be
-          public. Leave it empty for no button.
+          {tr(
+            'Add your number and your shop gets a WhatsApp button. Customers tap it to message you. Your number will be public. Leave it empty for no button.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -51,7 +53,7 @@ export function WhatsappForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toFields(saved))
-      toast.success(saved.whatsappNumber ? 'Your WhatsApp button is on' : 'Your WhatsApp button is off')
+      toast.success(saved.whatsappNumber ? tr('Your WhatsApp button is on') : tr('Your WhatsApp button is off'))
     } catch (error) {
       setServerError(form, error)
     }
@@ -64,8 +66,8 @@ export function WhatsappForm({ shop }: { shop: Shop }) {
         <TextField
           control={form.control}
           name="whatsappNumber"
-          label="WhatsApp number"
-          description="Outside Pakistan, start with + and the country code."
+          label={tr('WhatsApp number')}
+          description={tr('Outside Pakistan, start with + and the country code.')}
           type="tel"
           autoComplete="tel"
           placeholder="0300 1234567"
@@ -82,10 +84,10 @@ export function WhatsappForm({ shop }: { shop: Shop }) {
               disabled={isSubmitting}
               onClick={() => form.reset()}
             >
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" className="min-h-11" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save number'}
+              {isSubmitting ? tr('Saving…') : tr('Save number')}
             </Button>
           </Field>
         ) : (
@@ -102,7 +104,7 @@ export function WhatsappForm({ shop }: { shop: Shop }) {
                 />
               }
             >
-              Test the button
+              {tr('Test the button')}
             </Button>
           )
         )}

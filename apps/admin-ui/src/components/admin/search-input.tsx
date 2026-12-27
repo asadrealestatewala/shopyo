@@ -1,12 +1,13 @@
 import { SearchIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Input } from '@/components/ui/input'
+import { tr } from '@/lib/tr'
 
 // Debounced: calls onSearch once typing pauses, not on every keystroke
 export function SearchInput({
   value,
   onSearch,
-  placeholder = 'Search…',
+  placeholder = tr('Search…'),
   delay = 300,
 }: {
   value: string
@@ -27,14 +28,14 @@ export function SearchInput({
 
   return (
     <div className="relative w-full max-w-sm">
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+      <SearchIcon className="pointer-events-none absolute top-1/2 start-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="pl-8"
+        className="ps-8"
       />
     </div>
   )

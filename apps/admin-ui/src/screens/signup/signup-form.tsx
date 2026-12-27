@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { clearAdminContext } from '@/lib/admin-context'
+import { tr } from '@/lib/tr'
 
 export function SignupForm({ providers, importUrl }: { providers: SocialProvider[]; importUrl?: string }) {
   const navigate = useNavigate()
@@ -24,7 +25,7 @@ export function SignupForm({ providers, importUrl }: { providers: SocialProvider
       callbackURL: '/admin',
     })
     if (signUp.error) {
-      form.setError('root', { message: signUp.error.message ?? 'Sign-up failed' })
+      form.setError('root', { message: signUp.error.message ?? tr('Sign-up failed') })
       return
     }
     // Signing up made the shop too (createShopForNewAccount in @shopnex/auth)
@@ -38,27 +39,34 @@ export function SignupForm({ providers, importUrl }: { providers: SocialProvider
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Start your store</CardTitle>
+        <CardTitle>{tr('Start your store')}</CardTitle>
         <CardDescription>
-          Create an account and your own shop. Next you'll name it and pick its currency.
+          {tr("Create an account and your own shop. Next you'll name it and pick its currency.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <TextField control={form.control} name="email" label="Email" type="email" autoComplete="email" autoFocus />
+            <TextField
+              control={form.control}
+              name="email"
+              label={tr('Email')}
+              type="email"
+              autoComplete="email"
+              autoFocus
+            />
             <TextField
               control={form.control}
               name="password"
-              label="Password"
+              label={tr('Password')}
               type="password"
               autoComplete="new-password"
-              description={`At least ${MIN_PASSWORD} characters.`}
+              description={tr('At least {MIN_PASSWORD} characters.', { MIN_PASSWORD })}
             />
             <FormError form={form} />
             <Field>
               <Button data-ph-capture="signup" type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Creating your store…' : 'Create store'}
+                {form.formState.isSubmitting ? tr('Creating your store…') : tr('Create store')}
               </Button>
             </Field>
             <SocialButtons providers={providers} intent="signup" callbackURL={afterSignUp} />
@@ -66,9 +74,9 @@ export function SignupForm({ providers, importUrl }: { providers: SocialProvider
         </form>
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
-        Already have a store?&nbsp;
+        {tr('Already have a store?')}&nbsp;
         <Link to="/admin/login" className="underline">
-          Log in
+          {tr('Log in')}
         </Link>
       </CardFooter>
     </Card>

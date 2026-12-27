@@ -42,12 +42,12 @@ const shopColumns = [
     cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
   }),
   shopCol.accessor('ownerEmail', { header: 'Owner', cell: (c) => c.getValue() ?? '—' }),
-  shopCol.accessor('members', { header: 'Staff', meta: { className: 'text-right tabular-nums' } }),
-  shopCol.accessor('orders', { header: 'Orders', meta: { className: 'text-right tabular-nums' } }),
+  shopCol.accessor('members', { header: 'Staff', meta: { className: 'text-end tabular-nums' } }),
+  shopCol.accessor('orders', { header: 'Orders', meta: { className: 'text-end tabular-nums' } }),
   shopCol.accessor('createdAt', {
     header: 'Created',
-    cell: (c) => formatDate(c.getValue()),
-    meta: { className: 'text-right tabular-nums' },
+    cell: (c) => formatDate(c.getValue(), 'en'),
+    meta: { className: 'text-end tabular-nums' },
   }),
 ]
 
@@ -68,11 +68,11 @@ const userColumns = [
       </div>
     ),
   }),
-  userCol.accessor('shops', { header: 'Shops', meta: { className: 'text-right tabular-nums' } }),
+  userCol.accessor('shops', { header: 'Shops', meta: { className: 'text-end tabular-nums' } }),
   userCol.accessor('createdAt', {
     header: 'Signed up',
-    cell: (c) => formatDate(c.getValue()),
-    meta: { className: 'text-right tabular-nums' },
+    cell: (c) => formatDate(c.getValue(), 'en'),
+    meta: { className: 'text-end tabular-nums' },
   }),
 ]
 

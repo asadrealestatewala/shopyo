@@ -9,6 +9,7 @@ import { orpc } from '@/lib/orpc'
 import { WhatsappForm } from '../settings/whatsapp-card'
 import { readyToSell, setupFinished, setupSteps, type StepId } from './setup-steps'
 import { DeliveryStep, PaymentStep, ProductStep, ShareStep } from './setup-step-bodies'
+import { tr } from '@/lib/tr'
 
 const DISMISSED_KEY = 'shopnex:getting-started-dismissed'
 const SHARED_KEY = 'shopyo:shared-shop'
@@ -77,9 +78,9 @@ export function GettingStarted({ shopId, currency }: { shopId: string; currency:
   function dismiss() {
     setDismissed(true)
     writeFlag(DISMISSED_KEY, shopId, true)
-    toast('Setup steps hidden', {
+    toast(tr('Setup steps hidden'), {
       action: {
-        label: 'Undo',
+        label: tr('Undo'),
         onClick: () => {
           setDismissed(false)
           writeFlag(DISMISSED_KEY, shopId, false)
@@ -101,7 +102,7 @@ export function GettingStarted({ shopId, currency }: { shopId: string; currency:
     whatsapp: (
       <>
         <p className="text-muted-foreground">
-          Your shop gets a WhatsApp button, so customers can ask you questions. Your number will be public.
+          {tr('Your shop gets a WhatsApp button, so customers can ask you questions. Your number will be public.')}
         </p>
         <WhatsappForm shop={shop.data} />
       </>
@@ -112,13 +113,24 @@ export function GettingStarted({ shopId, currency }: { shopId: string; currency:
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Set up your shop</CardTitle>
+        <CardTitle>{tr('Set up your shop')}</CardTitle>
         <CardDescription>
-          {doneCount} of {steps.length} done.{' '}
-          {readyToSell(steps) ? 'Your shop can take orders.' : 'Finish the first three to be ready to sell.'}
+          {tr('{doneCount} of {count} done. {x}', {
+            doneCount,
+            count: steps.length,
+            x: readyToSell(steps)
+              ? tr('Your shop can take orders.')
+              : tr('Finish the first three to be ready to sell.'),
+          })}
         </CardDescription>
         <CardAction>
-          <Button variant="ghost" size="icon" className="size-11" aria-label="Hide the setup steps" onClick={dismiss}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            aria-label={tr('Hide the setup steps')}
+            onClick={dismiss}
+          >
             <XIcon />
           </Button>
         </CardAction>
@@ -126,7 +138,7 @@ export function GettingStarted({ shopId, currency }: { shopId: string; currency:
       <CardContent className="space-y-4">
         <div
           role="progressbar"
-          aria-label="Setup steps done"
+          aria-label={tr('Setup steps done')}
           aria-valuemin={0}
           aria-valuemax={steps.length}
           aria-valuenow={doneCount}
@@ -151,9 +163,9 @@ export function GettingStarted({ shopId, currency }: { shopId: string; currency:
                 >
                   {step.done ? <CheckIcon className="size-3.5" /> : index + 1}
                 </span>
-                <span className={cn('min-w-0 flex-1 text-left', step.done ? 'text-muted-foreground' : 'font-medium')}>
-                  {TITLES[step.id]}
-                  {step.done && <span className="sr-only"> (done)</span>}
+                <span className={cn('min-w-0 flex-1 text-start', step.done ? 'text-muted-foreground' : 'font-medium')}>
+                  {tr(TITLES[step.id])}
+                  {step.done && <span className="sr-only"> {tr('(done)')}</span>}
                 </span>
               </>
             )
@@ -180,7 +192,7 @@ export function GettingStarted({ shopId, currency }: { shopId: string; currency:
                   </button>
                 )}
                 {isOpen && (
-                  <div id={`setup-${step.id}`} className="max-w-xl space-y-3 px-3 pb-4 text-sm sm:pl-12">
+                  <div id={`setup-${step.id}`} className="max-w-xl space-y-3 px-3 pb-4 text-sm sm:ps-12">
                     {bodies[step.id]}
                   </div>
                 )}

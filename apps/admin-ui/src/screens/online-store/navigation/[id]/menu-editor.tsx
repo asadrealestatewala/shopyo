@@ -228,7 +228,7 @@ function ItemTree({
   onAddChild: (path: Path) => void
 }) {
   return (
-    <ul className={parent.length ? 'mt-2 space-y-2 border-l pl-4' : 'space-y-2'}>
+    <ul className={parent.length ? 'mt-2 space-y-2 border-s ps-4' : 'space-y-2'}>
       {items.map((item, i) => {
         const path = [...parent, i]
         const action = (label: string, icon: React.ReactNode, onClick: () => void, disabled = false) => (
@@ -239,7 +239,7 @@ function ItemTree({
         return (
           <li key={item.id}>
             <div className="flex items-center gap-2 rounded-md border px-3 py-2">
-              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onEdit(path)}>
+              <button type="button" className="min-w-0 flex-1 text-start" onClick={() => onEdit(path)}>
                 <span className="block truncate text-sm font-medium">{item.title}</span>
                 <span className="block truncate text-xs text-muted-foreground">
                   <LinkLabel item={item} />

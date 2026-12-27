@@ -51,7 +51,7 @@ export function CustomEmailsCard() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{t.name}</div>
                     <p className="truncate text-sm text-muted-foreground">
-                      {t.subject} · <span className="tabular-nums">edited {formatDateTime(t.updatedAt)}</span>
+                      {t.subject} · <span className="tabular-nums">edited {formatDateTime(t.updatedAt, 'en')}</span>
                     </p>
                   </div>
                   <Button

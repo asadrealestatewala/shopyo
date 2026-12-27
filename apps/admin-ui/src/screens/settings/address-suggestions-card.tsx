@@ -13,6 +13,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Settings = Outputs['admin']['addressSuggestions']['get']
 type Choice = 'off' | NonNullable<Settings['provider']>
@@ -61,10 +62,11 @@ export function AddressSuggestionsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Address suggestions</CardTitle>
+        <CardTitle>{tr('Address suggestions')}</CardTitle>
         <CardDescription>
-          Suggest full addresses while the buyer types at checkout and fill street, postal code and city in one tap. It
-          cuts typos and wrong postal codes.
+          {tr(
+            'Suggest full addresses while the buyer types at checkout and fill street, postal code and city in one tap. It cuts typos and wrong postal codes.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -106,25 +108,25 @@ function AddressSuggestionsForm({ settings }: { settings: Settings }) {
       queryClient.setQueryData(orpc.admin.addressSuggestions.get.queryKey(), next)
       setApiKey('')
       setTestResult(null)
-      toast.success(next.provider ? 'Address suggestions are on' : 'Address suggestions are off')
+      toast.success(next.provider ? tr('Address suggestions are on') : tr('Address suggestions are off'))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save')
+      toast.error(error instanceof Error ? error.message : tr('Could not save'))
     }
   }
 
   return (
     <FieldGroup>
-      <ProviderPicker options={options} value={chosen} onChange={choose} />
-      <FieldDescription>{info.help}</FieldDescription>
+      <ProviderPicker options={options.map((o) => ({ ...o, label: tr(o.label) }))} value={chosen} onChange={choose} />
+      <FieldDescription>{tr(info.help)}</FieldDescription>
       {info.needsKey && (
         <Field>
-          <FieldLabel htmlFor="address-key">{info.keyLabel}</FieldLabel>
+          <FieldLabel htmlFor="address-key">{info.keyLabel && tr(info.keyLabel)}</FieldLabel>
           <Input
             id="address-key"
             type="password"
             autoComplete="off"
             value={apiKey}
-            placeholder={hasSavedKey ? 'Saved. Leave empty to keep it' : undefined}
+            placeholder={hasSavedKey ? tr('Saved. Leave empty to keep it') : undefined}
             onChange={(e) => setApiKey(e.target.value)}
           />
         </Field>
@@ -132,8 +134,8 @@ function AddressSuggestionsForm({ settings }: { settings: Settings }) {
       {testResult && (
         <p className={testResult.ok ? 'text-sm text-muted-foreground' : 'text-sm text-destructive'}>
           {testResult.ok
-            ? `Lookup worked (${String(testResult.count)} suggestion${testResult.count === 1 ? '' : 's'} for a sample address).`
-            : `Lookup failed: ${testResult.error}`}
+            ? tr('Lookup worked. Suggestions for a sample address: {count}.', { count: testResult.count })
+            : tr('Lookup failed: {error}', { error: testResult.error })}
         </p>
       )}
       <Field orientation="horizontal" className="justify-end">
@@ -144,7 +146,7 @@ function AddressSuggestionsForm({ settings }: { settings: Settings }) {
             disabled={busy || (info.needsKey && !apiKey && !hasSavedKey)}
             onClick={async () => setTestResult(await test.mutateAsync(body))}
           >
-            <SearchIcon /> {test.isPending ? 'Testing…' : 'Test lookup'}
+            <SearchIcon /> {test.isPending ? tr('Testing…') : tr('Test lookup')}
           </Button>
         )}
         {dirty && (
@@ -154,7 +156,7 @@ function AddressSuggestionsForm({ settings }: { settings: Settings }) {
             disabled={busy || (info.needsKey && !apiKey && !hasSavedKey)}
             onClick={save}
           >
-            {update.isPending ? 'Saving…' : 'Save'}
+            {update.isPending ? tr('Saving…') : tr('Save')}
           </Button>
         )}
       </Field>

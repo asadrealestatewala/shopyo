@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatMoney } from '@/lib/money'
 import { orpc } from '@/lib/orpc'
 import type { Product } from './product-detail'
+import { tr } from '@/lib/tr'
 
 export function ShareCard({ product, currency }: { product: Product; currency: string }) {
   const shop = useQuery(orpc.admin.shop.get.queryOptions())
@@ -24,7 +25,7 @@ export function ShareCard({ product, currency }: { product: Product; currency: s
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Share</CardTitle>
+        <CardTitle>{tr('Share')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {product.status === 'active' ? (
@@ -50,7 +51,7 @@ export function ShareCard({ product, currency }: { product: Product; currency: s
                 }
               >
                 <WhatsappIcon />
-                Share on WhatsApp
+                {tr('Share on WhatsApp')}
               </Button>
               <Button
                 variant="outline"
@@ -58,20 +59,20 @@ export function ShareCard({ product, currency }: { product: Product; currency: s
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(url)
-                    toast.success('Link copied')
+                    toast.success(tr('Link copied'))
                   } catch {
-                    toast.error('Could not copy. Press and hold the link above to copy it.')
+                    toast.error(tr('Could not copy. Press and hold the link above to copy it.'))
                   }
                 }}
               >
                 <CopyIcon />
-                Copy link
+                {tr('Copy link')}
               </Button>
             </div>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Customers can’t open this product yet. Set its status to Active and save, then share its link here.
+            {tr('Customers can’t open this product yet. Set its status to Active and save, then share its link here.')}
           </p>
         )}
       </CardContent>

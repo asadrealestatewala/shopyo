@@ -119,13 +119,13 @@ export function ThemePicker({ storefront }: Props) {
                         </div>
                       )}
                     </div>
-                    <div className="mr-auto min-w-0">
+                    <div className="me-auto min-w-0">
                       <p className="flex items-center gap-2 font-medium">
                         <span className="truncate">{t.name}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {themeOf(t) && themeOf(t)!.name !== t.name && `${themeOf(t)!.name} theme · `}
-                        Edited {formatDate(t.updatedAt)}
+                        Edited {formatDate(t.updatedAt, 'en')}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" disabled={!storefront} onClick={() => open('publish', t)}>
@@ -158,7 +158,7 @@ export function ThemePicker({ storefront }: Props) {
                   {available.map((d) => (
                     <li key={d.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <Screenshot url={d.screenshot} />
-                      <div className="mr-auto min-w-0">
+                      <div className="me-auto min-w-0">
                         <p className="truncate font-medium">{d.name}</p>
                         {copiesOf(d.id) > 0 && (
                           <p className="text-sm text-muted-foreground">
@@ -198,7 +198,7 @@ export function ThemePicker({ storefront }: Props) {
                   {styles.map((style) => (
                     <li key={style.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <Screenshot url={style.screenshotUrl} />
-                      <div className="mr-auto min-w-0 flex-1">
+                      <div className="me-auto min-w-0 flex-1">
                         <p className="flex items-center gap-2 font-medium">
                           <span className="truncate">{style.name}</span>
                           {data?.some((t) => t.marketplaceThemeId === style.id) && (
@@ -248,9 +248,9 @@ export function ThemePicker({ storefront }: Props) {
                 <ul className="divide-y">
                   {others.map((t) => (
                     <li key={t.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <div className="mr-auto min-w-0">
+                      <div className="me-auto min-w-0">
                         <p className="truncate font-medium">{t.name}</p>
-                        <p className="text-sm text-muted-foreground">Edited {formatDate(t.updatedAt)}</p>
+                        <p className="text-sm text-muted-foreground">Edited {formatDate(t.updatedAt, 'en')}</p>
                       </div>
                       <ThemeMenu theme={t} onRename={() => open('rename', t)} onDelete={() => open('delete', t)} />
                     </li>

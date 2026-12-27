@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { clearAdminContext } from '@/lib/admin-context'
 import { runSetup } from './actions'
+import { tr } from '@/lib/tr'
 
 export function SetupForm({ importUrl }: { importUrl?: string }) {
   const navigate = useNavigate()
@@ -34,25 +35,34 @@ export function SetupForm({ importUrl }: { importUrl?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Welcome to Shopyo</CardTitle>
-        <CardDescription>Create the owner account. Next you'll name your shop and pick its currency.</CardDescription>
+        <CardTitle>{tr('Welcome to Shopyo')}</CardTitle>
+        <CardDescription>
+          {tr("Create the owner account. Next you'll name your shop and pick its currency.")}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <TextField control={form.control} name="email" label="Email" type="email" autoComplete="email" autoFocus />
+            <TextField
+              control={form.control}
+              name="email"
+              label={tr('Email')}
+              type="email"
+              autoComplete="email"
+              autoFocus
+            />
             <TextField
               control={form.control}
               name="password"
-              label="Password"
+              label={tr('Password')}
               type="password"
               autoComplete="new-password"
-              description={`At least ${MIN_PASSWORD} characters.`}
+              description={tr('At least {MIN_PASSWORD} characters.', { MIN_PASSWORD })}
             />
             <FormError form={form} />
             <Field>
               <Button data-ph-capture="setup-account" type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Setting up…' : 'Create account'}
+                {form.formState.isSubmitting ? tr('Setting up…') : tr('Create account')}
               </Button>
             </Field>
           </FieldGroup>

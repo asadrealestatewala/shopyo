@@ -38,7 +38,7 @@ const runCol = columnHelper<Run>()
 const runColumns = (steps: Automation['steps']) => [
   runCol.accessor('createdAt', {
     header: 'Started',
-    cell: ({ row: { original: r } }) => <span className="tabular-nums">{formatDateTime(r.createdAt)}</span>,
+    cell: ({ row: { original: r } }) => <span className="tabular-nums">{formatDateTime(r.createdAt, 'en')}</span>,
   }),
   runCol.accessor('status', {
     header: 'Status',
@@ -47,7 +47,7 @@ const runColumns = (steps: Automation['steps']) => [
         {runBadge(r)}
         {r.status === 'pending' && (
           <div className="text-xs text-muted-foreground">
-            {stepPlace(steps, r.stepId)} · next {formatDateTime(r.nextRunAt)}
+            {stepPlace(steps, r.stepId)} · next {formatDateTime(r.nextRunAt, 'en')}
           </div>
         )}
         {r.lastError && (

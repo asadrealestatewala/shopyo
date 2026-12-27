@@ -19,12 +19,12 @@ const RECENT_ORDERS = 10
 const col = columnHelper<Order>()
 const orderColumns = [
   col.accessor('orderNumber', { header: 'Order', cell: (c) => orderName(c.getValue()) }),
-  col.accessor('createdAt', { header: 'Date', cell: (c) => formatDate(c.getValue()) }),
+  col.accessor('createdAt', { header: 'Date', cell: (c) => formatDate(c.getValue(), 'en') }),
   col.display({ id: 'status', header: 'Status', cell: ({ row }) => <OrderStatusBadges order={row.original} /> }),
   col.accessor('totalCents', {
     header: 'Total',
     cell: (c) => formatMoney(c.getValue(), c.row.original.currency),
-    meta: { className: 'text-right tabular-nums' },
+    meta: { className: 'text-end tabular-nums' },
   }),
 ]
 
@@ -55,7 +55,7 @@ export function CustomerDetail({ id, canManage }: { id: string; canManage: boole
       <PageHeader
         back={back}
         title={c.name ?? c.email}
-        description={`${c.name ? `${c.email} · ` : ''}Customer since ${formatDate(c.createdAt)}`}
+        description={`${c.name ? `${c.email} · ` : ''}Customer since ${formatDate(c.createdAt, 'en')}`}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="space-y-6">

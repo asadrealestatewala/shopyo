@@ -171,7 +171,7 @@ export function ItemList<T extends Item>({
             {addable.map((a) => (
               <DropdownMenuItem key={a.type} disabled={a.full} onClick={() => onAdd(a.type)}>
                 {a.name}
-                {a.full && <span className="ml-auto text-xs text-muted-foreground">Added</span>}
+                {a.full && <span className="ms-auto text-xs text-muted-foreground">Added</span>}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -251,7 +251,7 @@ function RowContent({
   return (
     <div
       className={cn(
-        'flex items-center gap-1 rounded-md border bg-background pr-1 text-sm',
+        'flex items-center gap-1 rounded-md border bg-background pe-1 text-sm',
         item.disabled && 'text-muted-foreground',
         className,
       )}
@@ -264,7 +264,7 @@ function RowContent({
       >
         <GripVerticalIcon className="size-4" />
       </button>
-      <button type="button" onClick={onSelect} className="min-w-0 flex-1 py-2 text-left">
+      <button type="button" onClick={onSelect} className="min-w-0 flex-1 py-2 text-start">
         <span className={cn('block truncate font-medium', item.disabled && 'line-through')}>
           {name ?? `Unknown ${noun} (${item.type})`}
         </span>

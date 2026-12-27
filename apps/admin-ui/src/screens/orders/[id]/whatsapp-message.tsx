@@ -8,6 +8,7 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Order = Outputs['admin']['orders']['get']
 
@@ -35,7 +36,9 @@ export function WhatsappMessage({ order, primary = false }: { order: Order; prim
   if (!shop.data) return null
   if (!orderWhatsappNumber(order)) {
     return order.phone || order.shippingAddress?.phone ? (
-      <p className="py-2 text-muted-foreground">This phone number can’t be opened in WhatsApp. Check it’s complete.</p>
+      <p className="py-2 text-muted-foreground">
+        {tr('This phone number can’t be opened in WhatsApp. Check it’s complete.')}
+      </p>
     ) : null
   }
   const shopName = shop.data.name
@@ -46,13 +49,13 @@ export function WhatsappMessage({ order, primary = false }: { order: Order; prim
   return (
     <div className="flex">
       <Button
-        className={cn('min-h-11 flex-1', others.length > 0 && 'rounded-r-none')}
+        className={cn('min-h-11 flex-1', others.length > 0 && 'rounded-e-none')}
         variant={primary ? 'default' : 'outline'}
         nativeButton={false}
         render={link(next)}
       >
         <WhatsappIcon />
-        {buttonLabels[next]}
+        {tr(buttonLabels[next])}
       </Button>
       {others.length > 0 && (
         <DropdownMenu>
@@ -60,8 +63,8 @@ export function WhatsappMessage({ order, primary = false }: { order: Order; prim
             render={
               <Button
                 variant={primary ? 'default' : 'outline'}
-                className={cn('min-h-11 w-11 rounded-l-none', primary ? 'border-l-white/40' : 'border-l-0')}
-                aria-label="Other WhatsApp messages"
+                className={cn('min-h-11 w-11 rounded-s-none', primary ? 'border-s-white/40' : 'border-s-0')}
+                aria-label={tr('Other WhatsApp messages')}
               />
             }
           >
@@ -70,7 +73,7 @@ export function WhatsappMessage({ order, primary = false }: { order: Order; prim
           <DropdownMenuContent align="end" className="w-auto min-w-52">
             {others.map((kind) => (
               <DropdownMenuItem key={kind} className="min-h-11 px-3" render={link(kind)}>
-                {menuLabels[kind]}
+                {tr(menuLabels[kind])}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

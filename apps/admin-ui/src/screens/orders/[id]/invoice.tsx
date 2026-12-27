@@ -52,7 +52,7 @@ export function InvoicePage({ id }: { id: string }) {
 
 function Frame({ children, toolbar }: { children: React.ReactNode; toolbar?: React.ReactNode }) {
   return (
-    <div className="min-h-svh bg-neutral-100 p-4 text-neutral-900 print:bg-white print:p-0 md:p-8">
+    <div lang="en" dir="ltr" className="min-h-svh bg-neutral-100 p-4 text-neutral-900 print:bg-white print:p-0 md:p-8">
       <div className="mx-auto max-w-3xl">
         {toolbar}
         <div className="bg-white shadow-sm print:shadow-none">{children}</div>
@@ -62,7 +62,7 @@ function Frame({ children, toolbar }: { children: React.ReactNode; toolbar?: Rea
 }
 
 function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
-  const money = (cents: number) => formatMoney(cents, o.currency)
+  const money = (cents: number) => formatMoney(cents, o.currency, 'en')
   const billTo = o.billingAddress ?? o.shippingAddress
   // Only when it is somewhere else: an order's billing address is often a copy of the shipping one
   const shipTo =
@@ -130,7 +130,7 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
               <dt className="text-neutral-500">Invoice number</dt>
               <dd className="font-medium">{invoiceNumber(o.orderNumber)}</dd>
               <dt className="text-neutral-500">Invoice date</dt>
-              <dd>{formatDate(o.createdAt)}</dd>
+              <dd>{formatDate(o.createdAt, 'en')}</dd>
               <dt className="text-neutral-500">Order</dt>
               <dd>{orderName(o.orderNumber)}</dd>
             </dl>

@@ -32,8 +32,8 @@ const columns = [
   col.accessor('phone', { header: 'Phone', cell: (c) => c.getValue() ?? '—' }),
   col.accessor('createdAt', {
     header: 'Added',
-    cell: (c) => formatDate(c.getValue()),
-    meta: { className: 'text-right tabular-nums' },
+    cell: (c) => formatDate(c.getValue(), 'en'),
+    meta: { className: 'text-end tabular-nums' },
   }),
 ]
 

@@ -6,6 +6,7 @@ import type { SocialProvider } from '@shopnex/auth/providers'
 import { Button } from '@/components/ui/button'
 import { Field, FieldSeparator } from '@/components/ui/field'
 import { GoogleOneTap } from './google-one-tap'
+import { tr } from '@/lib/tr'
 
 const PROVIDERS: Record<SocialProvider, { label: string; icon: React.ReactNode }> = {
   google: {
@@ -75,7 +76,7 @@ export function SocialButtons({
     })
     if (error) {
       setPending(null)
-      toast.error(error.message ?? 'Could not start sign in')
+      toast.error(error.message ?? tr('Could not start sign in'))
     }
   }
 
@@ -84,7 +85,9 @@ export function SocialButtons({
       {providers.includes('google') && (
         <GoogleOneTap intent={intent} callbackURL={callbackURL} invitation={invitation} />
       )}
-      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">Or continue with</FieldSeparator>
+      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+        {tr('Or continue with')}
+      </FieldSeparator>
       <Field>
         {providers.map((provider) => (
           <Button
@@ -95,7 +98,9 @@ export function SocialButtons({
             onClick={() => signIn(provider)}
           >
             {PROVIDERS[provider].icon}
-            {intent === 'login' ? 'Login' : 'Sign up'} with {PROVIDERS[provider].label}
+            {tr(intent === 'login' ? 'Login with {label}' : 'Sign up with {label}', {
+              label: PROVIDERS[provider].label,
+            })}
           </Button>
         ))}
       </Field>

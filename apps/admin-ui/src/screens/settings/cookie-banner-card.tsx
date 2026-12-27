@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -18,9 +19,9 @@ export function CookieBannerCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Cookie banner</CardTitle>
+        <CardTitle>{tr('Cookie banner')}</CardTitle>
         <CardDescription>
-          Ask visitors for consent before the analytics and marketing scripts you add to your storefront run.
+          {tr('Ask visitors for consent before the analytics and marketing scripts you add to your storefront run.')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -46,7 +47,7 @@ function CookieBannerForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toBanner(saved))
-      toast.success('Cookie banner settings saved')
+      toast.success(tr('Cookie banner settings saved'))
     } catch (error) {
       setServerError(form, error)
     }
@@ -59,31 +60,35 @@ function CookieBannerForm({ shop }: { shop: Shop }) {
         <CheckboxField
           control={form.control}
           name="cookieBanner"
-          label="Show a cookie banner"
-          description="Visitors choose Accept all or Reject all, and the choice is remembered. Your storefront itself only uses what it needs to work (the cart and sign-in), so you need this only if you add analytics or marketing scripts."
+          label={tr('Show a cookie banner')}
+          description={tr(
+            'Visitors choose Accept all or Reject all, and the choice is remembered. Your storefront itself only uses what it needs to work (the cart and sign-in), so you need this only if you add analytics or marketing scripts.',
+          )}
         />
         <div className="space-y-2 text-sm text-muted-foreground">
           <p>
-            To hold a script back until the visitor agrees, add it to your theme with{' '}
-            <code>type=&quot;text/plain&quot;</code> and a category:
+            {tr('To hold a script back until the visitor agrees, add it to your theme with')}{' '}
+            <code>type=&quot;text/plain&quot;</code> {tr('and a category:')}
           </p>
           <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs text-foreground">
             {'<script type="text/plain" data-consent="analytics" src="https://example.com/tag.js"></script>'}
           </pre>
           <p>
-            Use <code>analytics</code>, <code>marketing</code>, or both (<code>analytics,marketing</code>). Add{' '}
-            <code>{'<a href="#" data-shopnex-consent-settings>Cookie settings</a>'}</code> where visitors can change
-            their mind. With the banner off, these scripts run at once.
+            {tr('Use')} <code>analytics</code>, <code>marketing</code>
+            {tr(', or both (')}
+            <code>analytics,marketing</code>
+            {tr('). Add')} <code>{'<a href="#" data-shopnex-consent-settings>Cookie settings</a>'}</code>{' '}
+            {tr('where visitors can change their mind. With the banner off, these scripts run at once.')}
           </p>
         </div>
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" variant="outline" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}

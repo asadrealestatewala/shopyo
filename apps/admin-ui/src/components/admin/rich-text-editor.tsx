@@ -24,13 +24,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/tr'
 
 // Content styles (no typography plugin in the admin)
 const contentClass = cn(
   'h-64 max-h-96 overflow-y-auto px-3 py-2 text-sm outline-none',
   '[&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold',
-  '[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6',
-  '[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
+  '[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:ps-6',
+  '[&_blockquote]:my-2 [&_blockquote]:border-s-2 [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground',
   '[&_a]:text-primary [&_a]:underline [&_img]:my-2 [&_img]:max-h-80 [&_img]:rounded-md',
   '[&_hr]:my-4 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1',
 )
@@ -90,6 +91,7 @@ export function RichTextEditor({
     editable: !readOnly,
     editorProps: {
       attributes: {
+        dir: 'auto',
         class: cn(contentClass, grow && 'h-auto max-h-[28rem] min-h-40'),
         ...(id && { id }),
         'aria-multiline': 'true',
@@ -128,14 +130,14 @@ export function RichTextEditor({
         <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [&>*]:shrink-0">
           {editor && !source && <Formatting editor={editor} onLink={openLinkPrompt} onImage={() => setPicking(true)} />}
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+        <div className="ms-auto flex shrink-0 items-center gap-0.5">
           {actions}
           <Button
             type="button"
             variant={source ? 'secondary' : 'ghost'}
             size="icon-sm"
-            aria-label="HTML"
-            title="Edit HTML"
+            aria-label={tr('HTML')}
+            title={tr('Edit HTML')}
             aria-pressed={source}
             onClick={() => setSource(!source)}
           >
@@ -159,10 +161,10 @@ export function RichTextEditor({
             }}
           />
           <Button type="button" size="sm" onClick={applyPrompt}>
-            Apply
+            {tr('Apply')}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setPrompt(null)}>
-            Cancel
+            {tr('Cancel')}
           </Button>
         </div>
       )}
@@ -216,8 +218,8 @@ function Formatting({ editor, onLink, onImage }: { editor: Editor; onLink: () =>
       type="button"
       variant={active ? 'secondary' : 'ghost'}
       size="icon-sm"
-      aria-label={label}
-      title={label}
+      aria-label={tr(label)}
+      title={tr(label)}
       aria-pressed={active}
       disabled={disabled}
       onClick={run}

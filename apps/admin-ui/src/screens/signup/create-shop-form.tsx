@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { useCreateShop } from './use-create-shop'
+import { tr } from '@/lib/tr'
 
 // For a signed-in account that has no shop yet
 export function CreateShopForm() {
@@ -18,9 +19,9 @@ export function CreateShopForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create your shop</CardTitle>
+        <CardTitle>{tr('Create your shop')}</CardTitle>
         <CardDescription>
-          Your account isn&apos;t part of a shop yet. Next you&apos;ll name it and pick its currency.
+          {tr("Your account isn't part of a shop yet. Next you'll name it and pick its currency.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -29,7 +30,7 @@ export function CreateShopForm() {
             <FormError form={form} />
             <Field>
               <Button data-ph-capture="create-shop" type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Creating…' : 'Create shop'}
+                {form.formState.isSubmitting ? tr('Creating…') : tr('Create shop')}
               </Button>
             </Field>
           </FieldGroup>

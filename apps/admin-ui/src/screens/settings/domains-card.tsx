@@ -40,7 +40,7 @@ export function DomainsCard() {
         d.verified ? (
           <span className="flex items-center gap-2">
             <Badge variant="secondary">Verified</Badge>
-            <span className="text-xs text-muted-foreground">{formatDate(d.verifiedAt!)}</span>
+            <span className="text-xs text-muted-foreground">{formatDate(d.verifiedAt!, 'en')}</span>
           </span>
         ) : (
           <Badge variant="outline">Pending verification</Badge>
@@ -54,7 +54,7 @@ export function DomainsCard() {
           <DeleteDomainButton domain={d} />
         </span>
       ),
-      meta: { className: 'text-right' },
+      meta: { className: 'text-end' },
     }),
   ]
 

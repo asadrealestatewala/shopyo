@@ -73,7 +73,7 @@ export function ChannelsCard() {
     col.display({
       id: 'actions',
       cell: ({ row: { original: c } }) => (isDefault(c) ? null : <DeleteChannelButton channel={c} />),
-      meta: { className: 'text-right' },
+      meta: { className: 'text-end' },
     }),
   ]
 

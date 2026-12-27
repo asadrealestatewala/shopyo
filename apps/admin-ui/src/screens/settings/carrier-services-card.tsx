@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc } from '@/lib/orpc'
 import { AppIcon, InstallButton } from '../apps/installed-apps-card'
+import { tr } from '@/lib/tr'
 
 // Carrier services: apps that quote live shipping rates at checkout. They register themselves; staff only switch
 // them on and off here (uninstalling the app removes its service). Hidden while no app has registered one.
@@ -21,17 +22,18 @@ export function CarrierServicesCard() {
       await update.mutateAsync({ id, active })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.carrierServices.key() })
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not update the carrier service')
+      toast.error(e instanceof Error ? e.message : tr('Could not update the carrier service'))
     }
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Carrier services</CardTitle>
+        <CardTitle>{tr('Carrier services')}</CardTitle>
         <CardDescription>
-          Apps that quote live shipping rates once the buyer has entered an address. When one prices a cart, its rates
-          are offered instead of your own; otherwise your rates apply.
+          {tr(
+            'Apps that quote live shipping rates once the buyer has entered an address. When one prices a cart, its rates are offered instead of your own; otherwise your rates apply.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -41,12 +43,12 @@ export function CarrierServicesCard() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 font-medium">
                   {s.name}
-                  {!s.ready && <Badge variant="outline">Not ready</Badge>}
-                  {!s.active && <Badge variant="outline">Off</Badge>}
+                  {!s.ready && <Badge variant="outline">{tr('Not ready')}</Badge>}
+                  {!s.active && <Badge variant="outline">{tr('Off')}</Badge>}
                 </div>
                 {!s.ready && (
                   <div className="text-sm text-muted-foreground">
-                    The app hasn't finished setting this up, so it isn't offered at checkout yet.
+                    {tr("The app hasn't finished setting this up, so it isn't offered at checkout yet.")}
                   </div>
                 )}
               </div>
@@ -56,7 +58,7 @@ export function CarrierServicesCard() {
                 disabled={update.isPending}
                 onClick={() => void toggle(s.id, !s.active)}
               >
-                {s.active ? 'Turn off' : 'Turn on'}
+                {s.active ? tr('Turn off') : tr('Turn on')}
               </Button>
             </li>
           ))}
@@ -74,9 +76,9 @@ export function CarrierAppsCard({ shopId }: { shopId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Live carrier rates</CardTitle>
+        <CardTitle>{tr('Live carrier rates')}</CardTitle>
         <CardDescription>
-          Carrier apps quote real shipping prices at checkout from your carrier accounts.
+          {tr('Carrier apps quote real shipping prices at checkout from your carrier accounts.')}
         </CardDescription>
       </CardHeader>
       <CardContent>

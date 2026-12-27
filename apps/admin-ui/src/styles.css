@@ -191,8 +191,7 @@
   --elevation-field: 0 0 0 1px rgb(28 25 23 / 0.1), 0 1px 1px 0 rgb(28 25 23 / 0.05);
   --elevation-button:
     0 0 0 1px rgb(28 25 23 / 0.1), 0 1px 2px 0 rgb(28 25 23 / 0.08), inset 0 -1px 0 rgb(28 25 23 / 0.04);
-  --elevation-button-primary:
-    0 0 0 1px #0b7f4f, 0 1px 2px 0 rgb(28 25 23 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --elevation-button-primary: 0 0 0 1px #0b7f4f, 0 1px 2px 0 rgb(28 25 23 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.16);
   --elevation-flyout:
     0 0 0 1px rgb(28 25 23 / 0.07), 0 4px 8px 0 rgb(28 25 23 / 0.06), 0 12px 24px -4px rgb(28 25 23 / 0.1);
 }
@@ -239,8 +238,7 @@
   --elevation-field: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --elevation-button:
     0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.05);
-  --elevation-button-primary:
-    0 0 0 1px #a8e6c5, 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.08);
+  --elevation-button-primary: 0 0 0 1px #a8e6c5, 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.08);
   --elevation-flyout:
     0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 8px 0 rgb(0 0 0 / 0.3), 0 12px 24px -4px rgb(0 0 0 / 0.4);
 }
@@ -277,7 +275,7 @@
   background: color-mix(in oklab, var(--muted) 40%, transparent);
 }
 
-/* The checkout in Urdu: read in Nastaliq, whose lines are tall. The file is asked for only when a page shows Urdu letters */
+/* The checkout and the seller's screens in Urdu: read in Nastaliq, whose lines are tall. The file is asked for only when a page shows Urdu letters */
 @font-face {
   font-family: 'Shopyo Nastaliq';
   font-style: normal;
@@ -287,12 +285,15 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
 [data-checkout]:lang(ur),
-[data-checkout]:lang(ur) * {
+[data-checkout]:lang(ur) *,
+html:lang(ur) body,
+html:lang(ur) body :not(code, pre, kbd, pre *) {
   font-family: 'Shopyo Nastaliq', var(--font-sans);
   line-height: 2;
   letter-spacing: normal;
 }
-[data-checkout]:dir(rtl) input:is([type='tel'], [type='email']) {
+[data-checkout]:dir(rtl) input:is([type='tel'], [type='email']),
+html[dir='rtl'] input:is([type='tel'], [type='email'], [type='url'], [type='password']) {
   direction: ltr;
   text-align: right;
 }
@@ -313,4 +314,16 @@
   html {
     font-size: clamp(16px, 6.4px + 0.6vw, 22px);
   }
+}
+
+/* Arrows point the way the page around them is read */
+:is(.lucide-chevron-left, .lucide-chevron-right, .lucide-arrow-left, .lucide-arrow-right, .lucide-external-link):dir(
+  rtl
+) {
+  transform: scaleX(-1);
+}
+/* Code, links and phone numbers keep their own order inside an Urdu sentence */
+html[dir='rtl'] :is(code, pre, kbd, a[href^='tel:'], a[href^='mailto:']) {
+  direction: ltr;
+  unicode-bidi: isolate;
 }

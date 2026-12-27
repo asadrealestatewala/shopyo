@@ -8,8 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { countryName, countryOptions } from '@/lib/countries'
+import { countryNameIn, countryOptionsIn } from '@/lib/countries'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { adminLanguage, tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -21,10 +22,12 @@ export function ShipToCountriesCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ship-to countries</CardTitle>
+        <CardTitle>{tr('Ship-to countries')}</CardTitle>
         <CardDescription>
-          The countries you sell to. With two or more, a theme can show a country picker (switch it on in the theme
-          editor). Prices stay in {shop.data?.currency ?? 'your shop currency'}.
+          {tr(
+            'The countries you sell to. With two or more, a theme can show a country picker (switch it on in the theme editor). Prices stay in {currency}.',
+            { currency: shop.data?.currency ?? 'your shop currency' },
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -57,14 +60,15 @@ function ShipToCountriesForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toCountries(saved))
-      toast.success('Ship-to countries saved')
+      toast.success(tr('Ship-to countries saved'))
     } catch (error) {
       setServerError(form, error)
     }
   })
 
   const query = search.trim().toLowerCase()
-  const shown = query ? countryOptions.filter((c) => c.label.toLowerCase().includes(query)) : countryOptions
+  const countries = countryOptionsIn(adminLanguage())
+  const shown = query ? countries.filter((c) => c.label.toLowerCase().includes(query)) : countries
   const { isSubmitting, isDirty } = form.formState
 
   return (
@@ -72,17 +76,17 @@ function ShipToCountriesForm({ shop }: { shop: Shop }) {
       <FieldGroup>
         <p className="text-sm text-muted-foreground">
           {selected.length === 0
-            ? 'None chosen: one market, visitors get no choice.'
+            ? tr('None chosen: one market, visitors get no choice.')
             : selected.length === 1
-              ? `${countryName(selected[0]!)} only: visitors get no choice.`
-              : `${selected.length} countries: visitors can choose where they ship to.`}
+              ? tr('{x} only: visitors get no choice.', { x: countryNameIn(adminLanguage(), selected[0]!) })
+              : tr('{count} countries: visitors can choose where they ship to.', { count: selected.length })}
         </p>
         <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search countries"
-          aria-label="Search countries"
+          placeholder={tr('Search countries')}
+          aria-label={tr('Search countries')}
         />
         <ul className="grid max-h-64 gap-1 overflow-y-auto rounded-md border p-2 text-sm sm:grid-cols-2">
           {shown.map((c) => (
@@ -97,16 +101,16 @@ function ShipToCountriesForm({ shop }: { shop: Shop }) {
               </label>
             </li>
           ))}
-          {shown.length === 0 && <li className="px-1 text-muted-foreground">No country matches.</li>}
+          {shown.length === 0 && <li className="px-1 text-muted-foreground">{tr('No country matches.')}</li>}
         </ul>
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" variant="outline" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}

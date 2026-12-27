@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { SAVE_BAR_SLOT, useSlot } from '@/components/admin/page-header'
+import { tr } from '@/lib/tr'
 
 /**
  * The one Save for an editor page: while the form has changes it is a bar in the middle of the admin's top bar (so the
@@ -14,9 +15,9 @@ export function UnsavedBar({
   onDiscard,
   onSave,
   capture,
-  message = 'Unsaved changes',
-  saveLabel = 'Save',
-  savingLabel = 'Saving…',
+  message = tr('Unsaved changes'),
+  saveLabel = tr('Save'),
+  savingLabel = tr('Saving…'),
   saveDisabled,
 }: {
   dirty: boolean
@@ -43,7 +44,7 @@ export function UnsavedBar({
       {dirty &&
         slot &&
         createPortal(
-          <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-card py-1 pr-1 pl-4 shadow-flyout ring-1 ring-foreground/10">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-card py-1 pe-1 ps-4 shadow-flyout ring-1 ring-foreground/10">
             <span className="text-sm font-medium max-sm:hidden">{message}</span>
             <Button
               type="button"
@@ -53,7 +54,7 @@ export function UnsavedBar({
               disabled={saving}
               onClick={onDiscard}
             >
-              Discard
+              {tr('Discard')}
             </Button>
             <Button
               data-ph-capture={capture}

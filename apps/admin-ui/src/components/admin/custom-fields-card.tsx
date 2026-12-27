@@ -9,6 +9,7 @@ import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { client, orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type CustomField = Outputs['admin']['customFields']['list'][number]
 type Values = Record<string, string | number | boolean>
@@ -49,7 +50,7 @@ function FileInput({ id, value, onChange }: { id: string; value: string; onChang
           try {
             onChange((await client.admin.files.upload({ file })).url)
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Upload failed')
+            toast.error(error instanceof Error ? error.message : tr('Upload failed'))
           } finally {
             setUploading(false)
             e.target.value = ''
@@ -58,7 +59,7 @@ function FileInput({ id, value, onChange }: { id: string; value: string; onChang
       />
       {value && (
         <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}>
-          Remove
+          {tr('Remove')}
         </Button>
       )}
     </div>
@@ -87,7 +88,7 @@ function FieldInput({
           <SelectContent>
             {YES_NO.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {o.label}
+                {tr(o.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -170,13 +171,13 @@ function Editor({
     const bad = changed.find(
       (f) => f.type === 'number' && draft[f.key]!.trim() && !Number.isFinite(Number(draft[f.key])),
     )
-    if (bad) return toast.error(`${bad.label} must be a number`)
+    if (bad) return toast.error(tr('{label} must be a number', { label: bad.label }))
     setSaving(true)
     try {
       await save(Object.fromEntries(changed.map((f) => [f.key, toValue(f, draft[f.key]!)])))
-      toast.success('Custom fields saved')
+      toast.success(tr('Custom fields saved'))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save custom fields')
+      toast.error(error instanceof Error ? error.message : tr('Could not save custom fields'))
     } finally {
       setSaving(false)
     }
@@ -185,11 +186,11 @@ function Editor({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Custom fields</CardTitle>
+        <CardTitle>{tr('Custom fields')}</CardTitle>
         <CardDescription>
-          Defined in{' '}
+          {tr('Defined in')}{' '}
           <Link to="/admin/settings/custom-fields" className="underline">
-            Settings
+            {tr('Settings')}
           </Link>
           .
         </CardDescription>
@@ -220,10 +221,10 @@ function Editor({
           {changed.length > 0 && (
             <Field orientation="horizontal" className="justify-end">
               <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(saved)}>
-                Discard
+                {tr('Discard')}
               </Button>
               <Button type="button" size="sm" onClick={() => void onSave()} disabled={saving}>
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? tr('Saving…') : tr('Save')}
               </Button>
             </Field>
           )}
@@ -254,11 +255,11 @@ export function CustomFieldsFormCard<T extends FieldValues>({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Custom fields</CardTitle>
+        <CardTitle>{tr('Custom fields')}</CardTitle>
         <CardDescription>
-          Defined in{' '}
+          {tr('Defined in')}{' '}
           <Link to="/admin/settings/custom-fields" className="underline">
-            Settings
+            {tr('Settings')}
           </Link>
           .
         </CardDescription>

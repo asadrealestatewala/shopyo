@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { StaffManager } from '@/screens/staff/staff-manager'
 
@@ -9,7 +10,7 @@ function StaffPage() {
   if (!tenant || !session) return null
   return (
     <>
-      <PageHeader title="Staff" />
+      <PageHeader title={tr('Staff')} />
       <StaffManager currentUserId={session.user.id} canManageAdmins={tenant.superAdmin || tenant.role === 'owner'} />
     </>
   )

@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { isShowableImage, thumbnailUrl } from '@/lib/image-url'
 import { client, orpc } from '@/lib/orpc'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/tr'
 
 const PAGE = 24
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,image/avif'
@@ -29,7 +30,7 @@ export function useImageUpload() {
       void queryClient.invalidateQueries({ queryKey: orpc.admin.files.list.key() })
       return { url: saved.url, alt: saved.alt }
     } catch (error) {
-      toast.error(`${file.name}: ${error instanceof Error ? error.message : 'Upload failed'}`)
+      toast.error(`${file.name}: ${error instanceof Error ? error.message : tr('Upload failed')}`)
       return null
     } finally {
       setUploading(false)
@@ -92,8 +93,8 @@ export function ImagePickerDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Choose an image</DialogTitle>
-          <DialogDescription>Click one of your images, add a new one, or paste an image URL.</DialogDescription>
+          <DialogTitle>{tr('Choose an image')}</DialogTitle>
+          <DialogDescription>{tr('Click one of your images, add a new one, or paste an image URL.')}</DialogDescription>
         </DialogHeader>
 
         <form
@@ -105,12 +106,12 @@ export function ImagePickerDialog({
         >
           <Input
             value={url}
-            placeholder="Or paste an image URL: https://…"
-            aria-label="Image URL"
+            placeholder={tr('Or paste an image URL: https://…')}
+            aria-label={tr('Image URL')}
             onChange={(e) => setUrl(e.target.value)}
           />
           <Button type="submit" size="sm" disabled={!usable}>
-            Use URL
+            {tr('Use URL')}
           </Button>
         </form>
 
@@ -120,7 +121,7 @@ export function ImagePickerDialog({
           <div className="relative">
             {dragging && (
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-md border-2 border-dashed border-primary bg-popover/90 text-base font-medium">
-                Drop to upload
+                {tr('Drop to upload')}
               </div>
             )}
             <div className="grid max-h-[55vh] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-5">
@@ -131,8 +132,8 @@ export function ImagePickerDialog({
                 )}
               >
                 <PlusIcon className="size-5" />
-                {uploading ? 'Uploading…' : 'Add image'}
-                {!uploading && <span className="px-1 text-center text-[11px] opacity-70">or drop a file</span>}
+                {uploading ? tr('Uploading…') : tr('Add image')}
+                {!uploading && <span className="px-1 text-center text-[11px] opacity-70">{tr('or drop a file')}</span>}
                 <input
                   type="file"
                   accept={IMAGE_ACCEPT}
@@ -165,16 +166,14 @@ export function ImagePickerDialog({
           </div>
         )}
         {data && data.items.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">No images yet: add the first one above.</p>
+          <p className="text-center text-sm text-muted-foreground">{tr('No images yet: add the first one above.')}</p>
         )}
         {pages > 1 && (
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <Button type="button" variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>
-              Previous
+              {tr('Previous')}
             </Button>
-            <span>
-              Page {page + 1} of {pages}
-            </span>
+            <span>{tr('Page {page} of {pages}', { page: page + 1, pages })}</span>
             <Button
               type="button"
               variant="outline"
@@ -182,7 +181,7 @@ export function ImagePickerDialog({
               disabled={page + 1 >= pages}
               onClick={() => setPage(page + 1)}
             >
-              Next
+              {tr('Next')}
             </Button>
           </div>
         )}

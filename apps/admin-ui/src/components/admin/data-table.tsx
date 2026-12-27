@@ -16,6 +16,7 @@ import { DeleteSelectedButton } from '@/components/admin/delete-selected-button'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { tr } from '@/lib/tr'
 
 /** How long a list loads before it shows skeleton rows */
 const SKELETON_DELAY_MS = 250
@@ -154,7 +155,7 @@ export function DataTable<TData extends RowData>({
                     >
                       <input
                         type="checkbox"
-                        aria-label="Select all rows on this page"
+                        aria-label={tr('Select all rows on this page')}
                         checked={table.getIsAllPageRowsSelected()}
                         ref={(element) => {
                           if (element)
@@ -170,12 +171,12 @@ export function DataTable<TData extends RowData>({
                 {selectedIds.length > 0 ? (
                   <TableHead colSpan={columns.length} className="h-10">
                     <div className="flex flex-wrap items-center gap-3">
-                      <span>{selectedIds.length} selected</span>
+                      <span>{tr('{count} selected', { count: selectedIds.length })}</span>
                       {selectionActions?.(selectedIds, () => table.resetRowSelection(true))}
                       {bulkDelete && (
                         <DeleteSelectedButton
                           ids={selectedIds}
-                          entity={selectedIds.length === 1 ? bulkDelete.entity : `${bulkDelete.entity}s`}
+                          entity={tr(selectedIds.length === 1 ? bulkDelete.entity : `${bulkDelete.entity}s`)}
                           remove={bulkDelete.remove}
                           onDeleted={async () => {
                             table.resetRowSelection(true)
@@ -188,7 +189,11 @@ export function DataTable<TData extends RowData>({
                 ) : (
                   group.headers.map((header) => (
                     <TableHead key={header.id} className={header.column.columnDef.meta?.className}>
-                      {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                      {header.isPlaceholder ? null : typeof header.column.columnDef.header === 'string' ? (
+                        tr(header.column.columnDef.header)
+                      ) : (
+                        <table.FlexRender header={header} />
+                      )}
                     </TableHead>
                   ))
                 )}
@@ -229,7 +234,7 @@ export function DataTable<TData extends RowData>({
                   colSpan={columns.length + (selectable ? 1 : 0)}
                   className="py-8 text-center text-muted-foreground"
                 >
-                  {empty}
+                  {typeof empty === 'string' ? tr(empty) : empty}
                 </TableCell>
               </TableRow>
             ) : (
@@ -250,7 +255,7 @@ export function DataTable<TData extends RowData>({
                       <div className="-m-2 flex min-h-10 min-w-10 cursor-pointer items-center justify-center">
                         <input
                           type="checkbox"
-                          aria-label={`Select row ${row.id}`}
+                          aria-label={tr('Select row {id}', { id: row.id })}
                           checked={row.getIsSelected()}
                           onChange={row.getToggleSelectedHandler()}
                           className="size-4 cursor-pointer accent-primary"
@@ -268,7 +273,7 @@ export function DataTable<TData extends RowData>({
                         <button
                           type="button"
                           onClick={() => onRowClick(row.original)}
-                          className="cursor-pointer text-left font-medium hover:underline"
+                          className="cursor-pointer text-start font-medium hover:underline"
                         >
                           <table.FlexRender cell={cell} />
                         </button>
@@ -295,15 +300,13 @@ function Pagination({ page, pageSize, total, onPageChange }: PaginationProps) {
   const to = Math.min(page * pageSize, total)
   return (
     <div className="flex items-center justify-between text-sm text-muted-foreground">
-      <span className="tabular-nums">
-        {from}–{to} of {total}
-      </span>
+      <span className="tabular-nums">{tr('{from}–{to} of {total}', { from, to, total })}</span>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-          Previous
+          {tr('Previous')}
         </Button>
         <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPageChange(page + 1)}>
-          Next
+          {tr('Next')}
         </Button>
       </div>
     </div>

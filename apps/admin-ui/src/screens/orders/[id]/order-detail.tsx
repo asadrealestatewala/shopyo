@@ -28,6 +28,7 @@ import { formatMinorInput, formatMoney, toMinor } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { OrderSteps } from './order-steps'
 import { useOrderAction } from './use-order-action'
+import { tr } from '@/lib/tr'
 
 type Order = Outputs['admin']['orders']['get']
 
@@ -64,7 +65,7 @@ export function OrderDetail({ id }: { id: string }) {
       </div>
     )
   }
-  if (order.error) return <LoadError error={order.error} noun="Order" back={back} />
+  if (order.error) return <LoadError error={order.error} noun={tr('Order')} back={back} />
 
   const o = order.data
   const money = (cents: number) => formatMoney(cents, o.currency)
@@ -87,14 +88,19 @@ export function OrderDetail({ id }: { id: string }) {
             <OrderStatusBadges order={o} />
           </span>
         }
-        description={`Placed ${formatDate(o.createdAt)}${o.cancelledAt ? ` · Cancelled ${formatDate(o.cancelledAt)}${o.cancelReason ? ` (${reasonLabel[o.cancelReason].toLowerCase()})` : ''}` : ''}`}
+        description={tr('Placed {createdAt}{cancelledAt}', {
+          createdAt: formatDate(o.createdAt),
+          cancelledAt: o.cancelledAt
+            ? ` · ${tr('Cancelled {date}', { date: formatDate(o.cancelledAt) })}${o.cancelReason ? ` (${tr(reasonLabel[o.cancelReason]).toLowerCase()})` : ''}`
+            : '',
+        })}
         actions={
           <>
             <Button
               variant="outline"
               render={<Link to="/admin/orders/$id/invoice" params={{ id: o.id }} target="_blank" />}
             >
-              Invoice
+              {tr('Invoice')}
             </Button>
             <OrderActions order={o} />
           </>
@@ -105,7 +111,7 @@ export function OrderDetail({ id }: { id: string }) {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Items</CardTitle>
+              <CardTitle>{tr('Items')}</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="divide-y">
@@ -131,7 +137,7 @@ export function OrderDetail({ id }: { id: string }) {
                     <div className="text-sm tabular-nums text-muted-foreground">
                       {money(item.unitPriceCents)} × {item.quantity}
                     </div>
-                    <div className="w-20 text-right sm:w-24 text-sm tabular-nums">
+                    <div className="w-20 text-end sm:w-24 text-sm tabular-nums">
                       {item.discountCents > 0 ? (
                         <>
                           <div className="text-xs text-muted-foreground line-through">
@@ -151,47 +157,53 @@ export function OrderDetail({ id }: { id: string }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Payment</CardTitle>
+              <CardTitle>{tr('Payment')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 tabular-nums">
-                <dt className="text-muted-foreground">Subtotal</dt>
-                <dd className="text-right">{money(o.subtotalCents)}</dd>
-                <dt className="text-muted-foreground">Shipping{shippingLine ? ` · ${shippingLine.title}` : ''}</dt>
-                <dd className="text-right">
-                  {o.shippingCents === 0 && shippingLine ? 'Free' : money(o.shippingCents)}
+                <dt className="text-muted-foreground">{tr('Subtotal')}</dt>
+                <dd className="text-end">{money(o.subtotalCents)}</dd>
+                <dt className="text-muted-foreground">
+                  {tr('Shipping{shippingLine}', { shippingLine: shippingLine ? ` · ${shippingLine.title}` : '' })}
+                </dt>
+                <dd className="text-end">
+                  {o.shippingCents === 0 && shippingLine ? tr('Free') : money(o.shippingCents)}
                 </dd>
                 {o.discountCents > 0 && (
                   <>
                     <dt className="text-muted-foreground">
-                      Discount{o.discountCodes.length ? ` · ${o.discountCodes.join(', ')}` : ''}
+                      {tr('Discount{count}', {
+                        count: o.discountCodes.length ? ` · ${o.discountCodes.join(', ')}` : '',
+                      })}
                     </dt>
-                    <dd className="text-right">−{money(o.discountCents)}</dd>
+                    <dd className="text-end">−{money(o.discountCents)}</dd>
                   </>
                 )}
                 {o.taxLines.map((t) => (
                   <Fragment key={t.title}>
                     <dt className="text-muted-foreground">
-                      {t.title} {t.ratePercent}%{o.taxesIncluded ? ' (included)' : ''}
+                      {t.title} {t.ratePercent}%{o.taxesIncluded ? ` ${tr('(included)')}` : ''}
                     </dt>
-                    <dd className="text-right">{money(t.amountCents)}</dd>
+                    <dd className="text-end">{money(t.amountCents)}</dd>
                   </Fragment>
                 ))}
-                <dt className="font-semibold">Total</dt>
-                <dd className="text-right font-semibold">{money(o.totalCents)}</dd>
-                <dt className="text-muted-foreground">Paid by customer</dt>
-                <dd className="text-right">{money(Math.max(paidCents, 0))}</dd>
+                <dt className="font-semibold">{tr('Total')}</dt>
+                <dd className="text-end font-semibold">{money(o.totalCents)}</dd>
+                <dt className="text-muted-foreground">{tr('Paid by customer')}</dt>
+                <dd className="text-end">{money(Math.max(paidCents, 0))}</dd>
               </dl>
               <p className="text-muted-foreground">
-                {o.paymentMethodName ? `Payment method: ${o.paymentMethodName}` : 'No payment method chosen'}
+                {o.paymentMethodName
+                  ? tr('Payment method: {paymentMethodName}', { paymentMethodName: tr(o.paymentMethodName) })
+                  : tr('No payment method chosen')}
                 {o.paymentGateway === 'manual' && o.financialStatus === 'pending' && !o.cancelledAt
-                  ? ' — mark the order as paid when you receive the money.'
+                  ? ` — ${tr('mark the order as paid when you receive the money.')}`
                   : ''}
               </p>
               {o.paymentReference && (
                 <p className="break-words">
-                  <span className="text-muted-foreground">Transaction ID from the customer: </span>
-                  <span className="font-medium">{o.paymentReference}</span>
+                  <span className="text-muted-foreground">{tr('Transaction ID from the customer:')} </span>
+                  <bdi className="font-medium">{o.paymentReference}</bdi>
                 </p>
               )}
               {o.transactions.length > 0 && (
@@ -199,8 +211,8 @@ export function OrderDetail({ id }: { id: string }) {
                   {o.transactions.map((t) => (
                     <li key={t.id} className="flex justify-between gap-4">
                       <span>
-                        {kindLabel[t.kind] ?? t.kind} · {t.gateway}
-                        {t.status === 'pending' && <span className="text-muted-foreground"> (pending)</span>}
+                        {tr(kindLabel[t.kind] ?? t.kind)} · {t.gateway}
+                        {t.status === 'pending' && <span className="text-muted-foreground"> {tr('(pending)')}</span>}
                         {t.status !== 'success' && t.status !== 'pending' && (
                           <span className="text-destructive">
                             {' '}
@@ -223,12 +235,12 @@ export function OrderDetail({ id }: { id: string }) {
           {o.fulfillments.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Tracking</CardTitle>
+                <CardTitle>{tr('Tracking')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 {o.fulfillments.map((f) => (
                   <div key={f.id}>
-                    <div>Sent {formatDate(f.createdAt)}</div>
+                    <div>{tr('Sent {createdAt}', { createdAt: formatDate(f.createdAt) })}</div>
                     {(f.trackingNumber || f.trackingCompany) && (
                       <div className="text-muted-foreground">
                         {[f.trackingCompany, f.trackingNumber].filter(Boolean).join(' · ')}
@@ -236,7 +248,7 @@ export function OrderDetail({ id }: { id: string }) {
                           <>
                             {' · '}
                             <a href={f.trackingUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                              Track
+                              {tr('Track')}
                             </a>
                           </>
                         )}
@@ -252,7 +264,7 @@ export function OrderDetail({ id }: { id: string }) {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Customer</CardTitle>
+              <CardTitle>{tr('Customer')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               {o.customer ? (
@@ -260,16 +272,20 @@ export function OrderDetail({ id }: { id: string }) {
                   {o.customer.name ?? o.customer.email}
                 </Link>
               ) : (
-                <p className="text-muted-foreground">Customer record removed</p>
+                <p className="text-muted-foreground">{tr('Customer record removed')}</p>
               )}
               {/* Contact details the order was placed with (the customer record may have changed since) */}
               <p className="text-muted-foreground">{o.email}</p>
-              {o.phone && <p className="text-muted-foreground">{o.phone}</p>}
+              {o.phone && (
+                <p className="text-muted-foreground">
+                  <bdi>{o.phone}</bdi>
+                </p>
+              )}
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Sales channel</CardTitle>
+              <CardTitle>{tr('Sales channel')}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
               {channels.data?.find((c) => c.id === o.channelId)?.name ?? '—'}
@@ -277,25 +293,25 @@ export function OrderDetail({ id }: { id: string }) {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Shipping address</CardTitle>
+              <CardTitle>{tr('Shipping address')}</CardTitle>
             </CardHeader>
             <CardContent>
               {o.shippingAddress ? (
                 <AddressLines address={o.shippingAddress} />
               ) : (
-                <p className="text-sm text-muted-foreground">No shipping address</p>
+                <p className="text-sm text-muted-foreground">{tr('No shipping address')}</p>
               )}
             </CardContent>
           </Card>
           {shippingLine?.pickupPoint && (
             <Card>
               <CardHeader>
-                <CardTitle>Pickup point</CardTitle>
+                <CardTitle>{tr('Pickup point')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1">
                 <PickupPointLines point={shippingLine.pickupPoint} />
                 <p className="text-xs text-muted-foreground">
-                  {shippingLine.title} · ID {shippingLine.pickupPoint.id}
+                  {tr('{title} · ID {id}', { title: shippingLine.title, id: shippingLine.pickupPoint.id })}
                 </p>
               </CardContent>
             </Card>
@@ -312,7 +328,7 @@ export function OrderDetail({ id }: { id: string }) {
           {o.note && (
             <Card>
               <CardHeader>
-                <CardTitle>Note from customer</CardTitle>
+                <CardTitle>{tr('Note from customer')}</CardTitle>
               </CardHeader>
               <CardContent className="whitespace-pre-wrap text-sm">{o.note}</CardContent>
             </Card>
@@ -352,7 +368,7 @@ function OrderActions({ order }: { order: Order }) {
           disabled={markAsPaid.isPending}
           onClick={() => run(markAsPaid.mutateAsync({ id: order.id }), 'Order marked as paid')}
         >
-          Mark as paid
+          {tr('Mark as paid')}
         </Button>
       )}
     </>
@@ -381,20 +397,23 @@ function RefundButton({ order, refundable }: { order: Order; refundable: number 
         }
       }}
     >
-      <DialogTrigger render={<Button variant="outline" />}>Refund</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" />}>{tr('Refund')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Refund {orderName(order.orderNumber)}</DialogTitle>
+          <DialogTitle>{tr('Refund {orderNumber}', { orderNumber: orderName(order.orderNumber) })}</DialogTitle>
           <DialogDescription>
-            {manual
-              ? 'The refund is recorded here. Send the money back to the customer the way they paid.'
-              : `The refund is sent to ${order.paymentMethodName ?? order.paymentGateway}; the order shows it once it confirms.`}{' '}
-            The order stays open and stock is not changed.
+            {tr('{manual} The order stays open and stock is not changed.', {
+              manual: manual
+                ? tr('The refund is recorded here. Send the money back to the customer the way they paid.')
+                : tr('The refund is sent to {paymentMethodName}; the order shows it once it confirms.', {
+                    paymentMethodName: tr(order.paymentMethodName ?? order.paymentGateway ?? ''),
+                  }),
+            })}
           </DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="refund-amount">Amount ({order.currency})</FieldLabel>
+            <FieldLabel htmlFor="refund-amount">{tr('Amount ({currency})', { currency: order.currency })}</FieldLabel>
             <Input
               id="refund-amount"
               inputMode="decimal"
@@ -402,15 +421,17 @@ function RefundButton({ order, refundable }: { order: Order; refundable: number 
               onChange={(e) => setAmount(e.target.value)}
               aria-invalid={invalid || undefined}
             />
-            <p className="text-sm text-muted-foreground">Up to {money(refundable)} can be refunded.</p>
+            <p className="text-sm text-muted-foreground">
+              {tr('Up to {refundable} can be refunded.', { refundable: money(refundable) })}
+            </p>
           </Field>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-            Notify the customer
+            {tr('Notify the customer')}
           </label>
         </FieldGroup>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Close</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>{tr('Close')}</DialogClose>
           <Button
             disabled={refund.isPending || invalid}
             onClick={async () => {
@@ -422,7 +443,7 @@ function RefundButton({ order, refundable }: { order: Order; refundable: number 
               }
             }}
           >
-            {invalid ? 'Refund' : `Refund ${money(cents)}`}
+            {invalid ? tr('Refund') : tr('Refund {cents}', { cents: money(cents) })}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -440,22 +461,25 @@ function CancelButton({ order }: { order: Order }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="ghost" />}>Cancel order</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" />}>{tr('Cancel order')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancel {orderName(order.orderNumber)}?</DialogTitle>
+          <DialogTitle>{tr('Cancel {orderNumber}?', { orderNumber: orderName(order.orderNumber) })}</DialogTitle>
           <DialogDescription>
-            {!paid
-              ? 'The pending payment is voided.'
-              : (order.paymentGateway ?? 'manual') !== 'manual'
-                ? `The payment is refunded through ${order.paymentMethodName ?? order.paymentGateway}.`
-                : 'The payment is recorded as refunded. Send the money back to the customer the way they paid.'}{' '}
-            This can&apos;t be undone.
+            {tr("{x} This can't be undone.", {
+              x: !paid
+                ? tr('The pending payment is voided.')
+                : (order.paymentGateway ?? 'manual') !== 'manual'
+                  ? tr('The payment is refunded through {paymentMethodName}.', {
+                      paymentMethodName: tr(order.paymentMethodName ?? order.paymentGateway ?? ''),
+                    })
+                  : tr('The payment is recorded as refunded. Send the money back to the customer the way they paid.'),
+            })}
           </DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="cancel-reason">Reason</FieldLabel>
+            <FieldLabel htmlFor="cancel-reason">{tr('Reason')}</FieldLabel>
             <select
               id="cancel-reason"
               value={reason}
@@ -464,18 +488,18 @@ function CancelButton({ order }: { order: Order }) {
             >
               {CANCEL_REASONS.map((r) => (
                 <option key={r} value={r}>
-                  {reasonLabel[r]}
+                  {tr(reasonLabel[r])}
                 </option>
               ))}
             </select>
           </Field>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} />
-            Restock items
+            {tr('Restock items')}
           </label>
         </FieldGroup>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Keep order</DialogClose>
+          <DialogClose render={<Button variant="ghost" />}>{tr('Keep order')}</DialogClose>
           <Button
             variant="destructive"
             disabled={cancel.isPending}
@@ -483,7 +507,7 @@ function CancelButton({ order }: { order: Order }) {
               if (await run(cancel.mutateAsync({ id: order.id, reason, restock }), 'Order cancelled')) setOpen(false)
             }}
           >
-            Cancel order
+            {tr('Cancel order')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -29,6 +29,7 @@ import { orpc, type Outputs } from '@/lib/orpc'
 import { useOrderAction } from './use-order-action'
 import { TransferCheck } from './transfer-check'
 import { WhatsappMessage } from './whatsapp-message'
+import { tr } from '@/lib/tr'
 
 type Order = Outputs['admin']['orders']['get']
 type Checks = NonNullable<Outputs['admin']['orders']['checks']>
@@ -64,28 +65,28 @@ export function OrderSteps({ order }: { order: Order }) {
       <CardHeader>
         <CardTitle>
           {order.returnedAt
-            ? 'This parcel came back'
+            ? tr('This parcel came back')
             : order.deliveredAt
-              ? 'Delivered'
+              ? tr('Delivered')
               : !waiting
-                ? 'On its way'
+                ? tr('On its way')
                 : awaitsTransfer
                   ? order.paymentReference
-                    ? 'Check the payment'
-                    : 'Wait for the payment'
+                    ? tr('Check the payment')
+                    : tr('Wait for the payment')
                   : toConfirm
-                    ? 'Check with the customer first'
-                    : 'Ready to send'}
+                    ? tr('Check with the customer first')
+                    : tr('Ready to send')}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <ol className="flex gap-2">
-          {(confirmable || order.confirmedAt) && <Step label="Confirmed" at={order.confirmedAt} />}
-          <Step label="Sent" done={!waiting} at={sentAt} />
+          {(confirmable || order.confirmedAt) && <Step label={tr('Confirmed')} at={order.confirmedAt} />}
+          <Step label={tr('Sent')} done={!waiting} at={sentAt} />
           {order.returnedAt ? (
-            <Step label="Returned" at={order.returnedAt} bad />
+            <Step label={tr('Returned')} at={order.returnedAt} bad />
           ) : (
-            <Step label="Delivered" at={order.deliveredAt} />
+            <Step label={tr('Delivered')} at={order.deliveredAt} />
           )}
         </ol>
         {awaitsTransfer && <TransferCheck order={order} />}
@@ -111,14 +112,14 @@ function Step({ label, at, done, bad }: { label: string; at?: Date | string | nu
       <span className={cn('mt-2 flex items-center gap-1', reached ? 'font-medium' : 'text-muted-foreground')}>
         {reached && <Icon className={cn('size-4 shrink-0', bad ? 'text-loss' : 'text-growth')} aria-hidden />}
         {label}
-        <span className="sr-only">{reached ? ' (done)' : ' (not yet)'}</span>
+        <span className="sr-only">{reached ? ` ${tr('(done)')}` : ` ${tr('(not yet)')}`}</span>
       </span>
       {at && <span className="block text-xs text-muted-foreground">{formatDate(at)}</span>}
     </li>
   )
 }
 
-const parcels = (n: number) => (n === 1 ? '1 parcel' : `${n} parcels`)
+const parcels = (n: number) => (n === 1 ? tr('1 parcel') : tr('{n} parcels', { n }))
 
 function Warnings({ checks }: { checks: Checks }) {
   if (!checks.refused && !checks.duplicates.length) return null
@@ -127,20 +128,27 @@ function Warnings({ checks }: { checks: Checks }) {
       {checks.refused > 0 && (
         <Notice icon={<TriangleAlertIcon className="text-loss" />} className="bg-loss/8">
           <p className="font-medium">
-            {parcels(checks.refused)} to this customer came back before
-            {checks.delivered > 0 ? `, and ${checks.delivered} arrived` : ''}
+            {tr(
+              checks.delivered > 0
+                ? '{x} to this customer came back before, and {delivered} arrived'
+                : '{x} to this customer came back before',
+              { x: parcels(checks.refused), delivered: checks.delivered },
+            )}
           </p>
           <p className="text-muted-foreground">
-            They refused {checks.refused === 1 ? 'it' : 'them'} or couldn’t be reached. Call before you send. Families
-            can share one phone number, so it may be someone else.
+            {tr(
+              checks.refused === 1
+                ? 'They refused it or couldn’t be reached. Call before you send. Families can share one phone number, so it may be someone else.'
+                : 'They refused them or couldn’t be reached. Call before you send. Families can share one phone number, so it may be someone else.',
+            )}
           </p>
         </Notice>
       )}
       {checks.duplicates.length > 0 && (
         <Notice icon={<CopyIcon />} className="bg-marigold/15">
-          <p className="font-medium">This may be the same order twice</p>
+          <p className="font-medium">{tr('This may be the same order twice')}</p>
           <p className="text-muted-foreground">
-            The same customer ordered the same product in{' '}
+            {tr('The same customer ordered the same product in')}{' '}
             {checks.duplicates.map((d, i) => (
               <span key={d.id}>
                 {i > 0 && ', '}
@@ -153,7 +161,7 @@ function Warnings({ checks }: { checks: Checks }) {
                 </Link>
               </span>
             ))}
-            . Ask if they want both.
+            {tr('. Ask if they want both.')}
           </p>
         </Notice>
       )}
@@ -177,9 +185,11 @@ function BeforeSending({ order, toConfirm, checks }: { order: Order; toConfirm: 
   const run = useOrderAction()
   const confirm = useMutation(orpc.admin.orders.confirm.mutationOptions())
   const warning = [
-    waitsForTransfer(order) && 'The money isn’t marked as received yet.',
-    toConfirm && 'You haven’t marked this order as confirmed.',
-    checks && checks.refused > 0 && `${parcels(checks.refused)} to this customer came back before.`,
+    waitsForTransfer(order) && tr('The money isn’t marked as received yet.'),
+    toConfirm && tr('You haven’t marked this order as confirmed.'),
+    checks &&
+      checks.refused > 0 &&
+      tr('{parcels} to this customer came back before.', { parcels: parcels(checks.refused) }),
   ]
     .filter(Boolean)
     .join(' ')
@@ -198,7 +208,7 @@ function BeforeSending({ order, toConfirm, checks }: { order: Order; toConfirm: 
           onClick={() => run(confirm.mutateAsync({ id: order.id }), 'Order confirmed')}
         >
           <CheckIcon />
-          Customer said yes
+          {tr('Customer said yes')}
         </Button>
       ) : (
         order.confirmedAt &&
@@ -210,7 +220,7 @@ function BeforeSending({ order, toConfirm, checks }: { order: Order; toConfirm: 
             onClick={() => run(confirm.mutateAsync({ id: order.id, confirmed: false }), 'Order is no longer confirmed')}
           >
             <Undo2Icon />
-            Undo confirmed
+            {tr('Undo confirmed')}
           </Button>
         )
       )}
@@ -227,10 +237,10 @@ function AfterSending({ order }: { order: Order }) {
     return (
       <>
         <p className="text-muted-foreground">
-          {order.returnReason ? `${reasonLabel[order.returnReason]}. ` : ''}
+          {order.returnReason ? `${tr(reasonLabel[order.returnReason])}. ` : ''}
           {order.financialStatus === 'voided'
-            ? 'Nothing is owed on this order.'
-            : 'If the customer paid, use Refund to record the money you give back.'}
+            ? tr('Nothing is owed on this order.')
+            : tr('If the customer paid, use Refund to record the money you give back.')}
         </p>
         <div className={actions}>
           <WhatsappMessage order={order} />
@@ -242,7 +252,7 @@ function AfterSending({ order }: { order: Order }) {
     <>
       {order.deliveredAt && isUnpaid(order) && (
         <p className="text-muted-foreground">
-          The money isn’t recorded yet. When it reaches you, mark the order as paid.
+          {tr('The money isn’t recorded yet. When it reaches you, mark the order as paid.')}
         </p>
       )}
       <div className={actions}>
@@ -253,7 +263,7 @@ function AfterSending({ order }: { order: Order }) {
             disabled={pay.isPending}
             onClick={() => run(pay.mutateAsync({ id: order.id }), 'Order marked as paid')}
           >
-            Mark as paid
+            {tr('Mark as paid')}
           </Button>
         )}
         <ReturnedButton order={order} />
@@ -268,7 +278,7 @@ function AfterSending({ order }: { order: Order }) {
             }
           >
             <Undo2Icon />
-            Undo delivered
+            {tr('Undo delivered')}
           </Button>
         )}
       </div>
@@ -282,7 +292,7 @@ function WhatsappCard({ order }: { order: Order }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Tell the customer</CardTitle>
+        <CardTitle>{tr('Tell the customer')}</CardTitle>
       </CardHeader>
       <CardContent className="text-sm">
         <div className={actions}>
@@ -302,12 +312,12 @@ function DeliveredButton({ order }: { order: Order }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button className="min-h-11" />}>
         <CheckIcon />
-        Delivered
+        {tr('Delivered')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Did {orderName(order.orderNumber)} arrive?</DialogTitle>
-          <DialogDescription>Mark it as delivered once the customer has the parcel.</DialogDescription>
+          <DialogTitle>{tr('Did {orderNumber} arrive?', { orderNumber: orderName(order.orderNumber) })}</DialogTitle>
+          <DialogDescription>{tr('Mark it as delivered once the customer has the parcel.')}</DialogDescription>
         </DialogHeader>
         {isUnpaid(order) && (
           <label className="flex min-h-11 gap-3 rounded-lg border p-3 text-sm">
@@ -318,16 +328,17 @@ function DeliveredButton({ order }: { order: Order }) {
               onChange={(e) => setPaid(e.target.checked)}
             />
             <span>
-              <span className="font-medium">I have the money too</span>
+              <span className="font-medium">{tr('I have the money too')}</span>
               <span className="block text-muted-foreground">
-                Marks {formatMoney(order.totalCents, order.currency)} as paid. If your courier pays you later, leave
-                this off for now.
+                {tr('Marks {totalCents} as paid. If your courier pays you later, leave this off for now.', {
+                  totalCents: formatMoney(order.totalCents, order.currency),
+                })}
               </span>
             </span>
           </label>
         )}
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" className="min-h-11" />}>Not yet</DialogClose>
+          <DialogClose render={<Button variant="ghost" className="min-h-11" />}>{tr('Not yet')}</DialogClose>
           <Button
             className="min-h-11"
             disabled={deliver.isPending}
@@ -335,7 +346,7 @@ function DeliveredButton({ order }: { order: Order }) {
               if (await run(deliver.mutateAsync({ id: order.id, paid }), 'Order marked as delivered')) setOpen(false)
             }}
           >
-            Mark as delivered
+            {tr('Mark as delivered')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -351,21 +362,22 @@ function ReturnedButton({ order }: { order: Order }) {
   const giveBack = useMutation(orpc.admin.orders.markAsReturned.mutationOptions())
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" className="min-h-11" />}>Came back</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" className="min-h-11" />}>{tr('Came back')}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Did {orderName(order.orderNumber)} come back?</DialogTitle>
+          <DialogTitle>{tr('Did {orderNumber} come back?', { orderNumber: orderName(order.orderNumber) })}</DialogTitle>
           <DialogDescription>
-            It stops counting as a sale.{' '}
-            {isUnpaid(order) && order.financialStatus === 'pending'
-              ? 'The customer owes nothing.'
-              : 'Money already paid stays recorded until you refund it.'}{' '}
-            This can’t be undone.
+            {tr('It stops counting as a sale. {x} This can’t be undone.', {
+              x:
+                isUnpaid(order) && order.financialStatus === 'pending'
+                  ? tr('The customer owes nothing.')
+                  : tr('Money already paid stays recorded until you refund it.'),
+            })}
           </DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="return-reason">Why did it come back?</FieldLabel>
+            <FieldLabel htmlFor="return-reason">{tr('Why did it come back?')}</FieldLabel>
             <select
               id="return-reason"
               value={reason}
@@ -379,12 +391,14 @@ function ReturnedButton({ order }: { order: Order }) {
             >
               {RETURN_REASONS.map((r) => (
                 <option key={r} value={r}>
-                  {reasonLabel[r]}
+                  {tr(reasonLabel[r])}
                 </option>
               ))}
             </select>
             {(reason === 'refused' || reason === 'unreachable') && (
-              <p className="text-sm text-muted-foreground">You’ll see a warning if this customer orders again.</p>
+              <p className="text-sm text-muted-foreground">
+                {tr('You’ll see a warning if this customer orders again.')}
+              </p>
             )}
           </Field>
           <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -394,11 +408,11 @@ function ReturnedButton({ order }: { order: Order }) {
               checked={restock}
               onChange={(e) => setRestock(e.target.checked)}
             />
-            Put the items back in stock
+            {tr('Put the items back in stock')}
           </label>
         </FieldGroup>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" className="min-h-11" />}>Close</DialogClose>
+          <DialogClose render={<Button variant="ghost" className="min-h-11" />}>{tr('Close')}</DialogClose>
           <Button
             variant="destructive"
             className="min-h-11"
@@ -408,7 +422,7 @@ function ReturnedButton({ order }: { order: Order }) {
                 setOpen(false)
             }}
           >
-            Mark as returned
+            {tr('Mark as returned')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -431,7 +445,7 @@ function SendButton({ order, primary, warning }: { order: Order; primary: boolea
         queryClient.invalidateQueries({ queryKey: orpc.admin.orders.key() }),
         queryClient.invalidateQueries({ queryKey: orpc.admin.analytics.key() }),
       ])
-      toast.success('Order marked as sent')
+      toast.success(tr('Order marked as sent'))
       setOpen(false)
     } catch (error) {
       setServerError(form, error)
@@ -441,31 +455,37 @@ function SendButton({ order, primary, warning }: { order: Order; primary: boolea
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button className="min-h-11" variant={primary ? 'default' : 'outline'} />}>
-        Mark as sent
+        {tr('Mark as sent')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Mark {orderName(order.orderNumber)} as sent</DialogTitle>
+          <DialogTitle>{tr('Mark {orderNumber} as sent', { orderNumber: orderName(order.orderNumber) })}</DialogTitle>
           <DialogDescription>
-            For when you’ve handed the whole order to your rider or courier. Tracking is optional.
+            {tr('For when you’ve handed the whole order to your rider or courier. Tracking is optional.')}
           </DialogDescription>
         </DialogHeader>
         {warning && <p className="rounded-lg bg-marigold/15 p-3 text-sm">{warning}</p>}
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <TextField control={form.control} name="trackingNumber" label="Tracking number" autoComplete="off" />
+            <TextField control={form.control} name="trackingNumber" label={tr('Tracking number')} autoComplete="off" />
             <TextField
               control={form.control}
               name="trackingCompany"
-              label="Shipping carrier"
-              placeholder="TCS, Leopards…"
+              label={tr('Shipping carrier')}
+              placeholder={tr('TCS, Leopards…')}
               autoComplete="off"
             />
-            <TextField control={form.control} name="trackingUrl" label="Tracking URL" type="url" autoComplete="off" />
+            <TextField
+              control={form.control}
+              name="trackingUrl"
+              label={tr('Tracking URL')}
+              type="url"
+              autoComplete="off"
+            />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-end">
               <Button type="submit" className="min-h-11" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving…' : 'Mark as sent'}
+                {form.formState.isSubmitting ? tr('Saving…') : tr('Mark as sent')}
               </Button>
             </Field>
           </FieldGroup>

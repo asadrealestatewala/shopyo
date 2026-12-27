@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { CustomFieldsCard } from '@/screens/settings/custom-fields-card'
 
@@ -6,7 +7,7 @@ export const Route = createFileRoute('/admin/settings/custom-fields')({ componen
 function CustomFieldsSettingsPage() {
   return (
     <>
-      <PageHeader title="Custom fields" />
+      <PageHeader title={tr('Custom fields')} />
       <CustomFieldsCard />
     </>
   )

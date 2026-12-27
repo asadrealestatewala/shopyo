@@ -34,7 +34,7 @@ export function CollectionList() {
     col.accessor('productCount', {
       header: 'Products',
       cell: ({ row: { original: c } }) => c.productCount,
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
   ]
 

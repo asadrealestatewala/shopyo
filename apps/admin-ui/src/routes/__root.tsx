@@ -5,6 +5,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { adminDirection, adminLanguage } from '@/lib/tr'
 import '../styles.css'
 
 export interface RouterContext {
@@ -43,7 +44,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={adminLanguage()} dir={adminDirection()} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
