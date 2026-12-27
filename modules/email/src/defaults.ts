@@ -138,6 +138,7 @@ const STAFF_ORDER = `<h1 style="font-size:26px;line-height:32px;font-weight:800;
 <p style="margin:0 0 24px;"><a href="{{ order.admin_url }}" style="${BUTTON}">View order</a></p>
 {% assign phone = order.shipping_address.phone | default: order.phone %}
 {% if phone %}<p style="margin:0 0 24px;">Call to confirm: <a href="tel:{{ phone }}" style="color:#075c39;font-weight:600;">{{ phone }}</a></p>{% endif %}
+{% if order.whatsapp_url %}<p style="margin:0 0 24px;"><a href="{{ order.whatsapp_url }}" style="color:#075c39;font-weight:600;">Confirm on WhatsApp</a>. The message is written for you.</p>{% endif %}
 
 ${ITEMS}
 ${TOTALS}

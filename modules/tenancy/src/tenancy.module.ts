@@ -4,7 +4,7 @@ import { shopDomains, shopInvitations, shopMembers } from './tenancy.schema'
 
 export const tenancyModule = defineModule({
   name: 'tenancy',
-  dependsOn: ['channels', 'content', 'core', 'db', 'languages', 'rpc', 'webhooks'],
+  dependsOn: ['channels', 'content', 'core', 'db', 'languages', 'rpc', 'storefront-sdk', 'webhooks'],
   tables: { shopMembers, shopInvitations, shopDomains },
   router: { shop, staff, domains, apiTokens, platform },
 })

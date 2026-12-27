@@ -29,6 +29,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, orderName } from '@/lib/format'
 import { formatMinorInput, formatMoney, toMinor } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { WhatsappMessage } from './whatsapp-message'
 
 type Order = Outputs['admin']['orders']['get']
 
@@ -259,6 +260,7 @@ export function OrderDetail({ id }: { id: string }) {
               {/* Contact details the order was placed with (the customer record may have changed since) */}
               <p className="text-muted-foreground">{o.email}</p>
               {o.phone && <p className="text-muted-foreground">{o.phone}</p>}
+              <WhatsappMessage order={o} />
             </CardContent>
           </Card>
           <Card>

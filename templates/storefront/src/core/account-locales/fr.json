@@ -70,5 +70,13 @@
       "invalidEmail": "Saisissez une adresse e-mail valide.",
       "generic": "Une erreur s'est produite. Veuillez réessayer."
     }
+  },
+  "share": {
+    "chat": "Discuter sur WhatsApp",
+    "question": "Bonjour {{ shop }}, j'ai une question.",
+    "productQuestion": "Bonjour {{ shop }}, j'ai une question sur {{ product }} :",
+    "whatsapp": "Partager sur WhatsApp",
+    "copy": "Copier le lien",
+    "copied": "Lien copié"
   }
 }

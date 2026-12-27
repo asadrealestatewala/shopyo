@@ -4,6 +4,7 @@ import { db, type Conn } from '@shopnex/db'
 import { DEFAULT_SHOP_ID, ROOT_DOMAIN, isMultiTenant } from './config'
 import { isChoosableSlug, isStarterSlug, isSubdomainSlug, subdomainUrl } from './subdomains'
 import { canonicalLanguage } from '@shopnex/languages/contract'
+import { whatsappNumber } from '@shopnex/storefront-sdk/whatsapp'
 import { likePattern } from './platform'
 import { shopDomains, shopMembers } from './tenancy.schema'
 import { type Shop, shops } from '@shopnex/core/schema'
@@ -73,6 +74,7 @@ export async function updateShop(
       | 'cookieBanner'
       | 'customerAccounts'
       | 'shipToCountries'
+      | 'whatsappNumber'
       | 'checkoutPhone'
       | 'checkoutCompany'
       | 'checkoutAddress2'
@@ -87,6 +89,11 @@ export async function updateShop(
     if (!language) throw new Error(`"${values.language}" is not a language tag`)
     values.language = language
   }
+  if (values.whatsappNumber) {
+    const number = whatsappNumber(values.whatsappNumber)
+    if (!number) throw new Error('Not a number WhatsApp can use')
+    values.whatsappNumber = number
+  } else if (values.whatsappNumber === '') values.whatsappNumber = null
   if (Object.keys(values).length === 0) return getShopById(id)
   const [shop] = await db.update(shops).set(values).where(eq(shops.id, id)).returning()
   return withStorefrontUrl(shop ?? null)

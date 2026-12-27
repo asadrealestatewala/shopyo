@@ -27,6 +27,7 @@ import { GenerateClassification, GenerateDescription, GenerateSeo } from './ai-g
 import { UnsavedBar } from '@/components/admin/unsaved-bar'
 import { ProductChannelsCard } from './channels-card'
 import { MediaCard } from './media-card'
+import { ShareCard } from './share-card'
 import { VariantsCard } from './variants-card'
 
 export type Product = Outputs['admin']['products']['get']
@@ -183,7 +184,7 @@ function ProductEditor({
         <UnsavedBar dirty={isDirty} saving={isSubmitting} onDiscard={() => form.reset()} capture="save-product" />
         <FormError form={form} />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="space-y-6">
             <Card>
               <CardContent>
@@ -230,6 +231,8 @@ function ProductEditor({
             </Card>
 
             <ProductChannelsCard productId={product.id} />
+
+            <ShareCard product={product} currency={currency} />
 
             <Card>
               <CardHeader>

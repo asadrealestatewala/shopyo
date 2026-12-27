@@ -10,6 +10,7 @@
     "./i18n": "./src/i18n.ts",
     "./cart": "./src/cart.ts",
     "./money": "./src/money.ts",
+    "./whatsapp": "./src/whatsapp.ts",
     "./theme": "./src/theme.ts",
     "./theme-preview": "./src/theme-preview.ts"
   },

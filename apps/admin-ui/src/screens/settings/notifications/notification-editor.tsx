@@ -31,6 +31,7 @@ const VARIABLES: [string, string][] = [
   ['order.shipping_method.title, order.payment_method, order.payment_instructions', 'Chosen at checkout'],
   ['order.financial_status, order.cancel_reason, order.note, order.created_at', 'Order details'],
   ['order.admin_url', 'The order in your admin (staff emails)'],
+  ['order.whatsapp_url', 'A WhatsApp chat with the customer to confirm the order (staff emails)'],
   ['fulfillment.tracking_company, fulfillment.tracking_number, fulfillment.tracking_url', 'Shipping confirmation'],
   [
     'checkout.url, checkout.first_name, checkout.line_items, checkout.item_count, checkout.subtotal_price',

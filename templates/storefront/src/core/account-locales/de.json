@@ -70,5 +70,13 @@
       "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     }
+  },
+  "share": {
+    "chat": "Auf WhatsApp schreiben",
+    "question": "Hallo {{ shop }}, ich habe eine Frage.",
+    "productQuestion": "Hallo {{ shop }}, ich habe eine Frage zu {{ product }}:",
+    "whatsapp": "Auf WhatsApp teilen",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert"
   }
 }

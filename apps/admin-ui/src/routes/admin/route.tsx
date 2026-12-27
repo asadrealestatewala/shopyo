@@ -130,14 +130,14 @@ function AdminLayout() {
           }}
           user={{ name: session.user.name, email: session.user.email, image: session.user.image }}
         />
-        <SidebarInset>
-          {/* On phones the actions get a second row, which scrolls sideways when there are many, so the page never does */}
-          <header className="relative flex h-12 shrink-0 items-center gap-2 border-b px-4 max-md:h-auto max-md:min-h-12 max-md:flex-wrap max-md:py-2">
+        <SidebarInset className="min-w-0">
+          {/* On phones and tablets the actions get a second row, which scrolls sideways when there are many, so the page never does */}
+          <header className="relative flex h-12 shrink-0 items-center gap-2 border-b px-4 max-lg:h-auto max-lg:min-h-12 max-lg:flex-wrap max-lg:py-2">
             <SidebarTrigger className="-ml-1 md:hidden" />
             <div id={TITLE_SLOT} className="flex min-w-0 items-center gap-2" />
             <div
               id={ACTIONS_SLOT}
-              className="ml-auto flex items-center gap-2 empty:hidden max-md:-mx-4 max-md:w-screen max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:*:shrink-0"
+              className="ml-auto flex items-center gap-2 empty:hidden max-lg:order-last max-lg:-mx-4 max-lg:w-[calc(100%+2rem)] max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1 max-lg:*:shrink-0"
             />
             <div
               id={SAVE_BAR_SLOT}
@@ -147,7 +147,7 @@ function AdminLayout() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="max-md:hidden"
+                className="max-lg:ml-auto max-md:hidden"
                 render={<a href={tenant.shop.storefrontUrl} target="_blank" rel="noopener" />}
               >
                 View store

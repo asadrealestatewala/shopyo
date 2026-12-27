@@ -50,6 +50,8 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 
 - Sellers pick their shop address once, when naming the shop. It can't change later, because links are already shared.
 - New shops ask customers for a phone number, so sellers can confirm cash on delivery orders.
+- The WhatsApp button is off until the seller enters a number, because it becomes public. Order messages open WhatsApp
+  already written; the seller presses send. Nothing is sent automatically.
 - Checkout starts on the country of the shop's currency (PKR opens on Pakistan).
 - Shopyo's emails carry its logo. Order emails put the shop's name first and end with "Shop made with Shopyo".
 - The website shows no made-up reviews, seller counts or prices. It says Shopyo costs nothing today, takes no cut, and
@@ -58,7 +60,7 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 
 ## Not built yet
 
-JazzCash and Easypaisa, card payments, courier booking (TCS, Leopards), WhatsApp or SMS order updates, a Play Store app,
+JazzCash and Easypaisa, card payments, courier booking (TCS, Leopards), automatic WhatsApp or SMS updates, a Play Store app,
 paid plans.
 
 Known gaps: Import a store stops at 40 products; CSV import only reads Shopify, WooCommerce and Magento files; closing a

@@ -1857,6 +1857,9 @@ importers:
       '@shopnex/rpc':
         specifier: workspace:*
         version: link:../rpc
+      '@shopnex/storefront-sdk':
+        specifier: workspace:*
+        version: link:../../packages/storefront-sdk
       '@shopnex/webhooks':
         specifier: workspace:*
         version: link:../webhooks
