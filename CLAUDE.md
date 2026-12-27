@@ -1,57 +1,74 @@
-# Instructions for Claude
+# Shopyo: notes for Claude
 
-## Screenshots for new features
+Shopyo (shopyo.co) lets small sellers in Pakistan open an online shop. It is a rebranded fork of ShopNex (MIT); keep the
+licence and the credit on the About page. This repo is **public**: never commit passwords, keys, `.env` files, server
+addresses, personal emails or real customers' data.
 
-Every new feature or visibly changed behavior you can see (admin, storefront, checkout, an app's pages) needs
-screenshots in the pull request. Take them yourself as part of the work, without being asked: don't finish a feature
-without them. Bug fixes, refactors, tests and dependency changes don't need them.
+## Working with the owner
 
-Screenshots live in a separate public repo, **`shopnex-ai/shopnex-screenshots`**, never in this repo (no images or
-screenshot branches here). One folder per pull request number, PNG files with short descriptive names
-(`161/choose-processor.png`). The first image of a PR is shown under its entry in the release notes, so put the most
-representative one first.
+- He is not a developer day to day. Explain in short, plain words, one step at a time, and say what he should do next.
+- Never ask him to paste passwords or API keys in chat. Give him a command that asks for them on the server instead.
+- Do the work, test it, then show the result. Ask first only when a choice costs money, can't be undone, or changes what
+  sellers were promised.
 
-### Fast path
+## Going live
 
-1. **Open the PR first** (the folder is named by its number): `gh pr create --base main ...`. Screenshots are added
-   to the description afterwards.
-2. **Run the change and look at it** with the Chrome tools: load them with one `ToolSearch` call
-   (`tabs_context_mcp`, `navigate`, `computer`, `javascript_tool`), open a tab, navigate, put the page in the state
-   worth showing (open the dialog, fill the form with demo data, pick the item), and take
-   `computer` → `screenshot` with `save_to_disk: true`. The tool result names the saved `.jpg` path. Close your tab
-   when done and stop any server you started.
-3. **Push them** (one command block; replace `PR` and the names):
+**Whatever reaches `main` goes live.** The server checks `main` every 5 minutes, rebuilds and restarts
+(`deploy/shopyo/update.sh`), so allow about 10 minutes. A failed build leaves the running site alone.
 
-   ```sh
-   PR=161
-   R=$TMPDIR/shopnex-screenshots
-   [ -d $R ] && git -C $R pull -q || gh repo clone shopnex-ai/shopnex-screenshots $R
-   mkdir -p $R/$PR
-   sips -s format png /path/from/tool/screenshot-1.jpg --out $R/$PR/choose-processor.png >/dev/null
-   git -C $R add $PR && git -C $R commit -q -m "Add screenshots for #$PR" && git -C $R push -q origin main
-   ```
+- Work on a branch and open a pull request against **`asadrealestatewala/shopyo`**, never against ShopNex upstream. Merge
+  only when he says so.
+- After a merge, check https://shopyo.co, `/admin/login` and one shop.
+- Database changes need a migration (`pnpm db:generate`) that is safe with sellers' data already in place.
 
-   Check each one answers 200: `curl -s -o /dev/null -w '%{http_code}\n' https://raw.githubusercontent.com/shopnex-ai/shopnex-screenshots/main/$PR/<name>.png`.
+## Where things are
 
-4. **Put them in the PR description** under a `## Screenshots` heading, before the long sections, using exactly this
-   form (width 700; about 500 for narrow pages such as a card form):
+| What | Where |
+| --- | --- |
+| Website pages, styles, demo | `deploy/shopyo/pages/`, `deploy/shopyo/site/`; design rules in `deploy/shopyo/DESIGN.md` |
+| Page builder (runs at container start) | `deploy/shopyo/front-page.mjs`; a new page also needs its address in `deploy/shopyo/Caddyfile` |
+| Seller admin and checkout | `apps/admin-ui/src` |
+| Customers' shop and the five themes | `templates/storefront` |
+| API, contact form | `modules/api/src` |
+| Shops, addresses, Shopyo's own emails | `modules/tenancy/src` (`platform-mail-page.ts` is the branded email) |
+| Order emails sent for shops | `modules/email/src/defaults.ts` |
+| Server setup, email setup, backups | `deploy/shopyo/*.sh`, `deploy/shopyo/compose.yml` |
 
-   ```md
-   <img src="https://raw.githubusercontent.com/shopnex-ai/shopnex-screenshots/main/161/choose-processor.png" width="700" alt="What it shows">
-   ```
+One server runs everything in Docker behind Caddy. Many shops share it (`TENANCY_MODE=multi`): every query about shop
+data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own domain.
 
-   Edit with `gh pr view N --json body -q .body > body.md`, change it, `gh pr edit N --body-file body.md`.
+## Brand
 
-When a follow-up commit changes how it looks, replace the files in the same folder (same names) and push again; the
-description needs no edit.
+- Emerald `#0b7f4f` leads, with Mint `#a8e6c5`, Leaf `#eefaf3` and Night `#06281a`. Marigold `#ffb81c` in small touches.
+- **Growth is green `#15803d`, loss is red `#b3261e`.** No pink anywhere. Mix colours with `in oklab`, not `in oklch`,
+  which turned light greens pink.
+- Baloo 2 for headings, Figtree for text. The logo is a market stall that is also a speech bubble; the scalloped awning
+  is the signature.
+- English with a little Roman Urdu. Short and friendly.
 
-### Rules
+## Decisions already made
 
-- Demo data only: fake names, the `4242…` test card, `localhost` URLs. Never real customers, orders, API keys, tokens
-  or emails in a screenshot; look at the image before you push it.
-- Show the states a reviewer needs (empty, filled, error, dark mode if it differs), not every page. 2–4 images is
-  typical.
-- A page that needs a session you can't get (e.g. an admin-embedded app page): render it to a static HTML file with a
-  `<base href>` to the running app and screenshot that, and say so in the PR.
-- Don't skip it because a feature is "small". Skip it for bug fixes, and for changes with no visual effect (API,
-  schema, tests, refactors).
+- Sellers pick their shop address once, when naming the shop. It can't change later, because links are already shared.
+- New shops ask customers for a phone number, so sellers can confirm cash on delivery orders.
+- Checkout starts on the country of the shop's currency (PKR opens on Pakistan).
+- Shopyo's emails carry its logo. Order emails put the shop's name first and end with "Shop made with Shopyo".
+- The website shows no made-up reviews, seller counts or prices. It says Shopyo costs nothing today, takes no cut, and
+  charges nobody who hasn't chosen a plan. What isn't ready is listed as "Not yet"; move it when it ships.
+- Website pictures are real screens with a made-up shop. On phones show whole phone screens, never a cropped desktop one.
+
+## Not built yet
+
+JazzCash and Easypaisa, card payments, courier booking (TCS, Leopards), WhatsApp or SMS order updates, a Play Store app,
+paid plans.
+
+Known gaps: Import a store stops at 40 products; CSV import only reads Shopify, WooCommerce and Magento files; closing a
+shop is done by hand; the admin doesn't show where to point a custom domain; Terms and Privacy need a lawyer's review.
+
+## Checking work
+
+- `pnpm install`, then in the module you changed: `npx tsc` and `pnpm test`. The email tests are slow together; run the
+  files one at a time if they seem stuck. Also run `pnpm modules:check` and `pnpm lint`.
+- Look at anything visible at 360, 390, 768 and 1440 wide. Most sellers use phones: no sideways scrolling, buttons at
+  least 44px tall, and it must read well with reduced motion.
+- Check every claim on the website and in Help against the code before publishing it.
+- Put screenshots of visible changes in the reply or the pull request, with made-up data only.
