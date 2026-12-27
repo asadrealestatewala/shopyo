@@ -1,6 +1,6 @@
 import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
-import { createProcedures, pagination } from '@shopnex/rpc'
+import { createProcedures, pagination, timezoneInput } from '@shopnex/rpc'
 import { createApiToken, listApiTokens, revokeApiToken } from './api-tokens'
 import { ROOT_DOMAIN, isMultiTenant } from './config'
 import * as domainService from './domains'
@@ -195,12 +195,40 @@ export const apiTokens = {
 const list = pagination.extend({ search: z.string().trim().max(200).optional() })
 const page = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item), total: z.number().int() })
 
+const whole = z.number().int()
 const overviewOutput = z.object({
-  shops: z.number().int(),
-  users: z.number().int(),
-  newShops: z.number().int(),
-  newUsers: z.number().int(),
-  recentDays: z.number().int(),
+  users: whole,
+  shops: z.object({ total: whole, open: whole, paused: whole, closed: whole }),
+  shopsWithoutOrders: whole,
+  activeShops: whole,
+  sellerSales: z.array(z.object({ currency: z.string(), orders: whole, salesCents: whole, previousSalesCents: whole })),
+  series: z.array(
+    z.object({
+      date: z.string(),
+      previousDate: z.string(),
+      shops: whole,
+      users: whole,
+      orders: whole,
+      previousShops: whole,
+      previousUsers: whole,
+      previousOrders: whole,
+    }),
+  ),
+})
+
+const healthOutput = z.object({
+  checkedAt: z.date(),
+  /** When this program last started: after an update or a restart */
+  runningSince: z.date(),
+  database: z.object({ answeredInMs: whole, bytes: whole }),
+  /** The customers' shops; null when this install can't tell */
+  storefront: z.object({ ok: z.boolean() }).nullable(),
+  emailOn: z.boolean(),
+  /** `late`: due for a while and still not sent */
+  orderEmails: z.object({ days: whole, sent: whole, failed: whole, late: whole }),
+  disk: z.object({ freeBytes: whole, totalBytes: whole }).nullable(),
+  /** The last nightly copy of the database; null when none was recorded */
+  backup: z.object({ at: z.date(), bytes: whole }).nullable(),
 })
 
 const platformShopOutput = z.object({
@@ -245,12 +273,25 @@ export const platform = {
   overview: superAdminOnly
     .route({ method: 'GET', path: '/admin/platform' })
     .output(overviewOutput)
-    .handler(() => platformService.overview()),
+    .input(
+      z.object({ days: z.coerce.number().int().min(1).max(365).default(30), timezone: timezoneInput.default('UTC') }),
+    )
+    .handler(({ input }) => platformService.overview(input)),
+
+  health: superAdminOnly
+    .route({ method: 'GET', path: '/admin/platform/health' })
+    .output(healthOutput)
+    .handler(() => platformService.health()),
 
   shops: superAdminOnly
     .route({ method: 'GET', path: '/admin/platform/shops' })
     .output(page(platformShopOutput))
-    .input(list.extend({ status: z.enum(SHOP_STATUSES).optional() }))
+    .input(
+      list.extend({
+        status: z.enum(SHOP_STATUSES).optional(),
+        withoutOrders: z.stringbool().or(z.boolean()).optional(),
+      }),
+    )
     .handler(({ input }) => platformService.listShops(input)),
 
   // Customers can't see the shop or order; its staff can still work

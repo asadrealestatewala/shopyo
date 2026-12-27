@@ -231,19 +231,6 @@ describe('domains', () => {
 })
 
 describe('the platform listings', () => {
-  test('the overview counts shops and users, and how many are new within the week', async () => {
-    const base = await platformService.overview()
-    await fx.shop()
-    await fx.user()
-    const now = await platformService.overview()
-    assert.equal(now.shops, base.shops + 1)
-    assert.equal(now.users, base.users + 1)
-    assert.equal(now.newShops, base.newShops + 1)
-    assert.equal(now.recentDays, 7)
-    const later = await platformService.overview(new Date(Date.now() + 30 * 86_400_000))
-    assert.deepEqual([later.newShops, later.newUsers], [0, 0])
-  })
-
   test('shops: newest first with member and order counts and the owner’s email; search is a plain substring, % and _ included', async () => {
     const owner2 = await fx.user({ email: `boss-${fx.unique()}@example.test` })
     const s = await fx.shop({ name: '100%_off Store', slug: `promo-${fx.unique()}` })

@@ -90,7 +90,7 @@ export const nav: { label: string; items: NavItem[] }[] = [
   },
   {
     label: 'Platform',
-    items: [{ href: '/admin/platform', label: 'Shops & users', icon: ServerIcon, superAdminOnly: true }],
+    items: [{ href: '/admin/platform', label: 'Owner dashboard', icon: ServerIcon, superAdminOnly: true }],
   },
 ]
 

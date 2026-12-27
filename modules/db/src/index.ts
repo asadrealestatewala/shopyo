@@ -6,6 +6,8 @@ import { Pool } from 'pg'
 import { guardEmbeddedClient } from './embedded-guard'
 import { log } from './log'
 
+export { daysEndingToday, resolveTimezone } from './timezone'
+
 // DATABASE_URL is a PostgreSQL connection string, or `pglite:<directory>` / `pglite:memory` for the embedded
 // database (PGlite, PostgreSQL compiled to WebAssembly, running inside this process: no server to install).
 // Embedded is for trying ShopNex out: one process owns the data, so nothing else can open it.

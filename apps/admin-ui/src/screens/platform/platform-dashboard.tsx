@@ -1,16 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
+import { cn } from 'cn'
 import { DataTable, columnHelper } from '@/components/admin/data-table'
 import { useListParams } from '@/components/admin/list-params'
 import { PageHeader } from '@/components/admin/page-header'
 import { SearchInput } from '@/components/admin/search-input'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { ManageShopDialog, ShopStatusBadge } from './manage-shop-dialog'
+import { PlatformOverview } from './platform-overview'
 
 type PlatformShop = Outputs['admin']['platform']['shops']['items'][number]
 type PlatformUser = Outputs['admin']['platform']['users']['items'][number]
@@ -75,48 +76,34 @@ const userColumns = [
   }),
 ]
 
-// Every shop and user on this install (super admins)
+const TABS = [
+  { value: '', label: 'Overview' },
+  { value: 'shops', label: 'Shops' },
+  { value: 'users', label: 'Users' },
+] as const
+
+// The owner's dashboard: how the platform does, and every shop and user on it (super admins)
 export function PlatformDashboard() {
-  const { filter, setFilter } = useListParams()
-  const tab = filter('tab') === 'users' ? 'users' : 'shops'
+  const { filter } = useListParams()
+  const tab = TABS.find((t) => t.value === filter('tab'))?.value ?? ''
   return (
     <div className="space-y-6">
-      <PageHeader title="Platform" description="Every shop and user on this install." />
-      <Overview />
-      <div className="flex gap-2">
-        <Button variant={tab === 'shops' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('tab', '')}>
-          Shops
-        </Button>
-        <Button variant={tab === 'users' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('tab', 'users')}>
-          Users
-        </Button>
-      </div>
-      {tab === 'shops' ? <ShopsTable /> : <UsersTable />}
-    </div>
-  )
-}
-
-function Overview() {
-  const { data, error, isPending } = useQuery(orpc.admin.platform.overview.queryOptions())
-  if (error) return <p className="text-destructive">{error.message}</p>
-  const stats = [
-    { label: 'Shops', value: data?.shops },
-    { label: 'Users', value: data?.users },
-    { label: `New shops, ${data?.recentDays ?? 7} days`, value: data?.newShops },
-    { label: `Signups, ${data?.recentDays ?? 7} days`, value: data?.newUsers },
-  ]
-  return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {stats.map((stat) => (
-        <Card key={stat.label} size="sm">
-          <CardHeader>
-            <CardDescription>{stat.label}</CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
-              {isPending ? <Skeleton className="h-8 w-16" /> : stat.value}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      ))}
+      <PageHeader title="Owner dashboard" description="Only you can see this page." />
+      <nav className="flex gap-2" aria-label="Owner dashboard">
+        {TABS.map((t) => (
+          // A search or filter belongs to its own list, so it doesn't follow to the next tab
+          <Link
+            key={t.label}
+            to="/admin/platform"
+            search={{ tab: t.value || undefined }}
+            aria-current={tab === t.value ? 'page' : undefined}
+            className={cn(buttonVariants({ variant: tab === t.value ? 'default' : 'outline' }), 'h-11 px-4')}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      {tab === 'shops' ? <ShopsTable /> : tab === 'users' ? <UsersTable /> : <PlatformOverview />}
     </div>
   )
 }
@@ -126,14 +113,19 @@ const STATUS_FILTERS = [
   { value: 'open', label: 'Open' },
   { value: 'paused', label: 'Paused' },
   { value: 'closed', label: 'Closed' },
+  { value: 'no-orders', label: 'No orders yet' },
 ] as const
 
 function ShopsTable() {
   const { page, pageSize, search, range, setPage, setSearch, filter, setFilter } = useListParams()
-  const status = STATUS_FILTERS.find((f) => f.value === filter('status'))?.value || undefined
+  const shown = STATUS_FILTERS.find((f) => f.value === filter('status'))?.value ?? ''
+  const withoutOrders = shown === 'no-orders' || undefined
+  const status = shown === 'no-orders' ? undefined : shown || undefined
   const [managing, setManaging] = useState<PlatformShop | null>(null)
   const { data, error, isPending } = useQuery({
-    ...orpc.admin.platform.shops.queryOptions({ input: { ...range, search: search || undefined, status } }),
+    ...orpc.admin.platform.shops.queryOptions({
+      input: { ...range, search: search || undefined, status, withoutOrders },
+    }),
     placeholderData: keepPreviousData,
   })
   return (
@@ -143,9 +135,9 @@ function ShopsTable() {
         {STATUS_FILTERS.map((f) => (
           <Button
             key={f.label}
-            variant={(status ?? '') === f.value ? 'default' : 'outline'}
+            variant={shown === f.value ? 'default' : 'outline'}
             className="h-11 px-4"
-            aria-pressed={(status ?? '') === f.value}
+            aria-pressed={shown === f.value}
             onClick={() => setFilter('status', f.value)}
           >
             {f.label}
@@ -158,7 +150,15 @@ function ShopsTable() {
         getRowId={(s) => s.id}
         isPending={isPending}
         error={error}
-        empty={search ? `No shops match “${search}”.` : status ? `No ${status} shops.` : 'No shops yet.'}
+        empty={
+          search
+            ? `No shops match “${search}”.`
+            : withoutOrders
+              ? 'Every shop has had an order.'
+              : status
+                ? `No ${status} shops.`
+                : 'No shops yet.'
+        }
         pagination={{ page, pageSize, total: data?.total, onPageChange: setPage }}
         onRowClick={setManaging}
         selectable={false}
