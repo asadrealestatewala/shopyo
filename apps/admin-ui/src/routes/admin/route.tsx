@@ -98,7 +98,7 @@ export const Route = createFileRoute('/admin')({
 const TRANSLATED = new RegExp(
   `^/admin/(${[
     '', // Home
-    'orders(/(new|abandoned|\\$id)?)?',
+    'orders(/.*)?',
     '(products|customers|collections|discounts|gift-cards|staff|translations|import)(/.*)?',
     'online-store(/|/(pages|navigation)(/.*)?)?',
     'settings/(general|payments|shipping|languages|taxes|domains|staff|import|email|notifications(/.*)?)',
@@ -122,11 +122,13 @@ function AdminPage() {
   // matches, so either can disagree with the page on screen and wrap it in the wrong chrome (the welcome step inside
   // the sidebar). Routes opt out of the chrome with `staticData: { standalone: true }`.
   const standalone = useRouterState({ select: (state) => state.matches.some((match) => match.staticData?.standalone) })
-  const translated = useRouterState({ select: (state) => TRANSLATED.test(state.matches.at(-1)?.routeId ?? '') })
+  const route = useRouterState({ select: (state) => state.matches.at(-1)?.routeId ?? '' })
+  const translated = TRANSLATED.test(route)
   if (standalone)
     return (
       <>
-        {translated && <LanguageSwitch />}
+        {/* An invoice has its own switch, for the paper */}
+        {translated && !route.endsWith('/invoice') && <LanguageSwitch />}
         <Outlet />
       </>
     )

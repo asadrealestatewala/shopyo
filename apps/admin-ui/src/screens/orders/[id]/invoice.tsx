@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftIcon, PrinterIcon } from 'lucide-react'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { AddressLines } from '@/components/admin/address'
 import { Button } from '@/components/ui/button'
+import { languageDirection } from '@shopnex/storefront-sdk/i18n'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, orderName } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { isMissing } from '@/lib/not-found'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { type AdminLanguage, asAdminLanguage, tr, translate } from '@/lib/tr'
+import { trParts } from '@/components/admin/tr-parts'
 
 type Order = Outputs['admin']['orders']['get']
 type Shop = Outputs['admin']['shop']['get']
@@ -27,7 +30,8 @@ export const invoiceNumber = (orderNumber: number) => `INV-${orderNumber}`
 
 /**
  * Printable invoice for one order: who issues it, who it is for, what was bought, the tax by rate and the total.
- * Shown without the admin around it, so printing (or "Save as PDF") gives the page and nothing else.
+ * Shown without the admin around it, so printing (or "Save as PDF") gives the page and nothing else. The paper is in the language
+ * the customer shopped in, with a button to switch; what is around it is in the seller's.
  */
 export function InvoicePage({ id }: { id: string }) {
   const order = useQuery(orpc.admin.orders.get.queryOptions({ input: { id } }))
@@ -36,7 +40,7 @@ export function InvoicePage({ id }: { id: string }) {
   if (order.error) {
     return (
       <Frame>
-        <p className="p-8 text-sm">{isMissing(order.error) ? 'Order not found.' : order.error.message}</p>
+        <p className="p-8 text-sm">{isMissing(order.error) ? tr('Order not found.') : order.error.message}</p>
       </Frame>
     )
   }
@@ -50,18 +54,36 @@ export function InvoicePage({ id }: { id: string }) {
   return <Invoice order={order.data} shop={shop.data} />
 }
 
-function Frame({ children, toolbar }: { children: React.ReactNode; toolbar?: React.ReactNode }) {
+function Frame({
+  children,
+  toolbar,
+  language,
+}: {
+  children: React.ReactNode
+  toolbar?: React.ReactNode
+  language?: AdminLanguage
+}) {
   return (
-    <div lang="en" dir="ltr" className="min-h-svh bg-neutral-100 p-4 text-neutral-900 print:bg-white print:p-0 md:p-8">
+    <div className="min-h-svh bg-neutral-100 p-4 text-neutral-900 print:bg-white print:p-0 md:p-8">
       <div className="mx-auto max-w-3xl">
         {toolbar}
-        <div className="bg-white shadow-sm print:shadow-none">{children}</div>
+        <div
+          data-invoice
+          lang={language}
+          dir={language && languageDirection(language)}
+          className="bg-white shadow-sm print:shadow-none"
+        >
+          {children}
+        </div>
       </div>
     </div>
   )
 }
 
 function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
+  const [language, setLanguage] = useState(asAdminLanguage(o.languageCode?.split('-')[0]))
+  const other = language === 'ur' ? 'en' : 'ur'
+  const t = (text: string, vars?: Record<string, unknown>) => translate(language, text, vars)
   const money = (cents: number) => formatMoney(cents, o.currency, 'en')
   const billTo = o.billingAddress ?? o.shippingAddress
   // Only when it is somewhere else: an order's billing address is often a copy of the shipping one
@@ -75,12 +97,20 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
     .reduce((sum, t) => sum + t.amountCents, 0)
   // Tax is part of the total when prices include it and on top of it otherwise: either way the total minus tax is net
   const netCents = o.totalCents - o.taxCents
-  const missing = [!shop.businessAddress && 'business address', !shop.taxId && 'VAT or tax number'].filter(Boolean)
+  const missing =
+    !shop.businessAddress && !shop.taxId
+      ? tr('This invoice has no business address and no VAT or tax number.')
+      : !shop.businessAddress
+        ? tr('This invoice has no business address.')
+        : !shop.taxId
+          ? tr('This invoice has no VAT or tax number.')
+          : null
   const paid =
     o.financialStatus === 'paid' || o.financialStatus === 'partially_refunded' || o.financialStatus === 'refunded'
 
   return (
     <Frame
+      language={language}
       toolbar={
         <div className="mb-4 space-y-3 print:hidden">
           <div className="flex items-center justify-between gap-3">
@@ -88,24 +118,36 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
               variant="ghost"
               size="sm"
               render={<Link to="/admin/orders/$id" params={{ id: o.id }} />}
-              className="text-neutral-900"
+              className="text-neutral-900 max-md:h-11"
             >
               <ArrowLeftIcon />
               {orderName(o.orderNumber)}
             </Button>
-            <Button size="sm" onClick={() => window.print()}>
-              <PrinterIcon />
-              Print or save as PDF
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-neutral-900 max-md:h-11"
+                onClick={() => setLanguage(other)}
+              >
+                {other === 'ur' ? tr('Invoice in Urdu') : tr('Invoice in English')}
+              </Button>
+              <Button size="sm" className="max-md:h-11" onClick={() => window.print()}>
+                <PrinterIcon />
+                {tr('Print or save as PDF')}
+              </Button>
+            </div>
           </div>
-          {missing.length > 0 && (
+          {missing && (
             <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-              This invoice has no {missing.join(' and no ')}. An invoice in the EU has to show them (the VAT number only
-              if you are registered).{' '}
-              <Link to="/admin/settings/general" className="font-medium underline">
-                Add them in Settings
-              </Link>
-              .
+              {missing}{' '}
+              {trParts(tr('If your business has them, add them in {settings}.'), {
+                settings: (
+                  <Link to="/admin/settings/general" className="font-medium underline">
+                    {tr('Settings')}
+                  </Link>
+                ),
+              })}
             </p>
           )}
         </div>
@@ -114,7 +156,7 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
       <article className="space-y-8 p-8 text-sm print:p-0">
         {o.cancelledAt && (
           <p className="border border-neutral-900 p-2 text-center font-semibold uppercase tracking-wide">
-            This order was cancelled
+            {t('This order was cancelled')}
           </p>
         )}
 
@@ -122,16 +164,20 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
           <div className="space-y-1">
             <p className="text-base font-semibold">{shop.legalName || shop.name}</p>
             {shop.businessAddress && <p className="whitespace-pre-line leading-relaxed">{shop.businessAddress}</p>}
-            {shop.taxId && <p>VAT / Tax ID: {shop.taxId}</p>}
+            {shop.taxId && (
+              <p>
+                {t('VAT / Tax ID')}: <bdi>{shop.taxId}</bdi>
+              </p>
+            )}
           </div>
-          <div className="space-y-1 sm:text-right">
-            <h1 className="text-2xl font-semibold">Invoice</h1>
+          <div className="space-y-1 sm:text-end">
+            <h1 className="text-2xl font-semibold">{t('Invoice')}</h1>
             <dl className="grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 sm:justify-end">
-              <dt className="text-neutral-500">Invoice number</dt>
+              <dt className="text-neutral-500">{t('Invoice number')}</dt>
               <dd className="font-medium">{invoiceNumber(o.orderNumber)}</dd>
-              <dt className="text-neutral-500">Invoice date</dt>
-              <dd>{formatDate(o.createdAt, 'en')}</dd>
-              <dt className="text-neutral-500">Order</dt>
+              <dt className="text-neutral-500">{t('Invoice date')}</dt>
+              <dd>{formatDate(o.createdAt, language)}</dd>
+              <dt className="text-neutral-500">{t('Order')}</dt>
               <dd>{orderName(o.orderNumber)}</dd>
             </dl>
           </div>
@@ -139,31 +185,33 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
 
         <section className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-1">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Bill to</h2>
-            {billTo && <AddressLines address={billTo} />}
-            <p>{o.email}</p>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Bill to')}</h2>
+            {billTo && <AddressLines address={billTo} language={language} />}
+            <p>
+              <bdi>{o.email}</bdi>
+            </p>
           </div>
           {shipTo && (
             <div className="space-y-1">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Ship to</h2>
-              <AddressLines address={shipTo} />
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Ship to')}</h2>
+              <AddressLines address={shipTo} language={language} />
             </div>
           )}
         </section>
 
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-neutral-900 text-left text-xs uppercase tracking-wide text-neutral-500">
-              <th className="py-2 pr-4 font-semibold">Description</th>
-              <th className="px-2 py-2 text-right font-semibold">Qty</th>
-              <th className="px-2 py-2 text-right font-semibold">Unit price</th>
-              <th className="py-2 pl-2 text-right font-semibold">Amount</th>
+            <tr className="border-b border-neutral-900 text-xs uppercase tracking-wide text-neutral-500">
+              <th className="py-2 pe-4 text-start font-semibold">{t('Description')}</th>
+              <th className="px-2 py-2 text-end font-semibold">{t('Qty')}</th>
+              <th className="px-2 py-2 text-end font-semibold">{t('Unit price')}</th>
+              <th className="py-2 ps-2 text-end font-semibold">{t('Amount')}</th>
             </tr>
           </thead>
           <tbody>
             {o.items.map((item) => (
               <tr key={item.id} className="border-b border-neutral-200 align-top">
-                <td className="py-2 pr-4">
+                <td className="py-2 pe-4">
                   <div>{item.title}</div>
                   {(item.variantTitle || item.sku) && (
                     <div className="text-xs text-neutral-500">
@@ -171,61 +219,65 @@ function Invoice({ order: o, shop }: { order: Order; shop: Shop }) {
                     </div>
                   )}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">{item.quantity}</td>
-                <td className="px-2 py-2 text-right tabular-nums">{money(item.unitPriceCents)}</td>
-                <td className="py-2 pl-2 text-right tabular-nums">{money(item.unitPriceCents * item.quantity)}</td>
+                <td className="px-2 py-2 text-end tabular-nums">{item.quantity}</td>
+                <td className="px-2 py-2 text-end tabular-nums">{money(item.unitPriceCents)}</td>
+                <td className="py-2 ps-2 text-end tabular-nums">{money(item.unitPriceCents * item.quantity)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <dl className="ml-auto grid max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 tabular-nums">
-          <dt>Subtotal</dt>
-          <dd className="text-right">{money(o.subtotalCents)}</dd>
-          <dt>{shipping ? `Shipping · ${shipping.title}` : 'Shipping'}</dt>
-          <dd className="text-right">{money(o.shippingCents)}</dd>
+        <dl className="ms-auto grid max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 tabular-nums">
+          <dt>{t('Subtotal')}</dt>
+          <dd className="text-end">{money(o.subtotalCents)}</dd>
+          <dt>{shipping ? `${t('Shipping')} · ${shipping.title}` : t('Shipping')}</dt>
+          <dd className="text-end">{money(o.shippingCents)}</dd>
           {o.discountCents > 0 && (
             <>
-              <dt>Discount</dt>
-              <dd className="text-right">−{money(o.discountCents)}</dd>
+              <dt>{t('Discount')}</dt>
+              <dd className="text-end">
+                <bdi>−{money(o.discountCents)}</bdi>
+              </dd>
             </>
           )}
           {o.taxCents > 0 && (
             <>
-              <dt className="mt-1 border-t border-neutral-300 pt-1">Total excluding tax</dt>
-              <dd className="mt-1 border-t border-neutral-300 pt-1 text-right">{money(netCents)}</dd>
+              <dt className="mt-1 border-t border-neutral-300 pt-1">{t('Total excluding tax')}</dt>
+              <dd className="mt-1 border-t border-neutral-300 pt-1 text-end">{money(netCents)}</dd>
               {o.taxLines.map((t, i) => (
                 <Fragment key={i}>
                   <dt>
                     {t.title} {t.ratePercent}%
                   </dt>
-                  <dd className="text-right">{money(t.amountCents)}</dd>
+                  <dd className="text-end">{money(t.amountCents)}</dd>
                 </Fragment>
               ))}
             </>
           )}
           <dt className="mt-1 border-t border-neutral-900 pt-1 text-base font-semibold">
-            Total{o.taxCents > 0 ? ' incl. tax' : ''}
+            {o.taxCents > 0 ? t('Total incl. tax') : t('Total')}
           </dt>
-          <dd className="mt-1 border-t border-neutral-900 pt-1 text-right text-base font-semibold">
+          <dd className="mt-1 border-t border-neutral-900 pt-1 text-end text-base font-semibold">
             {money(o.totalCents)}
           </dd>
           {refunded > 0 && (
             <>
-              <dt className="text-neutral-500">Refunded</dt>
-              <dd className="text-right text-neutral-500">−{money(refunded)}</dd>
+              <dt className="text-neutral-500">{t('Refunded')}</dt>
+              <dd className="text-end text-neutral-500">
+                <bdi>−{money(refunded)}</bdi>
+              </dd>
             </>
           )}
         </dl>
 
         <footer className="space-y-1 border-t border-neutral-200 pt-4 text-xs text-neutral-600">
-          {o.taxCents > 0 && o.taxesIncluded && <p>Prices include tax.</p>}
+          {o.taxCents > 0 && o.taxesIncluded && <p>{t('Prices include tax.')}</p>}
           <p>
-            {paid ? 'Paid' : 'Payment pending'}
+            {paid ? t('Paid') : t('Payment pending')}
             {o.paymentMethodName ? ` · ${o.paymentMethodName}` : ''}
           </p>
           {!paid && !o.cancelledAt && o.paymentInstructions && (
-            <p className="whitespace-pre-line">{o.paymentInstructions}</p>
+            <p className="whitespace-pre-line wrap-anywhere">{o.paymentInstructions}</p>
           )}
         </footer>
       </article>

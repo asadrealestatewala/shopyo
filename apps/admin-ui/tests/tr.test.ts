@@ -25,7 +25,8 @@ for (const file of sources) {
     else if (ts.isConditionalExpression(node)) [node.whenTrue, node.whenFalse].forEach(pick)
   }
   const visit = (node: ts.Node) => {
-    if (ts.isCallExpression(node) && node.expression.getText() === 'tr' && node.arguments[0]) pick(node.arguments[0])
+    if (ts.isCallExpression(node) && /^tr?$/.test(node.expression.getText()) && node.arguments[0])
+      pick(node.arguments[0])
     ts.forEachChild(node, visit)
   }
   visit(source)

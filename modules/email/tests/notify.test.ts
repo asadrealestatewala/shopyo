@@ -122,6 +122,43 @@ describe('which emails an event queues', () => {
     assert.doesNotMatch(await staffHtml(), /wa\.me/)
   })
 
+  test('the buyer’s mail is in Urdu when they shopped in Urdu; the owners read the shop’s language', async () => {
+    await turnOn()
+    await owner()
+    const o = await order({ languageCode: 'ur' })
+    await notify(db, SHOP, 'order.created', () => Promise.resolve(view(o)))
+    const rows = await db.select().from(emailDeliveries).where(eq(emailDeliveries.shopId, SHOP))
+    const buyer = rows.find((d) => d.notification === 'order_confirmation')!
+    assert.equal(buyer.subject, `آپ کا آرڈر #${o.orderNumber} مل گیا`)
+    assert.match(buyer.html, /<html lang="ur" dir="rtl">/)
+    assert.doesNotMatch(buyer.html, /Thank you|Subtotal/)
+    assert.match(rows.find((d) => d.notification === 'staff_order')!.subject, /New order/)
+  })
+
+  test('a mail the shop edited goes to everyone as the shop wrote it, and never mixes two languages', async () => {
+    await turnOn()
+    await db
+      .insert(emailTemplates)
+      .values({ shopId: SHOP, notification: 'order_confirmation', subject: 'Shukriya {{ order.name }}' })
+    const o = await order({ languageCode: 'ur' })
+    await notify(db, SHOP, 'order.created', () => Promise.resolve(view(o)))
+    const [mail] = await db.select().from(emailDeliveries).where(eq(emailDeliveries.shopId, SHOP))
+    assert.equal(mail!.subject, `Shukriya #${o.orderNumber}`)
+    assert.match(mail!.html, /Thank you for your order!/)
+    assert.doesNotMatch(mail!.html, /dir="rtl"/)
+  })
+
+  test('our Urdu words read right to left inside a layout the shop wrote', async () => {
+    await turnOn()
+    await db
+      .insert(emailTemplates)
+      .values({ shopId: SHOP, notification: 'layout', body: '<main>{{ content_for_layout }}</main>' })
+    const o = await order({ languageCode: 'ur' })
+    await notify(db, SHOP, 'order.fulfilled', () => Promise.resolve(view(o)))
+    const [mail] = await db.select().from(emailDeliveries).where(eq(emailDeliveries.shopId, SHOP))
+    assert.match(mail!.html, /^<main><div lang="ur" dir="rtl"/)
+  })
+
   test('an order paid through an app is confirmed when it is paid, not when it is created', async () => {
     await turnOn()
     await owner()

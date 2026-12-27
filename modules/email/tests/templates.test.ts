@@ -9,7 +9,7 @@ import { emailDeliveries, emailTemplates } from '../src/email.schema'
 const { db, eq, SHOP, received } = fx
 const { notificationService, sendLoginCode, checkLiquid, EmailError } = await import('../src')
 const { render } = await import('../src/liquid')
-const { DEFAULTS } = await import('../src/defaults')
+const { DEFAULTS, defaultsIn } = await import('../src/defaults')
 const { NOTIFICATIONS } = await import('../src/email.schema')
 
 const refused = (code: string) => (e: unknown) => e instanceof EmailError && e.code === code
@@ -293,6 +293,22 @@ describe('the sign-in code email', () => {
       0,
       'not queued: nobody should see the code in the outbox',
     )
+  })
+
+  test('is in the language the customer shops in', async () => {
+    await fx.turnOn()
+    await sendLoginCode(SHOP, 'customer@example.test', '123456', db, 'ur')
+    assert.match(received[0]!.raw, /dir=(3D)?"rtl"/)
+  })
+
+  test('every language has every email, with the same {{ values }} in it', () => {
+    const values = (text: string) => [...new Set([...text.matchAll(/\{\{\s*([\w.]+)/g)].map((m) => m[1]!))].sort()
+    for (const notification of NOTIFICATIONS) {
+      const [en, ur] = [DEFAULTS[notification], defaultsIn('ur')[notification]]
+      assert.deepEqual(values(ur.subject), values(en.subject), notification)
+      assert.deepEqual(values(ur.body), values(en.body), notification)
+      assert.equal(checkLiquid(ur.subject) ?? checkLiquid(ur.body), null, notification)
+    }
   })
 
   test('EMAIL_OFF when the shop does not send email, or turned sign-in off by disabling the template', async () => {

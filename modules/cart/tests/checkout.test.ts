@@ -384,6 +384,25 @@ describe('placing the order', () => {
     assert.ok(o.paymentInstructions?.includes(RETURN.returnUrl))
   })
 
+  test('the order keeps the language the customer shopped in, and the transfer text is in it', async () => {
+    const { method, c } = await ready()
+    const transfer = {
+      kind: 'jazzcash' as const,
+      accountName: 'Sana Fashion',
+      accountNumber: '0300 0000000',
+      bankName: null,
+      qrUrl: null,
+    }
+    await paymentMethodService.update(SHOP, method.id, { transfer }, db)
+    await db.update(carts).set({ language: 'ur' }).where(eq(carts.token, c.token))
+    const input = { email: 'buyer@example.test', paymentMethodId: method.id }
+    const placed = await checkoutService.complete(SHOP, c.token, input, RETURN, db)
+    const o = await order(placed.orderId)
+    assert.equal(o.languageCode, 'ur')
+    assert.match(o.paymentInstructions!, /[\u0600-\u06ff]/)
+    assert.ok(o.paymentInstructions!.includes('03000000000') && o.paymentInstructions!.includes(RETURN.returnUrl))
+  })
+
   test('the order belongs to the channel the cart was made on', async () => {
     const quiet = await fx.quietChannel()
     const { publicationService } = await import('@shopnex/channels')

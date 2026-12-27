@@ -275,7 +275,7 @@
   background: color-mix(in oklab, var(--muted) 40%, transparent);
 }
 
-/* The checkout and the seller's screens in Urdu: read in Nastaliq, whose lines are tall. The file is asked for only when a page shows Urdu letters */
+/* The checkout, an invoice and the seller's screens in Urdu: read in Nastaliq, whose lines are tall. The file is asked for only when a page shows Urdu letters */
 @font-face {
   font-family: 'Shopyo Nastaliq';
   font-style: normal;
@@ -286,6 +286,8 @@
 }
 [data-checkout]:lang(ur),
 [data-checkout]:lang(ur) *,
+[data-invoice]:lang(ur),
+[data-invoice]:lang(ur) *,
 html:lang(ur) body,
 html:lang(ur) body :not(code, pre, kbd, pre *) {
   font-family: 'Shopyo Nastaliq', var(--font-sans);
