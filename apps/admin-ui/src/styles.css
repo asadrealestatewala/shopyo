@@ -118,6 +118,9 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-growth: var(--growth);
+  --color-loss: var(--loss);
+  --color-marigold: #ffb81c;
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -150,6 +153,8 @@
   --card-foreground: #06281a;
   --popover: oklch(1 0 0);
   --popover-foreground: #06281a;
+  --growth: #15803d;
+  --loss: #b3261e;
   --primary: #0b7f4f;
   --primary-foreground: #ffffff;
   --secondary: #eefaf3;
@@ -200,6 +205,8 @@
   --card-foreground: #f4faf0;
   --popover: #12261d;
   --popover-foreground: #f4faf0;
+  --growth: #4ade80;
+  --loss: #ff8a80;
   --primary: #a8e6c5;
   --primary-foreground: #0a1712;
   --secondary: #1a3226;

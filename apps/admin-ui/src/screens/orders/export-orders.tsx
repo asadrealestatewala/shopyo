@@ -152,6 +152,8 @@ const clean = (text: string) => text.replace(/[;|=\r\n]+/g, ' ').trim()
 function wooStatus(order: Order) {
   if (order.cancelledAt) return 'cancelled'
   if (order.financialStatus === 'refunded') return 'refunded'
+  // Came back unpaid. WooCommerce has no status for a returned parcel
+  if (order.returnedAt && order.financialStatus === 'voided') return 'cancelled'
   if (order.fulfillmentStatus === 'fulfilled') return 'completed'
   return order.financialStatus === 'paid' ? 'processing' : 'pending'
 }

@@ -31,11 +31,15 @@ describe('orders manifest', () => {
       'importHistorical',
       'deleteMany',
       'list',
+      'checks',
       'get',
       'update',
       'create',
       'markAsPaid',
       'fulfill',
+      'confirm',
+      'markAsDelivered',
+      'markAsReturned',
     ])
   })
 })

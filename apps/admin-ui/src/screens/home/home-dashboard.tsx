@@ -105,6 +105,8 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
             </CardContent>
           </Card>
 
+          {data && <Delivery delivery={data.delivery} days={days} />}
+
           <Card>
             <CardHeader>
               <CardTitle>Top products</CardTitle>
@@ -142,7 +144,8 @@ function formatPercent(v: number) {
 
 function Attention({ attention }: { attention: Overview['attention'] }) {
   const items = [
-    { count: attention.unfulfilled, label: 'to fulfill', view: 'unfulfilled' },
+    { count: attention.unconfirmed, label: 'to confirm', view: 'confirm' },
+    { count: attention.unfulfilled, label: 'to send', view: 'unfulfilled' },
     { count: attention.unpaid, label: 'awaiting payment', view: 'unpaid' },
   ].filter((i) => i.count > 0)
   if (!items.length) return null
@@ -153,7 +156,7 @@ function Attention({ attention }: { attention: Overview['attention'] }) {
           key={i.view}
           to="/admin/orders"
           search={{ view: i.view }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-sm shadow-card hover:bg-muted"
+          className="inline-flex items-center gap-1.5 rounded-full bg-card min-h-11 px-3 py-1.5 text-sm shadow-card hover:bg-muted"
         >
           <span className="font-medium tabular-nums">
             {i.count} {i.count === 1 ? 'order' : 'orders'}
@@ -163,6 +166,70 @@ function Attention({ attention }: { attention: Overview['attention'] }) {
         </Link>
       ))}
     </div>
+  )
+}
+
+/** Parcels that arrived against those that came back, once the shop records either */
+function Delivery({
+  delivery: { delivered, returned, waiting },
+  days,
+}: {
+  delivery: Overview['delivery']
+  days: number
+}) {
+  const total = delivered + returned
+  if (!total && !waiting) return null
+  const results = [
+    { label: 'Delivered', count: delivered, view: 'delivered', color: 'bg-growth', text: 'text-growth' },
+    { label: 'Returned', count: returned, view: 'returned', color: 'bg-loss', text: 'text-loss' },
+  ]
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Delivered and returned</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {total > 0 && (
+          <>
+            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+              {results
+                .filter((r) => r.count > 0)
+                .map((r) => (
+                  <span key={r.view} className={r.color} style={{ flexGrow: r.count }} />
+                ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {results.map((r) => (
+                <Link
+                  key={r.view}
+                  to="/admin/orders"
+                  search={{ view: r.view }}
+                  className="min-h-11 rounded-lg p-2 hover:bg-muted"
+                >
+                  <span className={cn('block text-xl font-semibold tabular-nums', r.text)}>{r.count}</span>
+                  <span className="text-muted-foreground">
+                    {r.label} · {formatPercent(r.count / total)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+        <p className="text-muted-foreground">
+          {total > 0 && `Parcels you marked in the last ${days} days. `}
+          {waiting > 0 && (
+            <Link
+              to="/admin/orders"
+              search={{ view: 'sent' }}
+              className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4"
+            >
+              {waiting === 1 ? '1 order is sent' : `${waiting} orders are sent`} with no result yet
+            </Link>
+          )}
+          {!total && '. Open an order and mark it as delivered or returned to see your numbers here.'}
+        </p>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -375,6 +442,8 @@ function TrendChart({ series, metric, format }: { series: Day[]; metric: Metric;
                 className={cn(
                   'absolute whitespace-nowrap',
                   i === 0 ? '' : i === series.length - 1 ? '-translate-x-full' : '-translate-x-1/2',
+                  // The last label ends at the edge, so on phones the one before it would run into it
+                  i === series.length - 1 - labelEvery && 'max-sm:hidden',
                 )}
                 style={{ left: `${(x(i) / W) * 100}%` }}
               >

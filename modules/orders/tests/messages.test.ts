@@ -4,6 +4,7 @@ import { describe, test } from 'node:test'
 import {
   type MessageOrder,
   nextOrderMessage,
+  orderMessages,
   orderMessage,
   orderMessageLink,
   orderWhatsappNumber,
@@ -17,6 +18,9 @@ const order: MessageOrder = {
   financialStatus: 'pending',
   fulfillmentStatus: 'unfulfilled',
   cancelledAt: null,
+  confirmedAt: null,
+  deliveredAt: null,
+  returnedAt: null,
   paymentMethodName: 'Cash on delivery',
   shippingAddress: {
     firstName: 'Usman',
@@ -96,6 +100,14 @@ describe('what it says', () => {
 })
 
 test('the first message offered follows the order', () => {
+  const now = new Date()
+  const sent = { ...order, fulfillmentStatus: 'fulfilled' }
+  assert.deepEqual(orderMessages(order), ['confirm', 'address', 'blank'])
+  assert.deepEqual(orderMessages({ ...order, confirmedAt: now }), ['blank', 'confirm', 'address'])
+  assert.deepEqual(orderMessages(sent), ['shipped', 'blank'])
+  assert.deepEqual(orderMessages({ ...sent, deliveredAt: now }), ['blank'])
+  assert.deepEqual(orderMessages({ ...sent, deliveredAt: now, returnedAt: now }), ['returned', 'blank'])
+  assert.deepEqual(orderMessages({ ...order, cancelledAt: now }), ['cancelled', 'blank'])
   assert.equal(nextOrderMessage(order), 'confirm')
   assert.equal(nextOrderMessage({ ...order, fulfillmentStatus: 'fulfilled' }), 'shipped')
   assert.equal(nextOrderMessage({ ...order, fulfillmentStatus: 'fulfilled', cancelledAt: new Date() }), 'cancelled')
