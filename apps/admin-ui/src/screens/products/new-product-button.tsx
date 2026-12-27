@@ -28,11 +28,12 @@ const statusOptions = [
   { value: 'draft', label: 'Draft — hidden until you publish it' },
 ] as const
 
-export function NewProductButton({ currency }: { currency: string }) {
+/** `second`: the page has another one, which answers a `?new=1` link; two would open two dialogs on top of each other */
+export function NewProductButton({ currency, second = false }: { currency: string; second?: boolean }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
-  useOpenOnNew(() => setOpen(true))
+  useOpenOnNew(() => setOpen(true), !second)
   const form = useZodForm(newProduct, { defaultValues: { title: '', status: 'active', priceCents: undefined } })
   const create = useMutation(orpc.admin.products.create.mutationOptions())
 

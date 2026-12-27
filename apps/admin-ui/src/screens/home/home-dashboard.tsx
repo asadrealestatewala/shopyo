@@ -65,7 +65,7 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
         }
       />
 
-      <GettingStarted shopId={shopId} />
+      <GettingStarted shopId={shopId} currency={currency} />
 
       {error ? (
         <p className="text-sm text-destructive">Couldn’t load analytics: {error.message}</p>
