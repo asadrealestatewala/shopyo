@@ -1,9 +1,11 @@
-import { and, count, desc, gte, ilike, or, sql, type SQL } from 'drizzle-orm'
+import { and, count, desc, gte, ilike, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
 import { db } from '@shopnex/db'
 import { shops as shopsTable, user } from '@shopnex/core/schema'
+import { withStorefrontUrl } from './shops'
+import { deletableAt, shopStatus, type ShopStatus } from './shop-status'
 
 // Platform-wide numbers for super admins: every shop and user on the install, whatever shop they are acting in.
-// Read-only; callers must check the platform role (the API does, with superAdminOnly).
+// Read-only (shop-status.ts changes a shop); callers must check the platform role (the API does, with superAdminOnly).
 //
 // The per-row counts are subqueries written out with table aliases: Drizzle drops table prefixes from columns
 // interpolated into a select, so `id` and `shop_id` would resolve to the inner table instead of the listed row.
@@ -32,10 +34,18 @@ export async function overview(now = new Date()) {
 }
 
 // Newest first. Each row carries its member and order counts and its owner's email.
-export async function listShops({ limit, offset, search }: Paging) {
-  const where = search
-    ? or(ilike(shopsTable.name, likePattern(search)), ilike(shopsTable.slug, likePattern(search)))
-    : undefined
+export async function listShops({ limit, offset, search, status }: Paging & { status?: ShopStatus }) {
+  const ownerEmail = sql<
+    string | null
+  >`(select u.email from shop_members sm inner join "user" u on u.id = sm.user_id where sm.shop_id = shops.id and sm.role = 'owner' order by sm.created_at limit 1)`
+  const pattern = search && likePattern(search)
+  const where = and(
+    pattern
+      ? or(ilike(shopsTable.name, pattern), ilike(shopsTable.slug, pattern), sql`${ownerEmail} ilike ${pattern}`)
+      : undefined,
+    status && (status === 'closed' ? isNotNull(shopsTable.closedAt) : isNull(shopsTable.closedAt)),
+    status === 'paused' ? isNotNull(shopsTable.pausedAt) : status === 'open' ? isNull(shopsTable.pausedAt) : undefined,
+  )
   const [items, [counted]] = await Promise.all([
     db
       .select({
@@ -46,9 +56,11 @@ export async function listShops({ limit, offset, search }: Paging) {
         createdAt: shopsTable.createdAt,
         members: sql<number>`(select count(*)::int from shop_members sm where sm.shop_id = shops.id)`,
         orders: sql<number>`(select count(*)::int from orders o where o.shop_id = shops.id)`,
-        ownerEmail: sql<
-          string | null
-        >`(select u.email from shop_members sm inner join "user" u on u.id = sm.user_id where sm.shop_id = shops.id and sm.role = 'owner' order by sm.created_at limit 1)`,
+        ownerEmail,
+        pausedAt: shopsTable.pausedAt,
+        closedAt: shopsTable.closedAt,
+        statusNote: shopsTable.statusNote,
+        storefrontUrl: shopsTable.storefrontUrl,
       })
       .from(shopsTable)
       .where(where)
@@ -57,7 +69,17 @@ export async function listShops({ limit, offset, search }: Paging) {
       .offset(offset),
     db.select({ total: count() }).from(shopsTable).where(where),
   ])
-  return { items, total: counted?.total ?? 0 }
+  return {
+    items: await Promise.all(
+      items.map(async ({ storefrontUrl, ...shop }) => ({
+        ...shop,
+        url: (await withStorefrontUrl({ ...shop, storefrontUrl })).storefrontUrl,
+        status: shopStatus(shop),
+        deletableAt: deletableAt(shop),
+      })),
+    ),
+    total: counted?.total ?? 0,
+  }
 }
 
 // Newest first, which makes page one the latest signups. Each row carries the number of shops the user belongs to.

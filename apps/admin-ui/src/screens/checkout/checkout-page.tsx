@@ -37,6 +37,13 @@ function Page({ data }: { data: CheckoutView }) {
         payment={data.payment}
       />
     )
+  // The shop was paused or closed. No link back: the shop's own pages say the same
+  if (data.kind === 'unavailable')
+    return (
+      <Shell shopName={data.shopName} storefrontUrl={null} branding={data.branding}>
+        <p className="text-lg">{say('shopUnavailable')}</p>
+      </Shell>
+    )
   const { cart, options, tax } = data
   const money = (cents: number) => formatMoney(cents, cart.currency, language)
   const unavailable = cart.lines.some((l) => !l.available)

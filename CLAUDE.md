@@ -56,6 +56,9 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
   families share phones. Only "refused" and "couldn't be reached" count against a customer.
 - A returned order can't be undone, stops counting as a sale, and is voided if unpaid. Sellers record each step by hand.
 - The admin says "sent", not "fulfilled". The API keeps ShopNex's names.
+- Only Shopyo's owner (super admin) pauses, closes, reopens or deletes a shop, on the Platform page. Paused: customers can't
+  open it, the seller still works on their orders. Closed: the seller is locked out too, data is kept 30 days, and only then
+  can it be deleted, by hand. No email is sent; the seller reads the message in the admin.
 - Checkout starts on the country of the shop's currency (PKR opens on Pakistan).
 - Shopyo's emails carry its logo. Order emails put the shop's name first and end with "Shop made with Shopyo".
 - The website shows no made-up reviews, seller counts or prices. It says Shopyo costs nothing today, takes no cut, and
@@ -67,8 +70,8 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 JazzCash and Easypaisa, card payments, courier booking (TCS, Leopards), automatic WhatsApp or SMS updates, a Play Store app,
 paid plans.
 
-Known gaps: Import a store stops at 40 products; CSV import only reads Shopify, WooCommerce and Magento files; closing a
-shop is done by hand; the admin doesn't show where to point a custom domain; Terms and Privacy need a lawyer's review.
+Known gaps: Import a store stops at 40 products; CSV import only reads Shopify, WooCommerce and Magento files; a seller asks
+to close a shop through the contact page; the admin doesn't show where to point a custom domain; Terms and Privacy need a lawyer's review.
 
 ## Checking work
 

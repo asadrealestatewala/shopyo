@@ -21,7 +21,7 @@ const { ContentError } = await import('@shopnex/content')
 const { EmailError } = await import('@shopnex/email')
 const { OrderError } = await import('@shopnex/orders')
 const { PaymentError } = await import('@shopnex/payments')
-const { DomainError, StaffError } = await import('@shopnex/tenancy')
+const { DomainError, ShopStatusError, StaffError } = await import('@shopnex/tenancy')
 
 type Status =
   'NOT_FOUND' | 'CONFLICT' | 'BAD_REQUEST' | 'FORBIDDEN' | 'UNAUTHORIZED' | 'BAD_GATEWAY' | 'TOO_MANY_REQUESTS'
@@ -106,6 +106,7 @@ const cases: Case[] = [
       'PICKUP_POINT_REQUIRED',
       'CHECKOUT_FIELD_REQUIRED',
       'GIFT_CARD_NOT_APPLICABLE',
+      'SHOP_UNAVAILABLE',
       'NOT_A_CARRIER_APP',
       'INVALID_RATES_URL',
       'ADDRESS_KEY_REQUIRED',
@@ -114,7 +115,7 @@ const cases: Case[] = [
     status: (code) =>
       code === 'CART_NOT_FOUND' || code === 'VARIANT_NOT_FOUND'
         ? 'NOT_FOUND'
-        : code === 'CART_COMPLETED'
+        : code === 'CART_COMPLETED' || code === 'SHOP_UNAVAILABLE'
           ? 'CONFLICT'
           : code === 'NOT_A_CARRIER_APP'
             ? 'FORBIDDEN'
@@ -249,6 +250,13 @@ const cases: Case[] = [
     codes: ['INVALID_DOMAIN', 'DOMAIN_TAKEN', 'DOMAIN_NOT_FOUND'],
     status: (code) =>
       code === 'DOMAIN_NOT_FOUND' ? 'NOT_FOUND' : code === 'DOMAIN_TAKEN' ? 'CONFLICT' : 'BAD_REQUEST',
+  },
+  {
+    name: 'ShopStatusError',
+    cls: ShopStatusError,
+    make: (code, message) => new ShopStatusError(code as never, message),
+    codes: ['SHOP_NOT_FOUND', 'SHOP_CLOSED', 'NOT_DELETABLE', 'NAME_MISMATCH'],
+    status: (code) => (code === 'SHOP_NOT_FOUND' ? 'NOT_FOUND' : code === 'NAME_MISMATCH' ? 'BAD_REQUEST' : 'CONFLICT'),
   },
   {
     name: 'StaffError',

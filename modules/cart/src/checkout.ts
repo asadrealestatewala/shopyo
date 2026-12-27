@@ -421,6 +421,21 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, c
       }
     }
 
+    // Asked here, not only when the page opens: the shop may have been paused since
+    const [shop] = await tx
+      .select({
+        pausedAt: shops.pausedAt,
+        closedAt: shops.closedAt,
+        shipToCountries: shops.shipToCountries,
+        phone: shops.checkoutPhone,
+        company: shops.checkoutCompany,
+        address2: shops.checkoutAddress2,
+      })
+      .from(shops)
+      .where(eq(shops.id, shopId))
+    if (!shop || shop.pausedAt || shop.closedAt)
+      throw new CartError('SHOP_UNAVAILABLE', 'This shop is not taking orders right now')
+
     const items = await cartService.lineInputs(tx, cart.id)
     if (items.length === 0) throw new CartError('EMPTY_CART', 'Cart is empty')
 
@@ -442,23 +457,14 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, c
       throw new CartError('VARIANT_NOT_FOUND', 'Some items are no longer available', { variantIds: unsellable })
     }
 
-    const [shop] = await tx
-      .select({
-        shipToCountries: shops.shipToCountries,
-        phone: shops.checkoutPhone,
-        company: shops.checkoutCompany,
-        address2: shops.checkoutAddress2,
-      })
-      .from(shops)
-      .where(eq(shops.id, shopId))
     // A shop that lists the countries it sells to doesn't ship anywhere else (an empty list = no limit)
     const country = input.shippingAddress?.countryCode.toUpperCase()
-    const shipToCountries = shop?.shipToCountries ?? []
+    const shipToCountries = shop.shipToCountries ?? []
     if (country && shipToCountries.length > 0 && !shipToCountries.includes(country)) {
       throw new CartError('INVALID_SHIPPING_RATE', "We can't ship to this country")
     }
     // The fields the shop requires at checkout (Settings → General → Checkout fields)
-    const missing = shop ? missingField(shop, input) : null
+    const missing = missingField(shop, input)
     if (missing) throw new CartError('CHECKOUT_FIELD_REQUIRED', MISSING_MESSAGE[missing], { field: missing })
 
     const [rates, methods] = await all(tx, [

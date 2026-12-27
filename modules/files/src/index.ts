@@ -1,3 +1,5 @@
+import './files.hooks'
+
 export * as fileService from './files'
 export * as storageService from './backends'
 export { MAX_FILE_SIZE, type FileWithUrl } from './files'

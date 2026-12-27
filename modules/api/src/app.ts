@@ -143,7 +143,8 @@ app.get('/tls-check', async (c) => {
   const host = c.req.query('domain')?.toLowerCase() ?? ''
   if (!host || !ROOT_DOMAIN) return c.text('no', 404)
   const found = await resolveStorefrontShop(new Headers({ host }))
-  return found.ok ? c.text('ok') : c.text('no', 404)
+  // A paused or closed shop keeps its certificate, so visitors get to read that it is
+  return found.ok || found.reason === 'shop_unavailable' ? c.text('ok') : c.text('no', 404)
 })
 
 app.use(secureHeaders())

@@ -11,6 +11,7 @@ const requireManager = createMiddleware({ type: 'function' }).server(async ({ ne
   const { getAdminContext } = await import('./session.functions')
   const access = managerAccess(await getAdminContext())
   if (access.status === 'none') throw new Error('Sign in first')
+  if (access.status === 'closed') throw new Error('This shop is closed')
   if (access.status === 'forbidden') throw new Error('Only shop owners and admins can do this')
   return next({ context: { shop: access.shop, shopId: access.shopId, userId: access.userId } })
 })

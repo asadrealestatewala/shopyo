@@ -21,6 +21,8 @@ export const requestContext = new AsyncLocalStorage<{
   origin: string
   country?: string
   language?: string
+  /** ShopNex answered that the shop is paused or closed: the middleware then shows that, whatever the page made of it */
+  shopUnavailable?: boolean
 }>()
 
 /**
@@ -42,15 +44,19 @@ export function isAdminHost() {
 
 // The visitor's language (their cookie, see core/localization) goes along too: ShopNex answers products, collections and
 // pages in it where they are translated, so no page or theme has to ask for translations itself
-const hostAwareFetch: typeof fetch = (input, init) => {
+const hostAwareFetch: typeof fetch = async (input, init) => {
   const store = requestContext.getStore()
   const host = multiTenant ? store?.host : undefined
   const language = store?.language
-  if (!host && !language) return fetch(input, init)
   const request = new Request(input, init)
   if (host) request.headers.set('x-forwarded-host', host)
   if (language) request.headers.set(LANGUAGE_HEADER, language)
-  return fetch(request)
+  const response = await fetch(request)
+  // Noted here because pages and drops turn a failed request into an empty part of the page. The code is ShopNex's own: a proxy
+  // whose ShopNex is down also answers 503
+  if (store && response.status === 503 && (await response.clone().text()).includes('"SERVICE_UNAVAILABLE"'))
+    store.shopUnavailable = true
+  return response
 }
 
 export const shopnex = createStorefrontClient({ baseUrl, publishableKey, fetch: hostAwareFetch })

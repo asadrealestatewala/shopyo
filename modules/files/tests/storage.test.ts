@@ -15,7 +15,7 @@ after(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-const { KEY_PATTERN, localDisk, readLocalFile } = await import('../src/storage')
+const { KEY_PATTERN, localDisk, readLocalFile, removeLocalFilesOf } = await import('../src/storage')
 const { objectUrl, publicFileUrl } = await import('../src/s3')
 const config = {
   preset: 'minio',
@@ -72,6 +72,16 @@ describe('local disk', () => {
     await assert.rejects(localDisk.put('../escape.png', new Uint8Array([1]), 'image/png'), /Invalid file key/)
     await assert.rejects(localDisk.delete('../escape.png'), /Invalid file key/)
     assert.equal(await readLocalFile('../escape.png'), null)
+  })
+
+  test('a deleted shop’s files all go, no other shop’s do, and an id can’t name a folder outside', async () => {
+    const files = ['shop-gone', 'shop-gone2'].map((s) => `${s}/3d6f0a64-7a2e-4c58-9d11-000000000009.png`)
+    for (const key of files) await localDisk.put(key, new Uint8Array([1]), 'image/png')
+    await removeLocalFilesOf('shop-gone')
+    await removeLocalFilesOf('shop-gone')
+    assert.equal(await readLocalFile(files[0]!), null)
+    assert.ok(await readLocalFile(files[1]!))
+    for (const bad of ['', '.', '..', '../x', 'a/b']) await assert.rejects(removeLocalFilesOf(bad), /Invalid shop id/)
   })
 
   test('reading a file that is not there is null', async () => {

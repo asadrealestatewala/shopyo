@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAppsRouteRouteImport } from './routes/admin/apps/route'
+import { Route as AdminClosedRouteImport } from './routes/admin/closed'
 import { Route as AdminCollectionsRouteRouteImport } from './routes/admin/collections/route'
 import { Route as AdminCustomersRouteRouteImport } from './routes/admin/customers/route'
 import { Route as AdminDiscountsRouteImport } from './routes/admin/discounts'
@@ -94,6 +95,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAppsRouteRoute = AdminAppsRouteRouteImport.update({
   id: '/apps',
   path: '/apps',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminClosedRoute = AdminClosedRouteImport.update({
+  id: '/closed',
+  path: '/closed',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminCollectionsRouteRoute = AdminCollectionsRouteRouteImport.update({
@@ -428,6 +434,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders': typeof AdminOrdersRouteRouteWithChildren
   '/admin/products': typeof AdminProductsRouteRouteWithChildren
   '/admin/settings': typeof AdminSettingsRouteRouteWithChildren
+  '/admin/closed': typeof AdminClosedRoute
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/gift-cards': typeof AdminGiftCardsRoute
@@ -494,6 +501,7 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersRouteRouteWithChildren
   '/admin/products': typeof AdminProductsRouteRouteWithChildren
   '/admin/settings': typeof AdminSettingsRouteRouteWithChildren
+  '/admin/closed': typeof AdminClosedRoute
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/gift-cards': typeof AdminGiftCardsRoute
@@ -563,6 +571,7 @@ export interface FileRoutesById {
   '/admin/orders': typeof AdminOrdersRouteRouteWithChildren
   '/admin/products': typeof AdminProductsRouteRouteWithChildren
   '/admin/settings': typeof AdminSettingsRouteRouteWithChildren
+  '/admin/closed': typeof AdminClosedRoute
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/gift-cards': typeof AdminGiftCardsRoute
@@ -633,6 +642,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/admin/closed'
     | '/admin/discounts'
     | '/admin/forgot-password'
     | '/admin/gift-cards'
@@ -699,6 +709,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/admin/closed'
     | '/admin/discounts'
     | '/admin/forgot-password'
     | '/admin/gift-cards'
@@ -767,6 +778,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/admin/closed'
     | '/admin/discounts'
     | '/admin/forgot-password'
     | '/admin/gift-cards'
@@ -862,6 +874,13 @@ declare module '@tanstack/react-router' {
       path: '/apps'
       fullPath: '/admin/apps'
       preLoaderRoute: typeof AdminAppsRouteRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/closed': {
+      id: '/admin/closed'
+      path: '/closed'
+      fullPath: '/admin/closed'
+      preLoaderRoute: typeof AdminClosedRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/collections': {
@@ -1489,6 +1508,7 @@ interface AdminRouteRouteChildren {
   AdminOrdersRouteRoute: typeof AdminOrdersRouteRouteWithChildren
   AdminProductsRouteRoute: typeof AdminProductsRouteRouteWithChildren
   AdminSettingsRouteRoute: typeof AdminSettingsRouteRouteWithChildren
+  AdminClosedRoute: typeof AdminClosedRoute
   AdminDiscountsRoute: typeof AdminDiscountsRoute
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
   AdminGiftCardsRoute: typeof AdminGiftCardsRoute
@@ -1517,6 +1537,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminOrdersRouteRoute: AdminOrdersRouteRouteWithChildren,
   AdminProductsRouteRoute: AdminProductsRouteRouteWithChildren,
   AdminSettingsRouteRoute: AdminSettingsRouteRouteWithChildren,
+  AdminClosedRoute: AdminClosedRoute,
   AdminDiscountsRoute: AdminDiscountsRoute,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
   AdminGiftCardsRoute: AdminGiftCardsRoute,

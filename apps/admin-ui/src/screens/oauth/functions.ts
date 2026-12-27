@@ -1,5 +1,6 @@
 import { publicFn } from '@/lib/server-fn'
 import { AppError, appService, marketplaceService } from '@shopnex/apps'
+import { isClosedOut } from '@/lib/admin-access'
 import { getAdminContext } from '@/lib/session.functions'
 
 // Without redirectUri: a managed install (installed right here, then opened inside the admin)
@@ -37,6 +38,7 @@ export const loadConsent = publicFn({ method: 'GET' })
     const access = await getAdminContext()
     const { tenant, session } = access
     if (!tenant || !session) return { error: 'Your account is not a member of a shop.' }
+    if (isClosedOut(tenant)) return { error: 'This shop is closed.' }
     if (!tenant.superAdmin && tenant.role !== 'owner' && tenant.role !== 'admin')
       return { error: 'Only shop owners and admins can install apps.' }
     // An app with redirect URLs runs its own OAuth flow: it has to send one
@@ -59,7 +61,12 @@ export const approveConsent = publicFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const [access, validated] = await Promise.all([getAdminContext(), appService.validateAuthorizeRequest(data)])
     const { tenant, session } = access
-    if (!tenant || !session || (!tenant.superAdmin && tenant.role !== 'owner' && tenant.role !== 'admin'))
+    if (
+      !tenant ||
+      !session ||
+      isClosedOut(tenant) ||
+      (!tenant.superAdmin && tenant.role !== 'owner' && tenant.role !== 'admin')
+    )
       throw new Error('Only shop owners and admins can install apps')
     if (!data.redirectUri) {
       const installation = await appService.installManaged({

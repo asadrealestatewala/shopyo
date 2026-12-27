@@ -7,6 +7,7 @@ import * as fx from './fixtures'
 import { abandonedCartSettings, emailDeliveries, emailSuppressions } from '../src/email.schema'
 import { carts } from '@shopnex/cart/schema'
 import { products } from '@shopnex/catalog/schema'
+import { shops } from '@shopnex/core/schema'
 
 const { db, eq, SHOP, OTHER_SHOP } = fx
 const { abandonedCartService, queueAbandonedCartEmails, EmailError } = await import('../src')
@@ -163,6 +164,21 @@ describe('which checkouts are reminded', () => {
     await fx.turnOn({ active: false })
     assert.equal(await queueAbandonedCartEmails(db), 0)
     assert.equal((await deliveriesOf(c.id)).length, 0)
+  })
+
+  test('never while the shop is paused or closed; once it reopens, one that is still recent is reminded', async () => {
+    const c = await fx.cart({ idleMinutes: 90 })
+    const set = (patch: Partial<typeof shops.$inferInsert>) => db.update(shops).set(patch).where(eq(shops.id, SHOP))
+    try {
+      await set({ pausedAt: new Date() })
+      assert.equal(await queueAbandonedCartEmails(db), 0)
+      await set({ pausedAt: null, closedAt: new Date() })
+      assert.equal(await queueAbandonedCartEmails(db), 0)
+    } finally {
+      await set({ pausedAt: null, closedAt: null })
+    }
+    assert.equal(await queueAbandonedCartEmails(db), 1)
+    assert.equal((await deliveriesOf(c.id)).length, 1)
   })
 
   test('the delay is the shop’s own', async () => {

@@ -10,6 +10,7 @@ import {
   getShopById,
   getShopBySlug,
 } from './shops'
+import { shopStatus } from './shop-status'
 import { subdomainSlug } from './subdomains'
 import { type ShopRole } from './tenancy.schema'
 import { type Shop } from '@shopnex/core/schema'
@@ -30,7 +31,8 @@ export const PUBLISHABLE_KEY_HEADER = 'x-shopnex-key'
 
 // channelId: what the storefront sees is what's published on this channel
 export type StorefrontResolution =
-  { ok: true; shop: Shop; channelId: string } | { ok: false; reason: 'invalid_key' | 'shop_not_found' }
+  | { ok: true; shop: Shop; channelId: string }
+  | { ok: false; reason: 'invalid_key' | 'shop_not_found' | 'shop_unavailable' }
 
 // Storefront, in order:
 //   1. x-shopnex-key header → that key's shop and channel (external storefronts; an invalid key is an error,
@@ -38,7 +40,13 @@ export type StorefrontResolution =
 //   2. single mode → default shop
 //   3. multi mode  → <slug>.ROOT_DOMAIN, else the shop mapped to the request host (verified domains)
 // Without a key the channel is the shop's Online Store.
+// A paused or closed shop is found but not served, however it is reached ('shop_unavailable').
 export async function resolveStorefrontShop(headers: Headers): Promise<StorefrontResolution> {
+  const found = await findStorefrontShop(headers)
+  return found.ok && shopStatus(found.shop) !== 'open' ? { ok: false, reason: 'shop_unavailable' } : found
+}
+
+async function findStorefrontShop(headers: Headers): Promise<StorefrontResolution> {
   const key = headers.get(PUBLISHABLE_KEY_HEADER)
   if (key) {
     const found = await storefrontKeyService.shopByKey(key, db)
@@ -58,7 +66,9 @@ export async function resolveStorefrontShop(headers: Headers): Promise<Storefron
 
 // Admin: single → default shop; multi → session's active shop, else the user's first shop.
 // Super admins can act in any shop (falling back to the oldest shop) without membership.
-// Returns null when the user isn't a member of that shop.
+// A session whose shop was deleted goes to the shop it would start in.
+// Returns null when the user isn't a member of that shop. A closed shop is returned: whether it may be used is for the caller
+// (rpc refuses it, the admin explains it).
 export async function resolveAdminShop(input: {
   userId: string
   activeShopId?: string | null
@@ -68,8 +78,11 @@ export async function resolveAdminShop(input: {
   if (!isMultiTenant) {
     shop = await ensureDefaultShop()
   } else {
-    const shopId = input.activeShopId ?? (await getFirstMembership(input.userId))?.organizationId
-    shop = shopId ? await getShopById(shopId) : input.superAdmin ? await getFirstShop() : null
+    shop = input.activeShopId ? await getShopById(input.activeShopId) : null
+    if (!shop) {
+      const shopId = (await getFirstMembership(input.userId))?.organizationId
+      shop = shopId ? await getShopById(shopId) : input.superAdmin ? await getFirstShop() : null
+    }
   }
   if (!shop) return null
 

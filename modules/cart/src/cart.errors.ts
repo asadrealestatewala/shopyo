@@ -27,6 +27,8 @@ const CartErrorBase = defineError('CartError', {
   CHECKOUT_FIELD_REQUIRED: 'BAD_REQUEST',
   // checkout: the gift card code can't be used (unknown, disabled, expired, empty)
   GIFT_CARD_NOT_APPLICABLE: 'BAD_REQUEST',
+  // checkout: the shop was paused or closed while the buyer was at checkout
+  SHOP_UNAVAILABLE: 'CONFLICT',
   // a carrier service: not an installed app, or a rates URL outside the app's origin
   NOT_A_CARRIER_APP: 'FORBIDDEN',
   INVALID_RATES_URL: 'BAD_REQUEST',
