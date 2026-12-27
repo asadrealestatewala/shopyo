@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { clearAdminContext } from '@/lib/admin-context'
 import { oauthErrorMessage } from './oauth-errors'
 import { SocialButtons } from '@/components/auth/social-buttons'
+import { tr } from '@/lib/tr'
 
 // Only same-app admin paths, so ?next= can't be used to send people elsewhere
 const safeNext = (next?: string) => (next?.startsWith('/admin/') && !next.startsWith('//') ? next : '/admin')
@@ -53,7 +54,7 @@ export function LoginForm({
     })
     if (error) {
       setPending(false)
-      toast.error(error.message ?? 'Could not sign in')
+      toast.error(error.message ?? tr('Could not sign in'))
       return
     }
     // Stay on "Logging in…" until the admin is on screen, so the form can't be submitted twice or look like it failed
@@ -65,14 +66,14 @@ export function LoginForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Login to your account</CardTitle>
-        <CardDescription>Enter your email below to login to your account</CardDescription>
+        <CardTitle>{tr('Login to your account')}</CardTitle>
+        <CardDescription>{tr('Enter your email below to login to your account')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <FieldLabel htmlFor="email">{tr('Email')}</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -85,10 +86,10 @@ export function LoginForm({
             </Field>
             <Field>
               <div className="flex items-center justify-between">
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">{tr('Password')}</FieldLabel>
                 {canReset && (
                   <Link to="/admin/forgot-password" className="text-sm underline">
-                    Forgot password?
+                    {tr('Forgot password?')}
                   </Link>
                 )}
               </div>
@@ -103,7 +104,7 @@ export function LoginForm({
             </Field>
             <Field>
               <Button data-ph-capture="login" type="submit" disabled={pending || !ready}>
-                {pending ? 'Logging in…' : 'Login'}
+                {pending ? tr('Logging in…') : tr('Login')}
               </Button>
             </Field>
             <SocialButtons providers={providers} intent="login" callbackURL={destination} />
@@ -111,10 +112,10 @@ export function LoginForm({
               <FieldDescription className="text-center">
                 {openSignup ? (
                   <>
-                    New here? <Link to="/admin/signup">Start your store</Link>
+                    {tr('New here?')} <Link to="/admin/signup">{tr('Start your store')}</Link>
                   </>
                 ) : (
-                  'New here? Ask a shop owner to invite you.'
+                  tr('New here? Ask a shop owner to invite you.')
                 )}
               </FieldDescription>
             </Field>

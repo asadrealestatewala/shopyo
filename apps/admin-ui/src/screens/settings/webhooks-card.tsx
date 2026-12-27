@@ -65,7 +65,7 @@ const columns = [
         <EndpointDialog endpoint={e} />
       </div>
     ),
-    meta: { className: 'text-right' },
+    meta: { className: 'text-end' },
   }),
 ]
 
@@ -271,7 +271,7 @@ const deliveryColumns = [
     cell: ({ row: { original: d } }) => (
       <div className="min-w-0">
         <div className="font-mono text-xs">{d.topic}</div>
-        <div className="text-xs text-muted-foreground tabular-nums">{formatDateTime(d.createdAt)}</div>
+        <div className="text-xs text-muted-foreground tabular-nums">{formatDateTime(d.createdAt, 'en')}</div>
       </div>
     ),
   }),
@@ -294,7 +294,7 @@ const deliveryColumns = [
   deliveryCol.display({
     id: 'actions',
     cell: ({ row: { original: d } }) => (d.status === 'pending' ? null : <RedeliverButton delivery={d} />),
-    meta: { className: 'text-right' },
+    meta: { className: 'text-end' },
   }),
 ]
 

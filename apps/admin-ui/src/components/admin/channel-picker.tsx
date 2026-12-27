@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/format'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 export type Publication = { channelId: string; publishedAt: Date | string }
 
@@ -14,7 +15,7 @@ export function publishedOn(publications: Publication[], channels: { id: string;
     .map((p) => channels?.find((c) => c.id === p.channelId)?.name)
     .filter((name): name is string => !!name)
   if (!names.length) return null
-  return names.length === 1 ? names[0]! : `${names.length} channels`
+  return names.length === 1 ? names[0]! : tr('{count} channels', { count: names.length })
 }
 
 /**
@@ -60,7 +61,7 @@ export function ChannelPicker({
                 <span className="font-medium">{channel.name}</span>
                 {publication && isScheduled(publication) && (
                   <span className="block text-xs text-muted-foreground">
-                    Scheduled for {formatDate(publication.publishedAt)}
+                    {tr('Scheduled for {publishedAt}', { publishedAt: formatDate(publication.publishedAt) })}
                   </span>
                 )}
               </span>

@@ -39,7 +39,7 @@ export function GenerateCollectionDescription({
       // Sanitized by Shopyo before it gets here
       preview={(output) => (
         <div
-          className="[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:font-semibold [&_em]:italic"
+          className="[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:ps-6 [&_strong]:font-semibold [&_em]:italic"
           dangerouslySetInnerHTML={{ __html: output.descriptionHtml }}
         />
       )}

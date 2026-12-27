@@ -43,13 +43,13 @@ const columnsFor = (channelName: (id: string) => string) => [
   col.accessor('createdAt', {
     header: 'Created',
     cell: ({ row: { original: k } }) =>
-      k.revokedAt ? <Badge variant="outline">Revoked</Badge> : formatDate(k.createdAt),
+      k.revokedAt ? <Badge variant="outline">Revoked</Badge> : formatDate(k.createdAt, 'en'),
     meta: { className: 'tabular-nums' },
   }),
   col.display({
     id: 'actions',
     cell: ({ row: { original: k } }) => (k.revokedAt ? null : <RevokeButton storefrontKey={k} />),
-    meta: { className: 'text-right' },
+    meta: { className: 'text-end' },
   }),
 ]
 

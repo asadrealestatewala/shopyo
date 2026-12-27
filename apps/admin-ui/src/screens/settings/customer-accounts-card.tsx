@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -18,8 +19,8 @@ export function CustomerAccountsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Customer accounts</CardTitle>
-        <CardDescription>Let customers sign in to see their orders and keep their details.</CardDescription>
+        <CardTitle>{tr('Customer accounts')}</CardTitle>
+        <CardDescription>{tr('Let customers sign in to see their orders and keep their details.')}</CardDescription>
       </CardHeader>
       <CardContent>
         {shop.data ? (
@@ -44,7 +45,7 @@ function CustomerAccountsForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toAccounts(saved))
-      toast.success('Customer account settings saved')
+      toast.success(tr('Customer account settings saved'))
     } catch (error) {
       setServerError(form, error)
     }
@@ -57,17 +58,19 @@ function CustomerAccountsForm({ shop }: { shop: Shop }) {
         <CheckboxField
           control={form.control}
           name="customerAccounts"
-          label="Customers can have an account"
-          description="Off: your storefront shows no Account link and no sign-in page. Customers check out as guests. Their past orders stay in your admin."
+          label={tr('Customers can have an account')}
+          description={tr(
+            'Off: your storefront shows no Account link and no sign-in page. Customers check out as guests. Their past orders stay in your admin.',
+          )}
         />
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" variant="outline" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}

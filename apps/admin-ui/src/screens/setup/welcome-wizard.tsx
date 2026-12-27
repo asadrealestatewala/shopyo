@@ -9,9 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { clearAdminContext } from '@/lib/admin-context'
-import { currencyOptions } from '@/lib/currency'
+import { currencyOptionsIn } from '@/lib/currency'
 import { orpc } from '@/lib/orpc'
 import { samplePaymentMethod, sampleShippingRate } from '../settings/samples'
+import { adminLanguage, tr } from '@/lib/tr'
 
 const input = shopInput
   .pick({ name: true, currency: true })
@@ -50,8 +51,8 @@ export function WelcomeWizard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Name your shop</CardTitle>
-        <CardDescription>Shown to customers on your storefront and at checkout.</CardDescription>
+        <CardTitle>{tr('Name your shop')}</CardTitle>
+        <CardDescription>{tr('Shown to customers on your storefront and at checkout.')}</CardDescription>
       </CardHeader>
       <CardContent>
         {shop ? (
@@ -71,11 +72,11 @@ function AddressHint({ form }: { form: { watch: (name: 'slug') => string } }) {
   const slug = toSlug(form.watch('slug'))
   return (
     <>
-      The link you share:{' '}
+      {tr('The link you share:')}{' '}
       <span className="font-medium break-all text-foreground">
         {slug || 'your-shop'}.{host}
       </span>
-      . You can choose it once.
+      {tr('. You can choose it once.')}
     </>
   )
 }
@@ -137,7 +138,7 @@ function ShopStep({ name, currency, slug, root }: { name: string; currency: stri
         <TextField
           control={form.control}
           name="name"
-          label="Shop name"
+          label={tr('Shop name')}
           autoComplete="off"
           autoFocus
           onValueChange={(value) => {
@@ -149,7 +150,7 @@ function ShopStep({ name, currency, slug, root }: { name: string; currency: stri
           <TextField
             control={form.control}
             name="slug"
-            label="Shop address"
+            label={tr('Shop address')}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -160,20 +161,20 @@ function ShopStep({ name, currency, slug, root }: { name: string; currency: stri
         <SelectField
           control={form.control}
           name="currency"
-          label="Currency"
-          description="Prices are stored in this currency."
-          options={currencyOptions}
+          label={tr('Currency')}
+          description={tr('Prices are stored in this currency.')}
+          options={currencyOptionsIn(adminLanguage())}
         />
         <CheckboxField
           control={form.control}
           name="samples"
-          label="Add sample products, a payment method and a shipping rate"
-          description="So you can place a test order right away. Change or delete them any time."
+          label={tr('Add sample products, a payment method and a shipping rate')}
+          description={tr('So you can place a test order right away. Change or delete them any time.')}
         />
         <FormError form={form} />
         <Field orientation="horizontal" className="justify-end">
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving…' : 'Continue'}
+            {form.formState.isSubmitting ? tr('Saving…') : tr('Continue')}
           </Button>
         </Field>
       </FieldGroup>

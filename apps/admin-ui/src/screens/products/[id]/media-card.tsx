@@ -7,6 +7,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { client, orpc } from '@/lib/orpc'
 import { GenerateImageAlt } from './ai-generate'
 import type { Product } from './product-detail'
+import { tr } from '@/lib/tr'
 
 const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,image/avif'
 
@@ -38,16 +39,16 @@ export function MediaCard({ product }: { product: Product }) {
         const saved = await client.admin.files.upload({ file })
         uploaded.push({ url: saved.url, alt: saved.alt })
       } catch (error) {
-        toast.error(`${file.name}: ${error instanceof Error ? error.message : 'Upload failed'}`)
+        toast.error(`${file.name}: ${error instanceof Error ? error.message : tr('Upload failed')}`)
       }
       setUploading((n) => n - 1)
     }
     if (!uploaded.length) return
     try {
       await saveImages([...currentImages(), ...uploaded])
-      toast.success(uploaded.length === 1 ? 'Image added' : `${uploaded.length} images added`)
+      toast.success(uploaded.length === 1 ? tr('Image added') : tr('{count} images added', { count: uploaded.length }))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save images')
+      toast.error(error instanceof Error ? error.message : tr('Could not save images'))
     }
   }
 
@@ -55,7 +56,7 @@ export function MediaCard({ product }: { product: Product }) {
     try {
       await saveImages(currentImages().filter((_, i) => i !== index))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not remove image')
+      toast.error(error instanceof Error ? error.message : tr('Could not remove image'))
     }
   }
 
@@ -74,7 +75,7 @@ export function MediaCard({ product }: { product: Product }) {
       className={dragging ? 'ring-2 ring-primary' : undefined}
     >
       <CardHeader>
-        <CardTitle>Media</CardTitle>
+        <CardTitle>{tr('Media')}</CardTitle>
         <CardAction className="flex gap-2">
           <GenerateImageAlt
             productId={product.id}
@@ -87,9 +88,13 @@ export function MediaCard({ product }: { product: Product }) {
               }))
               try {
                 await saveImages(images)
-                toast.success(alts.length === 1 ? 'Alt text saved' : `Alt text saved for ${alts.length} images`)
+                toast.success(
+                  alts.length === 1
+                    ? tr('Alt text saved')
+                    : tr('Alt text saved for {count} images', { count: alts.length }),
+                )
               } catch (error) {
-                toast.error(error instanceof Error ? error.message : 'Could not save alt text')
+                toast.error(error instanceof Error ? error.message : tr('Could not save alt text'))
               }
             }}
           />
@@ -101,7 +106,7 @@ export function MediaCard({ product }: { product: Product }) {
             onClick={() => input.current?.click()}
           >
             <Upload />
-            {uploading ? `Uploading ${uploading}…` : 'Add images'}
+            {uploading ? tr('Uploading {uploading}…', { uploading }) : tr('Add images')}
           </Button>
           <input
             ref={input}
@@ -134,10 +139,10 @@ export function MediaCard({ product }: { product: Product }) {
                   type="button"
                   variant="secondary"
                   size="icon"
-                  aria-label="Remove image"
+                  aria-label={tr('Remove image')}
                   disabled={update.isPending}
                   onClick={() => void remove(i)}
-                  className="absolute top-1.5 right-1.5 size-7 opacity-0 shadow-sm group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute top-1.5 end-1.5 size-7 opacity-0 shadow-sm group-hover:opacity-100 focus-visible:opacity-100"
                 >
                   <X />
                 </Button>
@@ -147,7 +152,7 @@ export function MediaCard({ product }: { product: Product }) {
         ) : (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <ImageIcon className="size-4" />
-            No images. Add some, or drop them here.
+            {tr('No images. Add some, or drop them here.')}
           </div>
         )}
       </CardContent>

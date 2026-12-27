@@ -369,7 +369,7 @@ export function ThemeEditor({
       <WorkspaceBody>
         <aside
           className={cn(
-            'w-full shrink-0 space-y-4 overflow-y-auto border-r p-3 md:w-64',
+            'w-full shrink-0 space-y-4 overflow-y-auto border-e p-3 md:w-64',
             pane !== 'sections' && 'max-md:hidden',
           )}
         >
@@ -411,7 +411,7 @@ export function ThemeEditor({
               setPane('settings')
             }}
             className={cn(
-              'flex w-full items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium',
+              'flex w-full items-center gap-2 rounded-md border px-3 py-2 text-start text-sm font-medium',
               selected === null && 'border-primary ring-1 ring-primary',
             )}
           >
@@ -434,11 +434,11 @@ export function ThemeEditor({
         </main>
 
         <aside
-          className={cn('w-full shrink-0 overflow-y-auto border-l p-4 md:w-80', pane !== 'settings' && 'max-md:hidden')}
+          className={cn('w-full shrink-0 overflow-y-auto border-s p-4 md:w-80', pane !== 'settings' && 'max-md:hidden')}
         >
           {selectedSection && selectedBlock ? (
             <div className="space-y-4">
-              <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setSelectedBlockId(null)}>
+              <Button variant="ghost" size="sm" className="-ms-2" onClick={() => setSelectedBlockId(null)}>
                 <ChevronLeftIcon />
                 {selectedDefinition?.name ?? 'Section'}
               </Button>

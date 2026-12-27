@@ -16,6 +16,7 @@ import { formatMoney } from '@/lib/money'
 import { client, orpc } from '@/lib/orpc'
 import { OptionsDialog } from './options-dialog'
 import type { Product } from './product-detail'
+import { tr } from '@/lib/tr'
 
 type Variant = Product['variants'][number]
 
@@ -45,7 +46,9 @@ export function VariantsCard({ product, currency }: { product: Product; currency
     const current = queryClient.getQueryData<Product>(productKey) ?? product
     const keep = current.variants.filter((v) => !ids.includes(v.id))
     if (keep.length === 0) {
-      throw new Error('A product needs at least one variant. To sell it without variants, remove its options instead.')
+      throw new Error(
+        tr('A product needs at least one variant. To sell it without variants, remove its options instead.'),
+      )
     }
     const saved = await setVariants.mutateAsync({
       id: product.id,
@@ -72,7 +75,7 @@ export function VariantsCard({ product, currency }: { product: Product; currency
       ? []
       : [
           col.accessor('title', {
-            header: 'Variant',
+            header: tr('Variant'),
             cell: (c) => (
               <span className="flex items-center gap-2">
                 <VariantThumb url={c.row.original.imageUrl} />
@@ -82,24 +85,24 @@ export function VariantsCard({ product, currency }: { product: Product; currency
           }),
         ]),
     col.accessor('priceCents', {
-      header: 'Price',
+      header: tr('Price'),
       cell: (c) => money(c.getValue()),
       meta: { className: 'tabular-nums' },
     }),
     col.accessor('compareAtPriceCents', {
-      header: 'Compare-at',
+      header: tr('Compare-at'),
       cell: (c) => <span className="text-muted-foreground">{money(c.getValue())}</span>,
       meta: { className: 'tabular-nums' },
     }),
     col.accessor('sku', { header: 'SKU', cell: (c) => c.getValue() ?? '—' }),
     col.accessor('inventoryQuantity', {
-      header: 'Available',
+      header: tr('Available'),
       cell: (c) => {
         const qty = c.getValue()
-        if (qty == null) return <span className="text-muted-foreground">Not tracked</span>
+        if (qty == null) return <span className="text-muted-foreground">{tr('Not tracked')}</span>
         return <span className={qty <= 0 ? 'text-destructive' : undefined}>{qty}</span>
       },
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
   ]
 
@@ -107,16 +110,18 @@ export function VariantsCard({ product, currency }: { product: Product; currency
     <Card>
       <CardHeader>
         <CardTitle>
-          {isDefaultOnly(product) ? 'Pricing & inventory' : `Variants (${product.variants.length})`}
+          {isDefaultOnly(product)
+            ? tr('Pricing & inventory')
+            : tr('Variants ({count})', { count: product.variants.length })}
         </CardTitle>
         <CardAction>
           <Button variant="outline" size="sm" onClick={() => setEditingOptions(true)}>
             {isDefaultOnly(product) ? (
               <>
-                <PlusIcon /> Add options
+                <PlusIcon /> {tr('Add options')}
               </>
             ) : (
-              'Edit options'
+              tr('Edit options')
             )}
           </Button>
         </CardAction>
@@ -133,7 +138,7 @@ export function VariantsCard({ product, currency }: { product: Product; currency
               ? undefined
               : { entity: 'variant', remove: deleteVariants, invalidate: orpc.admin.products.key() }
           }
-          empty="No variants."
+          empty={tr('No variants.')}
         />
       </CardContent>
       <OptionsDialog product={product} open={editingOptions} onOpenChange={setEditingOptions} />
@@ -142,7 +147,7 @@ export function VariantsCard({ product, currency }: { product: Product; currency
           {editing && (
             <>
               <DialogHeader>
-                <DialogTitle>{isDefaultOnly(product) ? 'Pricing & inventory' : editing.title}</DialogTitle>
+                <DialogTitle>{isDefaultOnly(product) ? tr('Pricing & inventory') : editing.title}</DialogTitle>
                 <DialogDescription>{product.title}</DialogDescription>
               </DialogHeader>
               <VariantForm
@@ -194,7 +199,7 @@ function VariantForm({
         queryClient.invalidateQueries({ queryKey: orpc.admin.products.get.queryKey({ input: { id: productId } }) }),
         queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() }),
       ])
-      toast.success('Variant saved')
+      toast.success(tr('Variant saved'))
       onSaved()
     } catch (error) {
       setServerError(form, error, { CONFLICT: 'sku' })
@@ -207,30 +212,30 @@ function VariantForm({
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup>
         <div className="grid grid-cols-2 gap-4">
-          <MoneyField control={form.control} name="priceCents" label="Price" currency={currency} />
+          <MoneyField control={form.control} name="priceCents" label={tr('Price')} currency={currency} />
           <MoneyField
             control={form.control}
             name="compareAtPriceCents"
-            label="Compare-at price"
+            label={tr('Compare-at price')}
             currency={currency}
             nullable
           />
         </div>
-        <TextField control={form.control} name="sku" label="SKU" nullable autoComplete="off" />
+        <TextField control={form.control} name="sku" label={tr('SKU')} nullable autoComplete="off" />
         <IntegerField
           control={form.control}
           name="inventoryQuantity"
-          label="Available"
+          label={tr('Available')}
           nullable
           min={0}
-          placeholder="Not tracked"
-          description="Leave empty to sell without tracking stock."
+          placeholder={tr('Not tracked')}
+          description={tr('Leave empty to sell without tracking stock.')}
         />
         <VariantImagePicker control={form.control} productId={productId} images={images} />
         <FormError form={form} />
         <Field orientation="horizontal" className="justify-end">
           <Button type="submit" disabled={isSubmitting || !isDirty}>
-            {isSubmitting ? 'Saving…' : 'Save'}
+            {isSubmitting ? tr('Saving…') : tr('Save')}
           </Button>
         </Field>
       </FieldGroup>
@@ -279,7 +284,7 @@ function VariantImagePicker({
       await queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() })
       field.onChange(saved.url)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not add the image')
+      toast.error(error instanceof Error ? error.message : tr('Could not add the image'))
     } finally {
       setUploading(false)
     }
@@ -288,13 +293,13 @@ function VariantImagePicker({
   const tile = 'flex size-14 flex-col items-center justify-center gap-0.5 rounded-md border text-[11px] leading-tight'
   return (
     <Field>
-      <FieldLabel>Image</FieldLabel>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Variant image">
+      <FieldLabel>{tr('Image')}</FieldLabel>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr('Variant image')}>
         <button
           type="button"
           role="radio"
           aria-checked={isDefault}
-          aria-label="Default: the product's first image"
+          aria-label={tr("Default: the product's first image")}
           onClick={() => field.onChange(null)}
           className={cn(
             'relative size-14 overflow-hidden rounded-md border',
@@ -306,13 +311,13 @@ function VariantImagePicker({
             <>
               <img src={first.url} alt="" className="size-full object-cover" />
               <span className="absolute inset-x-0 bottom-0 bg-background/80 py-0.5 text-center text-[10px] leading-tight">
-                Default
+                {tr('Default')}
               </span>
             </>
           ) : (
             <>
               <ImageIcon className="size-4" />
-              Default
+              {tr('Default')}
             </>
           )}
         </button>
@@ -322,7 +327,7 @@ function VariantImagePicker({
             type="button"
             role="radio"
             aria-checked={value === image.url}
-            aria-label={image.alt || 'Product image'}
+            aria-label={image.alt || tr('Product image')}
             onClick={() => field.onChange(image.url)}
             className={cn('size-14 overflow-hidden rounded-md border', value === image.url && 'ring-2 ring-primary')}
           >
@@ -336,7 +341,7 @@ function VariantImagePicker({
           className={cn(tile, 'border-dashed bg-muted/30 text-muted-foreground hover:border-foreground/40')}
         >
           <ImagePlusIcon className="size-4" />
-          {uploading ? 'Adding…' : 'Add'}
+          {uploading ? tr('Adding…') : tr('Add')}
         </button>
         <input
           ref={input}
@@ -351,12 +356,13 @@ function VariantImagePicker({
         />
       </div>
       <FieldDescription>
-        Shown when a customer picks this variant. “Default” uses the product’s first image; “Add” uploads a new one to
-        the product.
+        {tr(
+          'Shown when a customer picks this variant. “Default” uses the product’s first image; “Add” uploads a new one to the product.',
+        )}
       </FieldDescription>
       {stale && (
         <p className="text-sm text-muted-foreground">
-          The picked image was removed from the product. Choose another or Default.
+          {tr('The picked image was removed from the product. Choose another or Default.')}
         </p>
       )}
     </Field>

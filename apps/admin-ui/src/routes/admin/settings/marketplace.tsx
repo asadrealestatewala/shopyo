@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { NoAccess } from '@/components/admin/no-access'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { getMarketplaceInstanceUrl } from '@/screens/apps/functions'
 import { MarketplaceCard } from '@/screens/settings/marketplace-card'
@@ -16,7 +17,7 @@ function MarketplaceSettingsPage() {
   if (!tenant?.superAdmin) return <NoAccess message="Only super admins can manage the marketplace." />
   return (
     <>
-      <PageHeader title="Marketplace" />
+      <PageHeader title={tr('Marketplace')} />
       <MarketplaceCard defaultMarketplaceUrl={DEFAULT_MARKETPLACE_URL} defaultPublicUrl={instanceUrl} />
     </>
   )

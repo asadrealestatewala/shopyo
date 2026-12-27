@@ -39,7 +39,7 @@ export function UpdateMenuItem({ enabled }: { enabled: boolean }) {
         <DialogTrigger render={<SidebarMenuButton tooltip="Update available" size="sm" />}>
           <DownloadIcon />
           <span>Update available</span>
-          <span className="ml-auto size-1.5 rounded-full bg-green-500" aria-hidden />
+          <span className="ms-auto size-1.5 rounded-full bg-green-500" aria-hidden />
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>

@@ -1,6 +1,7 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Skeleton } from '@/components/ui/skeleton'
+import { adminDirection, tr } from '@/lib/tr'
 
 /** Relative change; null when there's nothing to compare with */
 export function change(current: number, previous: number) {
@@ -9,7 +10,9 @@ export function change(current: number, previous: number) {
 }
 
 export function formatPercent(v: number) {
-  return new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format(v)
+  const text = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format(v)
+  // Next to Urdu words the % would jump to the other side of the number: these marks keep it a left to right piece
+  return adminDirection() === 'rtl' ? `\u2066${text}\u2069` : text
 }
 
 export function StatTile({
@@ -40,7 +43,7 @@ export function StatTile({
     </>
   )
   const className = cn(
-    'rounded-xl bg-card p-4 text-left shadow-card',
+    'rounded-xl bg-card p-4 text-start shadow-card',
     onSelect && 'transition-colors hover:bg-muted/50',
     selected && 'ring-2 ring-brand',
   )
@@ -61,7 +64,7 @@ function Change({ value }: { value: number | null }) {
   return (
     <span className={cn('inline-flex items-center text-xs font-medium tabular-nums', up ? 'text-growth' : 'text-loss')}>
       <Icon className="size-3.5" aria-hidden />
-      <span className="sr-only">{up ? 'Up' : 'Down'}</span>
+      <span className="sr-only">{up ? tr('Up') : tr('Down')}</span>
       {formatPercent(Math.abs(value))}
     </span>
   )

@@ -2,6 +2,7 @@ import { Link, type ToOptions } from '@tanstack/react-router'
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeftIcon } from 'lucide-react'
+import { tr } from '@/lib/tr'
 
 /** The ids of the two places in the admin's top bar that a page's title and actions are shown in */
 export const TITLE_SLOT = 'page-title'
@@ -51,7 +52,7 @@ export function PageHeader({
           className="inline-flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeftIcon className="size-4" />
-          {back.label}
+          {tr(back.label)}
         </Link>
       )}
       {back && inBar && <span className="text-muted-foreground/50">/</span>}

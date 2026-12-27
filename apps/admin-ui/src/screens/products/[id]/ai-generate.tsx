@@ -4,6 +4,7 @@ import { AI_LENGTHS, AI_TONES, aiCapabilities } from '@shopnex/marketplace-sdk/a
 import { AiDialog, options } from '@/components/admin/ai-dialog'
 import { CheckboxField, SelectField, TextareaField, useZodForm } from '@/components/admin/form'
 import { Badge } from '@/components/ui/badge'
+import { tr } from '@/lib/tr'
 
 const descriptionInput = aiCapabilities['product.description'].input
 
@@ -19,20 +20,20 @@ export function GenerateDescription({
     <AiDialog
       capability="product.description"
       subject={{ productId }}
-      title="Generate a description"
-      description="Written from the product's title, options, tags and current description."
+      title={tr('Generate a description')}
+      description={tr("Written from the product's title, options, tags and current description.")}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <>
           <div className="grid grid-cols-2 gap-4">
-            <SelectField control={form.control} name="tone" label="Tone" options={options(AI_TONES)} />
-            <SelectField control={form.control} name="length" label="Length" options={options(AI_LENGTHS)} />
+            <SelectField control={form.control} name="tone" label={tr('Tone')} options={options(AI_TONES)} />
+            <SelectField control={form.control} name="length" label={tr('Length')} options={options(AI_LENGTHS)} />
           </div>
           <TextareaField
             control={form.control}
             name="instructions"
-            label="Instructions"
-            description="Optional, e.g. “mention it’s machine washable”"
+            label={tr('Instructions')}
+            description={tr('Optional, e.g. “mention it’s machine washable”')}
             rows={2}
           />
         </>
@@ -40,7 +41,7 @@ export function GenerateDescription({
       // Sanitized by Shopyo before it gets here
       preview={(output) => (
         <div
-          className="[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:font-semibold [&_em]:italic"
+          className="[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:ps-6 [&_strong]:font-semibold [&_em]:italic"
           dangerouslySetInnerHTML={{ __html: output.descriptionHtml }}
         />
       )}
@@ -63,15 +64,15 @@ export function GenerateSeo({
     <AiDialog
       capability="product.seo"
       subject={{ productId }}
-      title="Generate a search listing"
-      description="A page title and meta description for search engines."
+      title={tr('Generate a search listing')}
+      description={tr('A page title and meta description for search engines.')}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <TextareaField
           control={form.control}
           name="instructions"
-          label="Instructions"
-          description="Optional, e.g. “target ‘linen summer dress’”"
+          label={tr('Instructions')}
+          description={tr('Optional, e.g. “target ‘linen summer dress’”')}
           rows={2}
         />
       }
@@ -105,22 +106,24 @@ export function GenerateImageAlt({
       capability="product.image_alt"
       subject={{ productId }}
       trigger="Generate alt text"
-      title="Generate alt text"
-      description="Describes what the model sees in each image, for screen readers and image search. Needs a model that can see images."
+      title={tr('Generate alt text')}
+      description={tr(
+        'Describes what the model sees in each image, for screen readers and image search. Needs a model that can see images.',
+      )}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <>
           <CheckboxField
             control={form.control}
             name="onlyMissing"
-            label="Only images without alt text"
-            description="Up to 10 images per run."
+            label={tr('Only images without alt text')}
+            description={tr('Up to 10 images per run.')}
           />
           <TextareaField
             control={form.control}
             name="instructions"
-            label="Instructions"
-            description="Optional, e.g. “mention the colour of the fabric”"
+            label={tr('Instructions')}
+            description={tr('Optional, e.g. “mention the colour of the fabric”')}
             rows={2}
           />
         </>
@@ -138,7 +141,7 @@ export function GenerateImageAlt({
               <p>{alt}</p>
             </li>
           ))}
-          {output.images.length === 0 && <li className="text-muted-foreground">Nothing to describe.</li>}
+          {output.images.length === 0 && <li className="text-muted-foreground">{tr('Nothing to describe.')}</li>}
         </ul>
       )}
       onUse={(output) => onUse(output.images)}
@@ -162,32 +165,32 @@ export function GenerateClassification({
       capability="product.classify"
       subject={{ productId }}
       trigger="Suggest"
-      title="Suggest how to organize this"
-      description="A product type, tags and collections, based on what the shop already uses."
+      title={tr('Suggest how to organize this')}
+      description={tr('A product type, tags and collections, based on what the shop already uses.')}
       input={() => new Promise((resolve) => void form.handleSubmit(resolve, () => resolve(null))())}
       fields={
         <TextareaField
           control={form.control}
           name="instructions"
-          label="Instructions"
-          description="Optional, e.g. “this is a gift item”"
+          label={tr('Instructions')}
+          description={tr('Optional, e.g. “this is a gift item”')}
           rows={2}
         />
       }
       preview={(output) => (
         <dl className="space-y-3">
           <div>
-            <dt className="text-xs text-muted-foreground">Product type</dt>
+            <dt className="text-xs text-muted-foreground">{tr('Product type')}</dt>
             <dd>{output.productType || '—'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Tags (added to the current ones)</dt>
+            <dt className="text-xs text-muted-foreground">{tr('Tags (added to the current ones)')}</dt>
             <dd className="flex flex-wrap gap-1.5">
               {output.tags.length ? output.tags.map((tag) => <Badge key={tag}>{tag}</Badge>) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Collections (added right away)</dt>
+            <dt className="text-xs text-muted-foreground">{tr('Collections (added right away)')}</dt>
             <dd className="flex flex-wrap gap-1.5">
               {output.collections.length
                 ? output.collections.map((handle) => (

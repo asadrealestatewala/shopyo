@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { ChannelPicker } from '@/components/admin/channel-picker'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 export function ProductChannelsCard({ productId }: { productId: string }) {
   const queryClient = useQueryClient()
@@ -12,9 +13,9 @@ export function ProductChannelsCard({ productId }: { productId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sales channels</CardTitle>
+        <CardTitle>{tr('Sales channels')}</CardTitle>
         <CardDescription>
-          Where this product is sold. Only active products show, on the channels checked.
+          {tr('Where this product is sold. Only active products show, on the channels checked.')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -30,7 +31,7 @@ export function ProductChannelsCard({ productId }: { productId: string }) {
                 queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() }),
               ])
             } catch (error) {
-              toast.error(error instanceof Error ? error.message : 'Could not save sales channels')
+              toast.error(error instanceof Error ? error.message : tr('Could not save sales channels'))
             }
           }}
         />

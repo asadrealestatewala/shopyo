@@ -300,13 +300,13 @@ export function TranslationWorkspace({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by title"
               aria-label="Search by title"
-              className="col-span-2 w-full sm:ml-auto sm:w-56"
+              className="col-span-2 w-full sm:ms-auto sm:w-56"
             />
           </div>
 
           <WorkspaceBody className="flex-col md:flex-row">
             {/* On a phone the list sits above the record instead of beside it */}
-            <aside className="flex h-52 w-full shrink-0 flex-col border-b md:h-auto md:w-80 md:border-r md:border-b-0">
+            <aside className="flex h-52 w-full shrink-0 flex-col border-b md:h-auto md:w-80 md:border-e md:border-b-0">
               <p className="px-4 py-3 text-sm text-muted-foreground">
                 {records.loading ? 'Loading…' : `${String(shown.length)} of ${String(records.total)} ${noun}`}
               </p>
@@ -319,7 +319,7 @@ export function TranslationWorkspace({
                       onClick={() => onChange({ id: record.id })}
                       aria-current={open?.record.id === record.id}
                       className={cn(
-                        'flex w-full flex-col items-start gap-1 rounded-md px-3 py-2 text-left text-sm hover:bg-muted/60',
+                        'flex w-full flex-col items-start gap-1 rounded-md px-3 py-2 text-start text-sm hover:bg-muted/60',
                         open?.record.id === record.id && 'bg-muted',
                       )}
                     >
@@ -454,7 +454,7 @@ function RecordFields({
                             type="button"
                             variant="ghost"
                             size="xs"
-                            className="ml-auto"
+                            className="ms-auto"
                             onClick={() => t.setDraft(field.key, field.source)}
                           >
                             Copy original

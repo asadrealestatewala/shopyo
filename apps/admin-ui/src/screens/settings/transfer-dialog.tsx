@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { storedImageUrl } from '@/lib/image-url'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Method = Outputs['admin']['paymentMethods']['list'][number]
 type TransferMethod = Method & { transfer: NonNullable<Method['transfer']> }
@@ -42,7 +43,7 @@ export function AddTransferButton() {
     <>
       <Button className="min-h-11" onClick={() => setOpen(true)}>
         <PlusIcon />
-        Add JazzCash, Easypaisa or bank
+        {tr('Add JazzCash, Easypaisa or bank')}
       </Button>
       {open && (
         <TransferDialog
@@ -89,7 +90,7 @@ export function TransferDialog({ method, onClose }: { method?: TransferMethod; o
     }
     return finish(
       method ? update.mutateAsync({ id: method.id, ...values }) : create.mutateAsync(values),
-      method ? 'Account saved' : `${values.name} added`,
+      method ? tr('Account saved') : tr('{name} added', { name: tr(values.name) }),
     )
   })
 
@@ -97,14 +98,14 @@ export function TransferDialog({ method, onClose }: { method?: TransferMethod; o
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{method ? 'Your account' : 'Get paid by transfer'}</DialogTitle>
+          <DialogTitle>{method ? tr('Your account') : tr('Get paid by transfer')}</DialogTitle>
           <DialogDescription>
-            Customers see this account after they order, send the money to you, and type the transaction ID.
+            {tr('Customers see this account after they order, send the money to you, and type the transaction ID.')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="[&_input:not([type=checkbox])]:h-11">
           <FieldGroup>
-            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Where is your account?">
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label={tr('Where is your account?')}>
               {TRANSFER_KINDS.map((k) => (
                 <Button
                   key={k}
@@ -114,7 +115,7 @@ export function TransferDialog({ method, onClose }: { method?: TransferMethod; o
                   aria-pressed={k === kind}
                   onClick={() => form.setValue('transfer.kind', k, { shouldDirty: true })}
                 >
-                  {k === 'bank' ? 'Bank' : KINDS[k].name}
+                  {k === 'bank' ? tr('Bank') : KINDS[k].name}
                 </Button>
               ))}
             </div>
@@ -122,7 +123,7 @@ export function TransferDialog({ method, onClose }: { method?: TransferMethod; o
               <TextField
                 control={form.control}
                 name="transfer.bankName"
-                label="Bank’s name"
+                label={tr('Bank’s name')}
                 nullable
                 autoComplete="off"
               />
@@ -130,25 +131,29 @@ export function TransferDialog({ method, onClose }: { method?: TransferMethod; o
             <TextField
               control={form.control}
               name="transfer.accountNumber"
-              label={KINDS[kind].number}
+              label={tr(KINDS[kind].number)}
               placeholder={KINDS[kind].placeholder}
               autoComplete="off"
             />
             <TextField
               control={form.control}
               name="transfer.accountName"
-              label="Name on the account"
-              description="Customers check this before they send, so write it exactly as the account shows it."
+              label={tr('Name on the account')}
+              description={tr('Customers check this before they send, so write it exactly as the account shows it.')}
               autoComplete="off"
             />
             <Field>
-              <FieldLabel>QR code (optional)</FieldLabel>
+              <FieldLabel>{tr('QR code (optional)')}</FieldLabel>
               {qrUrl && (
-                <img src={qrUrl} alt="Your QR code" className="size-40 rounded-lg border bg-white object-contain p-2" />
+                <img
+                  src={qrUrl}
+                  alt={tr('Your QR code')}
+                  className="size-40 rounded-lg border bg-white object-contain p-2"
+                />
               )}
               <div className="flex gap-2">
                 <Button type="button" variant="outline" className="min-h-11" onClick={() => setPicking(true)}>
-                  {qrUrl ? 'Change picture' : 'Add a picture of your QR code'}
+                  {qrUrl ? tr('Change picture') : tr('Add a picture of your QR code')}
                 </Button>
                 {qrUrl && (
                   <Button
@@ -157,34 +162,34 @@ export function TransferDialog({ method, onClose }: { method?: TransferMethod; o
                     className="min-h-11"
                     onClick={() => form.setValue('transfer.qrUrl', null, { shouldDirty: true })}
                   >
-                    Remove
+                    {tr('Remove')}
                   </Button>
                 )}
               </div>
               <FieldDescription>
-                From your app’s “receive money” screen, so customers can scan and pay.
+                {tr('From your app’s “receive money” screen, so customers can scan and pay.')}
               </FieldDescription>
             </Field>
             <TextareaField
               control={form.control}
               name="instructions"
-              label="Anything else to tell customers (optional)"
+              label={tr('Anything else to tell customers (optional)')}
               nullable
               rows={2}
             />
-            <CheckboxField control={form.control} name="active" label="Offer at checkout" />
+            <CheckboxField control={form.control} name="active" label={tr('Offer at checkout')} />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-between">
               {method ? (
                 <DialogDeleteButton
-                  onDelete={() => finish(remove.mutateAsync({ id: method.id }), 'Account removed')}
+                  onDelete={() => finish(remove.mutateAsync({ id: method.id }), tr('Account removed'))}
                   pending={remove.isPending}
                 />
               ) : (
                 <span />
               )}
               <Button type="submit" className="min-h-11" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving…' : method ? 'Save' : 'Add account'}
+                {form.formState.isSubmitting ? tr('Saving…') : method ? tr('Save') : tr('Add account')}
               </Button>
             </Field>
           </FieldGroup>

@@ -108,7 +108,7 @@ function SettingField({
             onChange={(e) => onChange(e.target.value)}
             className="font-mono text-xs"
           />
-          <p className="text-right text-xs text-muted-foreground tabular-nums">
+          <p className="text-end text-xs text-muted-foreground tabular-nums">
             {text.length.toLocaleString()} / {MAX_CODE_LENGTH.toLocaleString()}
           </p>
         </div>
@@ -142,7 +142,7 @@ function SettingField({
             onChange={(e) => onChange(Number(e.target.value))}
             className="flex-1 accent-primary"
           />
-          <span className="w-12 text-right text-sm tabular-nums">
+          <span className="w-12 text-end text-sm tabular-nums">
             {n}
             {f.unit}
           </span>

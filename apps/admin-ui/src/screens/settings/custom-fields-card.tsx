@@ -65,7 +65,7 @@ const columns = [
   col.display({
     id: 'actions',
     cell: ({ row: { original: f } }) => <EditButton field={f} />,
-    meta: { className: 'text-right' },
+    meta: { className: 'text-end' },
   }),
 ]
 

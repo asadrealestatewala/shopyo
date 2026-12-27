@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { tr } from '@/lib/tr'
 
 /** For an empty list: adds a few labelled samples to try the admin and checkout with, then refreshes the list */
 export function AddSampleButton({
@@ -35,14 +36,14 @@ export function AddSampleButton({
           await queryClient.invalidateQueries({ queryKey: invalidate })
           toast.success(added)
         } catch {
-          toast.error(`Could not add the samples`)
+          toast.error(tr('Could not add the samples'))
         } finally {
           setPending(false)
         }
       }}
     >
       {Icon && <Icon />}
-      {pending ? 'Adding…' : label}
+      {pending ? tr('Adding…') : label}
     </Button>
   )
 }

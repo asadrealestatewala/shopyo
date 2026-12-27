@@ -186,7 +186,7 @@ function Result({ job, onboarding, onContinue }: { job: Job; onboarding: boolean
           Added {counts.products} {counts.products === 1 ? 'product' : 'products'} from{' '}
           {job.origin.replace(/^https?:\/\//, '')}
         </p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
           <li>
             {counts.variants} {counts.variants === 1 ? 'variant' : 'variants'}, {counts.collections}{' '}
             {counts.collections === 1 ? 'collection' : 'collections'} and {counts.pages}{' '}
@@ -215,7 +215,7 @@ function Result({ job, onboarding, onContinue }: { job: Job; onboarding: boolean
       {job.problems.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted-foreground">What did not come across</summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
+          <ul className="mt-2 list-disc space-y-1 ps-5 text-muted-foreground">
             {job.problems.map((problem) => (
               <li key={problem}>{problem}</li>
             ))}

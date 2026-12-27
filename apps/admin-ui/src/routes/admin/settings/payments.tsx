@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { PaymentAppsCard, PaymentMethodsCard } from '@/screens/settings/payment-methods-card'
 import { UnpaidOrdersCard } from '@/screens/settings/unpaid-orders-card'
@@ -8,7 +9,7 @@ function PaymentsSettingsPage() {
   const tenant = Route.useRouteContext().access.tenant
   return (
     <>
-      <PageHeader title="Payments" />
+      <PageHeader title={tr('Payments')} />
       <PaymentMethodsCard />
       <UnpaidOrdersCard />
       {tenant && <PaymentAppsCard shopId={tenant.shop.id} />}

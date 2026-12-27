@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { tr } from '@/lib/tr'
 
 export function DeleteSelectedButton({
   ids,
@@ -29,10 +30,10 @@ export function DeleteSelectedButton({
     setBusy(true)
     try {
       for (let start = 0; start < ids.length; start += 100) await remove(ids.slice(start, start + 100))
-      toast.success(`Deleted ${ids.length} ${entity}`)
+      toast.success(tr('Deleted {count} {entity}', { count: ids.length, entity }))
       await onDeleted()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : `Could not delete selected ${entity}.`)
+      toast.error(error instanceof Error ? error.message : tr('Could not delete selected {entity}.', { entity }))
     } finally {
       setBusy(false)
       setOpen(false)
@@ -47,21 +48,21 @@ export function DeleteSelectedButton({
     >
       <DialogTrigger render={<Button size="sm" variant="destructive" disabled={ids.length === 0} />}>
         <Trash2Icon />
-        Delete selected
+        {tr('Delete selected')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            Delete {ids.length} {entity}?
-          </DialogTitle>
-          <DialogDescription>This permanently deletes the selected {entity}. This cannot be undone.</DialogDescription>
+          <DialogTitle>{tr('Delete {count} {entity}?', { count: ids.length, entity })}</DialogTitle>
+          <DialogDescription>
+            {tr('This permanently deletes the selected {entity}. This cannot be undone.', { entity })}
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button variant="destructive" disabled={busy} onClick={() => void deleteRows()}>
-            {busy ? 'Deleting…' : `Delete ${ids.length}`}
+            {busy ? tr('Deleting…') : tr('Delete {count}', { count: ids.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

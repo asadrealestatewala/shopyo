@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { CarrierAppsCard, CarrierServicesCard } from '@/screens/settings/carrier-services-card'
 import { ShippingRatesCard } from '@/screens/settings/shipping-rates-card'
@@ -10,7 +11,7 @@ function ShippingSettingsPage() {
   const shopId = access.tenant.shop.id
   return (
     <>
-      <PageHeader title="Shipping" />
+      <PageHeader title={tr('Shipping')} />
       <ShippingRatesCard currency={access.tenant.shop.currency} />
       <CarrierServicesCard />
       <CarrierAppsCard shopId={shopId} />

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { StorefrontKeysCard } from '@/screens/settings/storefront-keys-card'
 
@@ -6,7 +7,7 @@ export const Route = createFileRoute('/admin/settings/storefront-keys')({ compon
 function StorefrontKeysSettingsPage() {
   return (
     <>
-      <PageHeader title="Storefront keys" />
+      <PageHeader title={tr('Storefront keys')} />
       <StorefrontKeysCard />
     </>
   )

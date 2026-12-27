@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { tr } from '@/lib/tr'
 import { PageHeader } from '@/components/admin/page-header'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { StoreImportPanel } from '@/screens/store-import/store-import-panel'
@@ -14,7 +15,7 @@ function ImportSettingsPage() {
   const { url } = Route.useSearch()
   return (
     <>
-      <PageHeader title="Import a store" />
+      <PageHeader title={tr('Import a store')} />
       <Card>
         <CardHeader>
           <CardTitle>Import a Shopify or WooCommerce store</CardTitle>

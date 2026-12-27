@@ -57,14 +57,14 @@ const columns = [
     header: 'Last used',
     cell: ({ row: { original: t } }) => (
       <span className="text-muted-foreground tabular-nums">
-        {t.lastUsedAt ? formatDateTime(t.lastUsedAt) : 'Never'}
+        {t.lastUsedAt ? formatDateTime(t.lastUsedAt, 'en') : 'Never'}
       </span>
     ),
   }),
   col.display({
     id: 'actions',
     cell: ({ row: { original: t } }) => (t.revokedAt ? null : <RevokeButton apiToken={t} />),
-    meta: { className: 'text-right' },
+    meta: { className: 'text-end' },
   }),
 ]
 
@@ -268,7 +268,7 @@ function RevokeButton({ apiToken }: { apiToken: ApiToken }) {
           <DialogTitle>Revoke “{apiToken.name}”?</DialogTitle>
           <DialogDescription>
             Apps using this token stop working immediately and the webhooks it created are deleted. Created{' '}
-            {formatDate(apiToken.createdAt)}. This can&apos;t be undone.
+            {formatDate(apiToken.createdAt, 'en')}. This can&apos;t be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

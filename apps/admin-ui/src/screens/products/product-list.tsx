@@ -18,18 +18,24 @@ import { AddSamplesButton } from './add-samples-button'
 import { NewProductButton } from './new-product-button'
 import { ImportProductsDialog } from './import-products'
 import { ExportProductsDialog } from './export-products'
+import { tr } from '@/lib/tr'
 
 type Product = Outputs['admin']['products']['list']['items'][number]
 
+const statusName = { active: 'Active', draft: 'Draft', archived: 'Archived' } as const
 const statusVariant = { active: 'default', draft: 'secondary', archived: 'outline' } as const
 
 // Shopify-style: "12 in stock for 3 variants"; variants with no stock tracking don't count
 function inventory(p: Product) {
   const tracked = p.variants.filter((v) => v.inventoryQuantity != null)
-  if (tracked.length === 0) return <span className="text-muted-foreground">Not tracked</span>
+  if (tracked.length === 0) return <span className="text-muted-foreground">{tr('Not tracked')}</span>
   const total = tracked.reduce((sum, v) => sum + v.inventoryQuantity!, 0)
-  const forVariants = p.variants.length > 1 ? ` for ${p.variants.length} variants` : ''
-  return <span className={total <= 0 ? 'text-destructive' : undefined}>{`${total} in stock${forVariants}`}</span>
+  const count = p.variants.length
+  return (
+    <span className={total <= 0 ? 'text-destructive' : undefined}>
+      {tr(count > 1 ? '{total} in stock for {count} variants' : '{total} in stock', { total, count })}
+    </span>
+  )
 }
 
 function price(p: Product, currency: string) {
@@ -43,7 +49,7 @@ const columnsFor = (currency: string, channels: { id: string; name: string }[] |
   const col = columnHelper<Product>()
   return [
     col.accessor('title', {
-      header: 'Product',
+      header: tr('Product'),
       cell: ({ row: { original: p } }) => (
         <div className="flex items-center gap-3">
           <ProductThumb src={p.images[0]?.url} />
@@ -64,32 +70,32 @@ const columnsFor = (currency: string, channels: { id: string; name: string }[] |
       },
     }),
     col.accessor('status', {
-      header: 'Status',
+      header: tr('Status'),
       cell: (c) => (
         <Badge variant={statusVariant[c.getValue()]} className="capitalize">
-          {c.getValue()}
+          {tr(statusName[c.getValue()])}
         </Badge>
       ),
     }),
     col.display({
       id: 'channels',
-      header: 'Sales channels',
+      header: tr('Sales channels'),
       cell: ({ row }) =>
         publishedOn(row.original.publications, channels) ?? (
-          <span className="text-muted-foreground">Not published</span>
+          <span className="text-muted-foreground">{tr('Not published')}</span>
         ),
     }),
-    col.display({ id: 'inventory', header: 'Inventory', cell: ({ row }) => inventory(row.original) }),
+    col.display({ id: 'inventory', header: tr('Inventory'), cell: ({ row }) => inventory(row.original) }),
     col.display({
       id: 'price',
-      header: 'Price',
+      header: tr('Price'),
       cell: ({ row }) => price(row.original, currency),
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
     col.accessor('updatedAt', {
-      header: 'Updated',
+      header: tr('Updated'),
       cell: (c) => formatDate(c.getValue()),
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
   ]
 }
@@ -110,7 +116,7 @@ export function ProductList({ currency }: { currency: string }) {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Products"
+        title={tr('Products')}
         actions={
           <div className="flex items-center gap-2">
             <ImportProductsDialog currency={currency} />
@@ -119,7 +125,7 @@ export function ProductList({ currency }: { currency: string }) {
           </div>
         }
       />
-      {!isBlank && <SearchInput value={search} onSearch={setSearch} placeholder="Search products" />}
+      {!isBlank && <SearchInput value={search} onSearch={setSearch} placeholder={tr('Search products')} />}
       <DataTable
         countKey={search ? undefined : 'products'}
         columns={columns}
@@ -128,12 +134,12 @@ export function ProductList({ currency }: { currency: string }) {
         rowLink={(p) => ({ to: '/admin/products/$id', params: { id: p.id } })}
         isPending={isPending}
         error={error}
-        empty={`No products match “${search}”.`}
+        empty={tr('No products match “{search}”.', { search })}
         blank={
           search ? undefined : (
             <EmptyState
               icon={PackageIcon}
-              title="Add your first product"
+              title={tr('Add your first product')}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <NewProductButton currency={currency} second />
@@ -141,7 +147,7 @@ export function ProductList({ currency }: { currency: string }) {
                 </div>
               }
             >
-              Products are what you sell. Create one, or look around with a few samples.
+              {tr('Products are what you sell. Create one, or look around with a few samples.')}
             </EmptyState>
           )
         }

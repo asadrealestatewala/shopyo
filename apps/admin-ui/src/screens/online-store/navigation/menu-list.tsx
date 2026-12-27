@@ -76,7 +76,7 @@ export function MenuList() {
       id: 'items',
       header: 'Items',
       cell: ({ row: { original: m } }) => countItems(m.items),
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
   ]
 

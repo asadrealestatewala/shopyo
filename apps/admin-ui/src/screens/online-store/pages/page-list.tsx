@@ -35,8 +35,8 @@ export function PageList() {
     }),
     col.accessor('updatedAt', {
       header: 'Updated',
-      cell: ({ getValue }) => formatDate(getValue()),
-      meta: { className: 'text-right' },
+      cell: ({ getValue }) => formatDate(getValue(), 'en'),
+      meta: { className: 'text-end' },
     }),
   ]
 

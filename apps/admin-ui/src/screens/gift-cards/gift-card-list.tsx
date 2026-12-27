@@ -59,11 +59,11 @@ export function GiftCardList({ currency }: { currency: string }) {
       header: 'For',
       cell: ({ row: { original: card } }) => card.recipientEmail ?? '',
     }),
-    col.accessor('createdAt', { header: 'Issued', cell: ({ getValue }) => formatDate(getValue()) }),
+    col.accessor('createdAt', { header: 'Issued', cell: ({ getValue }) => formatDate(getValue(), 'en') }),
     col.display({
       id: 'actions',
       cell: ({ row: { original: card } }) => <GiftCardDialog card={card} currency={currency} />,
-      meta: { className: 'text-right' },
+      meta: { className: 'text-end' },
     }),
   ]
 
@@ -184,7 +184,7 @@ function GiftCardDialog({ card, currency }: { card: GiftCard; currency: string }
               <li key={t.id} className="flex items-center justify-between py-2">
                 <span className="capitalize">
                   {t.kind}
-                  <span className="text-muted-foreground"> · {formatDate(t.createdAt)}</span>
+                  <span className="text-muted-foreground"> · {formatDate(t.createdAt, 'en')}</span>
                 </span>
                 <span className="tabular-nums">
                   {t.amountCents > 0 ? '+' : ''}

@@ -184,7 +184,7 @@ const columns = [
           <div className="truncate">{d.subject}</div>
         )}
         <div className="truncate text-xs text-muted-foreground">
-          To {d.to} · <span className="tabular-nums">{formatDateTime(d.createdAt)}</span>
+          To {d.to} · <span className="tabular-nums">{formatDateTime(d.createdAt, 'en')}</span>
         </div>
       </div>
     ),

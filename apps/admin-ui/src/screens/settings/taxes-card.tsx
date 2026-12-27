@@ -51,7 +51,7 @@ export function TaxesCard() {
     col.accessor('ratePercent', {
       header: 'Rate',
       cell: (c) => `${c.getValue()}%`,
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
   ]
 

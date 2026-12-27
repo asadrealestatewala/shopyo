@@ -16,6 +16,7 @@ import { formatMoney } from '@/lib/money'
 import { client, orpc, type Inputs, type Outputs } from '@/lib/orpc'
 import { ExportOrdersDialog } from './export-orders'
 import { ImportOrdersDialog } from './import-orders'
+import { tr } from '@/lib/tr'
 
 type Order = Outputs['admin']['orders']['list']['items'][number]
 
@@ -24,8 +25,10 @@ function DeliveryBadges({ order, className }: { order: Order; className: string 
   return (
     <span className={cn('flex gap-1', className)}>
       <DeliveryBadge order={order} />
-      {!!order.checks?.refused && <Badge className="bg-loss/10 text-loss">Refused before</Badge>}
-      {!!order.checks?.duplicates.length && <Badge className="bg-marigold/25 text-foreground">Ordered twice?</Badge>}
+      {!!order.checks?.refused && <Badge className="bg-loss/10 text-loss">{tr('Refused before')}</Badge>}
+      {!!order.checks?.duplicates.length && (
+        <Badge className="bg-marigold/25 text-foreground">{tr('Ordered twice?')}</Badge>
+      )}
     </span>
   )
 }
@@ -33,14 +36,14 @@ function DeliveryBadges({ order, className }: { order: Order; className: string 
 const col = columnHelper<Order>()
 // The channel column only appears once the shop has more than one
 const columnsFor = (channels: { id: string; name: string }[] | undefined) => [
-  col.accessor('orderNumber', { header: 'Order', cell: (c) => orderName(c.getValue()) }),
+  col.accessor('orderNumber', { header: tr('Order'), cell: (c) => orderName(c.getValue()) }),
   col.accessor('createdAt', {
-    header: 'Date',
+    header: tr('Date'),
     cell: (c) => formatDate(c.getValue()),
     meta: { className: 'tabular-nums' },
   }),
   col.accessor('email', {
-    header: 'Customer',
+    header: tr('Customer'),
     cell: ({ row: { original: o } }) => (
       <>
         {o.customerName ?? o.email}
@@ -52,23 +55,23 @@ const columnsFor = (channels: { id: string; name: string }[] | undefined) => [
   ...(channels && channels.length > 1
     ? [
         col.accessor('channelId', {
-          header: 'Channel',
+          header: tr('Channel'),
           cell: ({ row: { original: o } }) => channels.find((c) => c.id === o.channelId)?.name ?? '—',
         }),
       ]
     : []),
   col.accessor('financialStatus', {
-    header: 'Payment',
+    header: tr('Payment'),
     cell: ({ row: { original: o } }) => <FinancialStatusBadge status={o.financialStatus} />,
   }),
   col.accessor('fulfillmentStatus', {
-    header: 'Delivery',
+    header: tr('Delivery'),
     cell: ({ row: { original: o } }) => <DeliveryBadges order={o} className="flex-wrap" />,
   }),
   col.accessor('totalCents', {
-    header: 'Total',
+    header: tr('Total'),
     cell: (c) => formatMoney(c.getValue(), c.row.original.currency),
-    meta: { className: 'text-right tabular-nums' },
+    meta: { className: 'text-end tabular-nums' },
   }),
 ]
 
@@ -121,21 +124,21 @@ export function OrderList() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Orders"
+        title={tr('Orders')}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" render={<Link to="/admin/orders/abandoned" />}>
-              Abandoned checkouts
+              {tr('Abandoned checkouts')}
             </Button>
             <ImportOrdersDialog />
             <ExportOrdersDialog />
             <Button render={<Link to="/admin/orders/new" />}>
-              <PlusIcon /> Create order
+              <PlusIcon /> {tr('Create order')}
             </Button>
           </div>
         }
       />
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Order views">
+      <div className="flex flex-wrap gap-1" role="group" aria-label={tr('Order views')}>
         {VIEWS.map((v) => (
           <Button
             key={v.key || 'all'}
@@ -145,11 +148,11 @@ export function OrderList() {
             aria-pressed={v === view}
             onClick={() => setFilter('view', v.key)}
           >
-            {v.label}
+            {tr(v.label)}
           </Button>
         ))}
       </div>
-      <SearchInput value={search} onSearch={setSearch} placeholder="Search by order number, email or customer" />
+      <SearchInput value={search} onSearch={setSearch} placeholder={tr('Search by order number, email or customer')} />
       <DataTable
         countKey={search || view.key ? undefined : 'orders'}
         columns={columns}
@@ -158,11 +161,11 @@ export function OrderList() {
         rowLink={(o) => ({ to: '/admin/orders/$id', params: { id: o.id } })}
         isPending={isPending}
         error={error}
-        empty={search ? `No orders match “${search}”.` : view.empty}
+        empty={search ? tr('No orders match “{search}”.', { search }) : view.empty}
         blank={
           search || view.key ? undefined : (
-            <EmptyState icon={ShoppingCartIcon} title="Your orders will show up here">
-              When a customer checks out, the order appears in this list.
+            <EmptyState icon={ShoppingCartIcon} title={tr('Your orders will show up here')}>
+              {tr('When a customer checks out, the order appears in this list.')}
             </EmptyState>
           )
         }

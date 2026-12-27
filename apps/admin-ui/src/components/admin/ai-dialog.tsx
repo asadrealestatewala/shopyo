@@ -19,6 +19,7 @@ import {
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 export const label = (value: string) => value[0]!.toUpperCase() + value.slice(1)
 export const options = (values: readonly string[]) => values.map((value) => ({ value, label: label(value) }))
@@ -34,7 +35,7 @@ export function AiDialog<C extends AiCapability>({
   capability,
   subject,
   title,
-  trigger = 'Generate',
+  trigger = tr('Generate'),
   description,
   fields,
   input,
@@ -78,7 +79,7 @@ export function AiDialog<C extends AiCapability>({
       // The output matches the capability asked for (the API checks it against that capability's schema)
       setResult(generated as unknown as Generated<C>)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not generate')
+      toast.error(error instanceof Error ? error.message : tr('Could not generate'))
     }
   }
 
@@ -103,13 +104,15 @@ export function AiDialog<C extends AiCapability>({
         {result ? (
           <div className="max-h-80 space-y-2 overflow-y-auto rounded-lg border p-3 text-sm">
             {preview(result.output)}
-            <p className="text-xs text-muted-foreground">By {result.provider.name}. Review it before saving.</p>
+            <p className="text-xs text-muted-foreground">
+              {tr('By {name}. Review it before saving.', { name: result.provider.name })}
+            </p>
           </div>
         ) : (
           <FieldGroup>
             {providers.length > 1 && (
               <Field>
-                <FieldLabel>Provider</FieldLabel>
+                <FieldLabel>{tr('Provider')}</FieldLabel>
                 <Select
                   items={providers.map((p) => ({ value: p.id, label: p.name }))}
                   value={provider.id}
@@ -135,7 +138,7 @@ export function AiDialog<C extends AiCapability>({
           {result ? (
             <>
               <Button type="button" variant="ghost" onClick={generate} disabled={run.isPending}>
-                {run.isPending ? 'Generating…' : 'Try again'}
+                {run.isPending ? tr('Generating…') : tr('Try again')}
               </Button>
               <Button
                 type="button"
@@ -144,13 +147,13 @@ export function AiDialog<C extends AiCapability>({
                   close(true)
                 }}
               >
-                Use this
+                {tr('Use this')}
               </Button>
             </>
           ) : (
             <Button type="button" onClick={generate} disabled={run.isPending}>
               <SparklesIcon />
-              {run.isPending ? 'Generating…' : 'Generate'}
+              {run.isPending ? tr('Generating…') : tr('Generate')}
             </Button>
           )}
         </DialogFooter>

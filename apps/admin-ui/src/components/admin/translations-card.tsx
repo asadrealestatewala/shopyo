@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { languageOptions } from '@/lib/languages'
 import { client, orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 export type Resource = 'product' | 'collection' | 'page'
 
@@ -42,25 +43,25 @@ export function translatableProductFields(product: {
   options: { id: string; name: string; optionValues: { id: string; name: string }[] }[]
 }): TranslatableField[] {
   return [
-    { key: 'title', label: 'Title', kind: 'text', source: product.title },
+    { key: 'title', label: tr('Title'), kind: 'text', source: product.title },
     {
       key: 'description',
-      label: 'Description',
+      label: tr('Description'),
       kind: 'html',
       source: product.descriptionHtml ?? product.description ?? '',
     },
     ...product.options.flatMap((option): TranslatableField[] => [
       {
         key: optionNameField(option.id),
-        label: 'Option name',
-        group: 'Product options',
+        label: tr('Option name'),
+        group: tr('Product options'),
         kind: 'text',
         source: option.name,
       },
       ...option.optionValues.map((value): TranslatableField => ({
         key: optionValueField(value.id),
-        label: `${option.name} value`,
-        group: 'Product options',
+        label: tr('{name} value', { name: option.name }),
+        group: tr('Product options'),
         kind: 'text',
         source: value.name,
       })),
@@ -96,15 +97,15 @@ export function TranslationsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Translations</CardTitle>
+        <CardTitle>{tr('Translations')}</CardTitle>
         <CardDescription>
-          The text shoppers read in another language. Anything left empty shows the original.{' '}
+          {tr('The text shoppers read in another language. Anything left empty shows the original.')}{' '}
           <Link
             to="/admin/translations"
             search={{ resource, id: resourceId, language }}
             className="underline underline-offset-2"
           >
-            Open in the translation workspace
+            {tr('Open in the translation workspace')}
           </Link>
         </CardDescription>
       </CardHeader>
@@ -115,16 +116,16 @@ export function TranslationsCard({
           <p className="text-sm text-destructive">{languages.error.message}</p>
         ) : !language ? (
           <p className="text-sm text-muted-foreground">
-            You have not published another language.{' '}
+            {tr('You have not published another language.')}{' '}
             <Link to="/admin/settings/languages" className="underline">
-              Add one in Settings → Languages
+              {tr('Add one in Settings → Languages')}
             </Link>{' '}
-            to translate into it.
+            {tr('to translate into it.')}
           </p>
         ) : (
           <div className="space-y-4">
             <Field>
-              <FieldLabel>Language</FieldLabel>
+              <FieldLabel>{tr('Language')}</FieldLabel>
               <Select
                 items={published.map((code) => ({ value: code, label: nameOf(code) }))}
                 value={language}
@@ -235,7 +236,7 @@ export function useTranslationDrafts({
     },
     onSuccess: async (_data, refresh) => {
       await onSaved()
-      toast.success(refresh ? 'Marked as up to date' : 'Translation saved')
+      toast.success(refresh ? tr('Marked as up to date') : tr('Translation saved'))
     },
     onError: (error) => toast.error(error.message),
   })
@@ -283,10 +284,10 @@ function TranslationFields({
             )}
             <div className="flex items-center gap-2">
               <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-              {t.isOutdated(field) && <Badge variant="outline">Outdated</Badge>}
+              {t.isOutdated(field) && <Badge variant="outline">{tr('Outdated')}</Badge>}
             </div>
             <p className="line-clamp-3 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-              {(field.kind === 'html' ? plain(field.source) : field.source) || 'Nothing to translate yet'}
+              {(field.kind === 'html' ? plain(field.source) : field.source) || tr('Nothing to translate yet')}
             </p>
             {field.kind === 'html' ? (
               <RichTextEditor
@@ -308,11 +309,11 @@ function TranslationFields({
       <Field orientation="horizontal" className="justify-end">
         {t.anyOutdated && (
           <Button type="button" variant="ghost" disabled={t.saving} onClick={() => t.save(true)}>
-            Mark as up to date
+            {tr('Mark as up to date')}
           </Button>
         )}
         <Button type="button" variant="outline" disabled={!t.dirty || t.saving} onClick={() => t.save(false)}>
-          {t.saving ? 'Saving…' : 'Save translation'}
+          {t.saving ? tr('Saving…') : tr('Save translation')}
         </Button>
       </Field>
     </FieldGroup>

@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { MAX_LANGUAGES } from '@shopnex/languages/schema'
 import { languageOptions } from '@/lib/languages'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 const nameOf = (code: string) => languageOptions(code).find((o) => o.value === code)?.label ?? code
 
@@ -27,7 +28,7 @@ export function LanguagesCard() {
     onSuccess: async (data) => {
       await refresh(data)
       setAdding(null)
-      toast.success('Language added')
+      toast.success(tr('Language added'))
     },
     onError: (error) => toast.error(error.message),
   })
@@ -35,7 +36,7 @@ export function LanguagesCard() {
     ...orpc.admin.languages.unpublish.mutationOptions(),
     onSuccess: async (data) => {
       await refresh(data)
-      toast.success('Language removed. Its translations are kept.')
+      toast.success(tr('Language removed. Its translations are kept.'))
     },
     onError: (error) => toast.error(error.message),
   })
@@ -47,11 +48,11 @@ export function LanguagesCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Languages</CardTitle>
+        <CardTitle>{tr('Languages')}</CardTitle>
         <CardDescription>
-          Add a language and customers can switch to it from a button at the top of your shop. Buttons, the cart and the
-          checkout are already translated into Urdu, French, German and Spanish. Your own words, like product names and
-          pages, stay as you wrote them until you translate them.
+          {tr(
+            'Add a language and customers can switch to it from a button at the top of your shop. Buttons, the cart and the checkout are already translated into Urdu, French, German and Spanish. Your own words, like product names and pages, stay as you wrote them until you translate them.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -64,10 +65,10 @@ export function LanguagesCard() {
             <ul className="divide-y rounded-md border text-sm">
               <li className="flex items-center justify-between gap-2 px-3 py-2">
                 <span className="flex items-center gap-2">
-                  {nameOf(data!.default)} <Badge variant="secondary">Default</Badge>
+                  {nameOf(data!.default)} <Badge variant="secondary">{tr('Default')}</Badge>
                 </span>
                 <Link to="/admin/settings/general" className="text-muted-foreground underline">
-                  Change in General
+                  {tr('Change in General')}
                 </Link>
               </li>
               {data!.languages.map((code) => (
@@ -80,7 +81,7 @@ export function LanguagesCard() {
                     disabled={unpublish.isPending}
                     onClick={() => unpublish.mutate({ code })}
                   >
-                    Remove
+                    {tr('Remove')}
                   </Button>
                 </li>
               ))}
@@ -88,18 +89,20 @@ export function LanguagesCard() {
             {data!.languages.length > 0 && (
               <p className="text-sm text-muted-foreground">
                 <Link to="/admin/translations" className="underline">
-                  Translate your products, collections and pages
+                  {tr('Translate your products, collections and pages')}
                 </Link>
               </p>
             )}
             {data!.languages.length >= MAX_LANGUAGES ? (
-              <p className="text-sm text-muted-foreground">A shop can publish up to {MAX_LANGUAGES} languages.</p>
+              <p className="text-sm text-muted-foreground">
+                {tr('A shop can publish up to {MAX_LANGUAGES} languages.', { MAX_LANGUAGES })}
+              </p>
             ) : (
               <Field orientation="horizontal">
-                <FieldLabel className="sr-only">Add a language</FieldLabel>
+                <FieldLabel className="sr-only">{tr('Add a language')}</FieldLabel>
                 <Select items={options} value={adding} onValueChange={(value) => setAdding(value)}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Add a language" />
+                    <SelectValue placeholder={tr('Add a language')} />
                   </SelectTrigger>
                   <SelectContent>
                     {options.map((o) => (
@@ -115,7 +118,7 @@ export function LanguagesCard() {
                   disabled={!adding || publish.isPending}
                   onClick={() => adding && publish.mutate({ code: adding })}
                 >
-                  Add
+                  {tr('Add')}
                 </Button>
               </Field>
             )}

@@ -3,6 +3,7 @@ import {
   CheckIcon,
   ChevronsUpDownIcon,
   ExternalLinkIcon,
+  LanguagesIcon,
   LogOutIcon,
   MonitorIcon,
   MoonIcon,
@@ -55,6 +56,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { ADMIN_LANGUAGES, adminDirection, adminLanguage, setAdminLanguage, tr } from '@/lib/tr'
 
 export type SidebarShop = {
   id: string
@@ -102,7 +104,7 @@ export function AppSidebar({ shop, user }: { shop: SidebarShop; user: SidebarUse
   const content = useRef<HTMLDivElement>(null)
   const moreBelow = useMoreBelow(content, inSettings)
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={adminDirection() === 'rtl' ? 'right' : 'left'}>
       <SidebarHeader>
         {/* The toggle sits at the end of the header row; in the collapsed rail it goes under the logo */}
         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
@@ -129,9 +131,9 @@ export function AppSidebar({ shop, user }: { shop: SidebarShop; user: SidebarUse
           <SidebarMenu>
             {!inSettings && (
               <SidebarMenuItem>
-                <SidebarMenuButton render={<Link to="/admin/settings" />} tooltip="Settings">
+                <SidebarMenuButton render={<Link to="/admin/settings" />} tooltip={tr('Settings')}>
                   <SettingsIcon />
-                  <span>Settings</span>
+                  <span>{tr('Settings')}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
@@ -177,10 +179,10 @@ function ShopIdentity({ shop }: { shop: SidebarShop }) {
   const identity = (
     <>
       <ShopnexBadge />
-      <div className="grid flex-1 text-left leading-tight">
+      <div className="grid flex-1 text-start leading-tight">
         <span className="truncate font-semibold">{shop.name}</span>
         <span className="truncate text-xs text-muted-foreground">
-          {shop.superAdmin ? 'Super admin' : 'Shopyo Admin'}
+          {shop.superAdmin ? tr('Super admin') : tr('Shopyo Admin')}
         </span>
       </div>
     </>
@@ -189,7 +191,7 @@ function ShopIdentity({ shop }: { shop: SidebarShop }) {
   async function onSwitch(shopId: string) {
     const { ok } = await switchShop({ data: shopId })
     if (ok) window.location.assign('/admin')
-    else toast.error('Could not switch shops')
+    else toast.error(tr('Could not switch shops'))
   }
 
   if (!switchable) {
@@ -210,10 +212,10 @@ function ShopIdentity({ shop }: { shop: SidebarShop }) {
         <DropdownMenu onOpenChange={(open) => !open && setSearch('')}>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="data-popup-open:bg-sidebar-accent" />}>
             {identity}
-            <ChevronsUpDownIcon className="ml-auto" />
+            <ChevronsUpDownIcon className="ms-auto" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            side={isMobile ? 'bottom' : 'right'}
+            side={isMobile ? 'bottom' : 'inline-end'}
             align="start"
             sideOffset={4}
             className="max-h-80 min-w-56 overflow-y-auto"
@@ -221,7 +223,7 @@ function ShopIdentity({ shop }: { shop: SidebarShop }) {
             {searchable && (
               <div className="sticky top-0 z-10 -mx-1 -mt-1 bg-popover p-2 pb-2.5">
                 <div className="relative">
-                  <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <SearchIcon className="pointer-events-none absolute top-1/2 start-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -233,17 +235,17 @@ function ShopIdentity({ shop }: { shop: SidebarShop }) {
                       )
                         e.stopPropagation()
                     }}
-                    placeholder="Search shops…"
-                    aria-label="Search shops"
+                    placeholder={tr('Search shops…')}
+                    aria-label={tr('Search shops')}
                     autoFocus
-                    className="h-8 pl-7 text-sm"
+                    className="h-8 ps-7 text-sm"
                   />
                 </div>
               </div>
             )}
             <DropdownMenuGroup>
               {term && shops.length === 0 && (
-                <p className="px-2 py-1.5 text-sm text-muted-foreground">No shops match “{term}”.</p>
+                <p className="px-2 py-1.5 text-sm text-muted-foreground">{tr('No shops match “{term}”.', { term })}</p>
               )}
               {shops.map((s) => (
                 <DropdownMenuItem key={s.id} onClick={() => s.id !== shop.id && void onSwitch(s.id)}>
@@ -252,7 +254,7 @@ function ShopIdentity({ shop }: { shop: SidebarShop }) {
                     <span className="truncate">{s.name}</span>
                     {s.ownerEmail && <span className="truncate text-xs text-muted-foreground">{s.ownerEmail}</span>}
                   </span>
-                  {s.id === shop.id && <CheckIcon className="ml-auto" />}
+                  {s.id === shop.id && <CheckIcon className="ms-auto" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
@@ -271,14 +273,14 @@ function SettingsHeader() {
         <SidebarMenuButton
           size="lg"
           render={<Link to="/admin" onClick={() => isMobile && setOpenMobile(false)} />}
-          tooltip="Back to admin"
+          tooltip={tr('Back to admin')}
         >
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg border">
             <ArrowLeftIcon className="size-4" />
           </div>
-          <div className="grid flex-1 text-left leading-tight">
-            <span className="truncate font-semibold">Settings</span>
-            <span className="truncate text-xs text-muted-foreground">Back to admin</span>
+          <div className="grid flex-1 text-start leading-tight">
+            <span className="truncate font-semibold">{tr('Settings')}</span>
+            <span className="truncate text-xs text-muted-foreground">{tr('Back to admin')}</span>
           </div>
         </SidebarMenuButton>
       </SidebarMenuItem>
@@ -304,15 +306,18 @@ function NavGroup({
   if (visible.length === 0) return null
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupLabel>{tr(label)}</SidebarGroupLabel>
       <SidebarMenu>
         {visible.map((item) =>
           item.external ? (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton render={<a href={item.href} target="_blank" rel="noopener" />} tooltip={item.label}>
+              <SidebarMenuButton
+                render={<a href={item.href} target="_blank" rel="noopener" />}
+                tooltip={tr(item.label)}
+              >
                 <item.icon />
-                <span>{item.label}</span>
-                <ExternalLinkIcon className="ml-auto opacity-50" />
+                <span>{tr(item.label)}</span>
+                <ExternalLinkIcon className="ms-auto opacity-50" />
               </SidebarMenuButton>
             </SidebarMenuItem>
           ) : (
@@ -326,10 +331,10 @@ function NavGroup({
                       ? pathname === item.href
                       : pathname === item.href || pathname.startsWith(`${item.href}/`)
                 }
-                tooltip={item.label}
+                tooltip={tr(item.label)}
               >
                 <item.icon />
-                <span>{item.label}</span>
+                <span>{tr(item.label)}</span>
               </SidebarMenuButton>
               {item.children && <NavChildren parent={item} pathname={pathname} />}
               {canManageApps && item.href === '/admin/apps' && <InstalledApps />}
@@ -357,7 +362,7 @@ function NavChildren({ parent, pathname }: { parent: NavItem; pathname: string }
             render={<Link to={c.href} onClick={() => isMobile && setOpenMobile(false)} />}
             isActive={onPage(c.href, pathname)}
           >
-            <span>{c.label}</span>
+            <span>{tr(c.label)}</span>
           </SidebarMenuSubButton>
         </SidebarMenuSubItem>
       ))}
@@ -407,7 +412,7 @@ function UserMenu({ user, superAdmin }: { user: SidebarUser; superAdmin: boolean
         {user.image && <AvatarImage src={user.image} alt="" className="rounded-lg" />}
         <AvatarFallback className="rounded-lg">{fallback}</AvatarFallback>
       </Avatar>
-      <div className="grid flex-1 text-left text-sm leading-tight">
+      <div className="grid flex-1 text-start text-sm leading-tight">
         <span className="truncate font-medium">{label}</span>
         {user.name && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}
       </div>
@@ -425,9 +430,14 @@ function UserMenu({ user, superAdmin }: { user: SidebarUser; superAdmin: boolean
               <AvatarFallback className="rounded-[3px] text-[9px]">{fallback}</AvatarFallback>
             </Avatar>
             <span className="truncate">{label}</span>
-            <ChevronsUpDownIcon className="ml-auto" />
+            <ChevronsUpDownIcon className="ms-auto" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent side={isMobile ? 'bottom' : 'right'} align="end" sideOffset={4} className="min-w-56">
+          <DropdownMenuContent
+            side={isMobile ? 'bottom' : 'inline-end'}
+            align="end"
+            sideOffset={4}
+            className="min-w-56"
+          >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center gap-2 p-1.5 font-normal text-foreground">
                 {identity}
@@ -435,26 +445,38 @@ function UserMenu({ user, superAdmin }: { user: SidebarUser; superAdmin: boolean
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Theme</DropdownMenuLabel>
+              <DropdownMenuLabel>{tr('Theme')}</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={theme ?? 'system'} onValueChange={setTheme}>
                 <DropdownMenuRadioItem value="light">
                   <SunIcon />
-                  Light
+                  {tr('Light')}
                 </DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="dark">
                   <MoonIcon />
-                  Dark
+                  {tr('Dark')}
                 </DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="system">
                   <MonitorIcon />
-                  System
+                  {tr('System')}
                 </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{tr('Language')}</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={adminLanguage()} onValueChange={setAdminLanguage}>
+                {ADMIN_LANGUAGES.map((l) => (
+                  <DropdownMenuRadioItem key={l.code} value={l.code} className="max-md:min-h-11">
+                    <LanguagesIcon />
+                    <span lang={l.code}>{l.name}</span>
+                  </DropdownMenuRadioItem>
+                ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={signOut}>
               <LogOutIcon />
-              Sign out
+              {tr('Sign out')}
             </DropdownMenuItem>
             <VersionLabel enabled={superAdmin} />
           </DropdownMenuContent>

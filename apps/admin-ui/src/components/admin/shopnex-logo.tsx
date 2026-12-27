@@ -42,7 +42,7 @@ export function ShopnexBadge({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
 // Logo and name, shown above the sign-in, setup, invite and app consent cards
 export function ShopnexBrand() {
   return (
-    <div className="mb-6 flex items-center justify-center gap-2" role="img" aria-label="Shopyo">
+    <div dir="ltr" className="mb-6 flex items-center justify-center gap-2" role="img" aria-label="Shopyo">
       <ShopnexLogo className="size-12" body="var(--brand-mark)" />
       <span className="font-heading text-4xl font-extrabold tracking-tight" aria-hidden>
         shop<span className="text-[#0b7f4f] dark:text-[#a8e6c5]">yo</span>

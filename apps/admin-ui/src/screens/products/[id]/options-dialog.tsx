@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { orpc } from '@/lib/orpc'
 import type { Product } from './product-detail'
+import { tr } from '@/lib/tr'
 
 const MAX_OPTIONS = 3
 const MAX_VARIANTS = 1000
@@ -89,11 +90,11 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
 
   const names = options.map((o) => o.name.toLowerCase())
   const problem = options.some((o) => !o.name)
-    ? 'Give every option a name.'
+    ? tr('Give every option a name.')
     : options.some((o) => o.values.length === 0)
-      ? 'Add at least one value to every option.'
+      ? tr('Add at least one value to every option.')
       : new Set(names).size !== names.length
-        ? 'Two options have the same name.'
+        ? tr('Two options have the same name.')
         : null
 
   const rows = problem ? [] : combinations(options)
@@ -131,10 +132,10 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
         queryClient.invalidateQueries({ queryKey: orpc.admin.products.get.queryKey({ input: { id: product.id } }) }),
         queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() }),
       ])
-      toast.success('Options saved')
+      toast.success(tr('Options saved'))
       onDone()
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Could not save the options'
+      const message = e instanceof Error ? e.message : tr('Could not save the options')
       setError(message)
     }
   }
@@ -142,9 +143,9 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{product.options.length ? 'Edit options' : 'Add options'}</DialogTitle>
+        <DialogTitle>{product.options.length ? tr('Edit options') : tr('Add options')}</DialogTitle>
         <DialogDescription>
-          Options like size or color. Each combination becomes a variant with its own price and stock.
+          {tr('Options like size or color. Each combination becomes a variant with its own price and stock.')}
         </DialogDescription>
       </DialogHeader>
 
@@ -153,8 +154,8 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
           <div key={index} className="space-y-2 rounded-lg border p-3">
             <div className="flex items-center gap-2">
               <Input
-                aria-label={`Option ${index + 1} name`}
-                placeholder="Option name, e.g. Size"
+                aria-label={tr('Option {index} name', { index: index + 1 })}
+                placeholder={tr('Option name, e.g. Size')}
                 value={d.name}
                 maxLength={60}
                 onChange={(e) => patch(index, { name: e.target.value })}
@@ -163,7 +164,7 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Remove option ${index + 1}`}
+                  aria-label={tr('Remove option {index}', { index: index + 1 })}
                   onClick={() =>
                     setDrafts((all) =>
                       all.length > 1 ? all.filter((_, i) => i !== index) : [{ name: '', values: [], typing: '' }],
@@ -176,11 +177,11 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
             </div>
             <div className="flex flex-wrap gap-1.5">
               {d.values.map((value) => (
-                <Badge key={value} variant="secondary" className="h-6 gap-1 pr-1">
+                <Badge key={value} variant="secondary" className="h-6 gap-1 pe-1">
                   {value}
                   <button
                     type="button"
-                    aria-label={`Remove ${value}`}
+                    aria-label={tr('Remove {value}', { value })}
                     className="rounded-full p-0.5 hover:bg-foreground/10"
                     onClick={() => patch(index, { values: d.values.filter((v) => v !== value) })}
                   >
@@ -190,8 +191,8 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
               ))}
             </div>
             <Input
-              aria-label={`Option ${index + 1} values`}
-              placeholder="Add a value and press Enter"
+              aria-label={tr('Option {index} values', { index: index + 1 })}
+              placeholder={tr('Add a value and press Enter')}
               value={d.typing}
               maxLength={60}
               onChange={(e) => {
@@ -217,7 +218,7 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
             size="sm"
             onClick={() => setDrafts((all) => [...all, { name: '', values: [], typing: '' }])}
           >
-            <PlusIcon /> Add another option
+            <PlusIcon /> {tr('Add another option')}
           </Button>
         )}
 
@@ -226,11 +227,14 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
             <span className="text-muted-foreground">{problem}</span>
           ) : options.length === 0 ? (
             <span className="text-muted-foreground">
-              No options: the product has a single variant for its price and stock.
+              {tr('No options: the product has a single variant for its price and stock.')}
             </span>
           ) : tooMany ? (
             <span className="text-destructive">
-              These make {rows.length} variants; a product can have at most {MAX_VARIANTS}.
+              {tr('These make {count} variants; a product can have at most {MAX_VARIANTS}.', {
+                count: rows.length,
+                MAX_VARIANTS,
+              })}
             </span>
           ) : (
             <span>
@@ -242,7 +246,10 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
             <p className="mt-1 text-destructive">
               {removed === 1
                 ? '1 existing variant will be deleted with its price and stock, as its combination no longer exists.'
-                : `${removed} existing variants will be deleted with their price and stock, as their combinations no longer exist.`}
+                : tr(
+                    '{removed} existing variants will be deleted with their price and stock, as their combinations no longer exist.',
+                    { removed },
+                  )}
             </p>
           )}
         </div>
@@ -251,10 +258,10 @@ function OptionsForm({ product, onDone }: { product: Product; onDone: () => void
 
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Cancel
+          {tr('Cancel')}
         </Button>
         <Button onClick={onSave} disabled={!!problem || tooMany || save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save options'}
+          {save.isPending ? tr('Saving…') : tr('Save options')}
         </Button>
       </DialogFooter>
     </>

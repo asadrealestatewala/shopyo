@@ -29,6 +29,7 @@ import { ProductChannelsCard } from './channels-card'
 import { MediaCard } from './media-card'
 import { ShareCard } from './share-card'
 import { VariantsCard } from './variants-card'
+import { tr } from '@/lib/tr'
 
 export type Product = Outputs['admin']['products']['get']
 
@@ -89,7 +90,7 @@ export function ProductDetail({ id, currency }: { id: string; currency: string }
       </div>
     )
   }
-  if (product.error) return <LoadError error={product.error} noun="Product" back={back} />
+  if (product.error) return <LoadError error={product.error} noun={tr('Product')} back={back} />
   // key: fresh form defaults if another product loads into this view
   return (
     <ProductEditor
@@ -136,7 +137,7 @@ function ProductEditor({
         queryClient.invalidateQueries({ queryKey: orpc.admin.collections.key() }),
       ])
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not add to collections')
+      toast.error(error instanceof Error ? error.message : tr('Could not add to collections'))
     }
   }
 
@@ -146,7 +147,7 @@ function ProductEditor({
     const badNumber = changed.find(
       (f) => f.type === 'number' && drafts[f.key]?.trim() && !Number.isFinite(Number(drafts[f.key])),
     )
-    if (badNumber) return void toast.error(`${badNumber.label} must be a number`)
+    if (badNumber) return void toast.error(tr('{label} must be a number', { label: badNumber.label }))
     try {
       const saved = await update.mutateAsync({
         id: product.id,
@@ -160,7 +161,7 @@ function ProductEditor({
       queryClient.setQueryData(orpc.admin.products.get.queryKey({ input: { id: product.id } }), saved)
       await queryClient.invalidateQueries({ queryKey: orpc.admin.products.list.key() })
       form.reset(toValues(saved, definitions))
-      toast.success('Product saved')
+      toast.success(tr('Product saved'))
     } catch (error) {
       setServerError(form, error, { CONFLICT: 'slug' })
     }
@@ -174,7 +175,7 @@ function ProductEditor({
           <span className="flex items-center gap-3">
             {product.title}
             <Badge variant={product.status === 'active' ? 'default' : 'secondary'} className="capitalize">
-              {product.status}
+              {tr(statusOptions.find((o) => o.value === product.status)!.label)}
             </Badge>
           </span>
         }
@@ -189,9 +190,9 @@ function ProductEditor({
             <Card>
               <CardContent>
                 <FieldGroup>
-                  <TextField control={form.control} name="title" label="Title" />
+                  <TextField control={form.control} name="title" label={tr('Title')} />
                   <Field>
-                    <FieldLabel htmlFor={descriptionId}>Description</FieldLabel>
+                    <FieldLabel htmlFor={descriptionId}>{tr('Description')}</FieldLabel>
                     <RichTextEditor
                       id={descriptionId}
                       value={description.field.value ?? ''}
@@ -217,15 +218,15 @@ function ProductEditor({
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Status</CardTitle>
+                <CardTitle>{tr('Status')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <SelectField
                   control={form.control}
                   name="status"
-                  label="Status"
-                  options={statusOptions}
-                  description="Only active products are visible on storefronts."
+                  label={tr('Status')}
+                  options={statusOptions.map((o) => ({ ...o, label: tr(o.label) }))}
+                  description={tr('Only active products are visible on storefronts.')}
                 />
               </CardContent>
             </Card>
@@ -236,7 +237,7 @@ function ProductEditor({
 
             <Card>
               <CardHeader>
-                <CardTitle>Organization</CardTitle>
+                <CardTitle>{tr('Organization')}</CardTitle>
                 <CardAction>
                   <GenerateClassification
                     productId={product.id}
@@ -246,12 +247,17 @@ function ProductEditor({
               </CardHeader>
               <CardContent>
                 <FieldGroup>
-                  <TextField control={form.control} name="vendor" label="Vendor" />
-                  <TextField control={form.control} name="productType" label="Product type" />
-                  <CheckboxField control={form.control} name="isGiftCard" label="This product is a gift card" />
-                  <TagsField control={form.control} name="tags" label="Tags" description="Separate with commas" />
+                  <TextField control={form.control} name="vendor" label={tr('Vendor')} />
+                  <TextField control={form.control} name="productType" label={tr('Product type')} />
+                  <CheckboxField control={form.control} name="isGiftCard" label={tr('This product is a gift card')} />
+                  <TagsField
+                    control={form.control}
+                    name="tags"
+                    label={tr('Tags')}
+                    description={tr('Separate with commas')}
+                  />
                   <div className="space-y-2">
-                    <p className="text-sm font-medium">Collections</p>
+                    <p className="text-sm font-medium">{tr('Collections')}</p>
                     {product.collectionSlugs.length ? (
                       <div className="flex flex-wrap gap-1.5">
                         {product.collectionSlugs.map((slug) => (
@@ -261,7 +267,7 @@ function ProductEditor({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground">Not in any collection</p>
+                      <p className="text-sm text-muted-foreground">{tr('Not in any collection')}</p>
                     )}
                   </div>
                 </FieldGroup>
@@ -272,8 +278,8 @@ function ProductEditor({
 
             <Card>
               <CardHeader>
-                <CardTitle>Search engine listing</CardTitle>
-                <CardDescription>How this product appears in search results and its URL.</CardDescription>
+                <CardTitle>{tr('Search engine listing')}</CardTitle>
+                <CardDescription>{tr('How this product appears in search results and its URL.')}</CardDescription>
                 <CardAction>
                   <GenerateSeo
                     productId={product.id}
@@ -286,11 +292,11 @@ function ProductEditor({
               </CardHeader>
               <CardContent>
                 <FieldGroup>
-                  <TextField control={form.control} name="slug" label="URL handle" autoComplete="off" />
+                  <TextField control={form.control} name="slug" label={tr('URL handle')} autoComplete="off" />
                   <TextField
                     control={form.control}
                     name="seo.title"
-                    label="Page title"
+                    label={tr('Page title')}
                     nullable
                     target={60}
                     placeholder={product.title}
@@ -298,7 +304,7 @@ function ProductEditor({
                   <TextareaField
                     control={form.control}
                     name="seo.description"
-                    label="Meta description"
+                    label={tr('Meta description')}
                     nullable
                     target={160}
                     rows={3}

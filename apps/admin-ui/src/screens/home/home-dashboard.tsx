@@ -13,15 +13,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatMoney } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { GettingStarted } from './getting-started'
+import { tr } from '@/lib/tr'
 
 type Overview = Outputs['admin']['analytics']['overview']
 type Day = Overview['series'][number]
 
-const RANGES = [
-  { days: 7, label: '7 days' },
-  { days: 30, label: '30 days' },
-  { days: 90, label: '90 days' },
-]
+const RANGES = [{ days: 7 }, { days: 30 }, { days: 90 }]
 
 // Metrics the chart can plot; picked by clicking their tile
 type Metric = 'sales' | 'orders' | 'aov'
@@ -49,9 +46,9 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Home"
+        title={tr('Home')}
         actions={
-          <div className="flex gap-1" role="group" aria-label="Date range">
+          <div className="flex gap-1" role="group" aria-label={tr('Date range')}>
             {RANGES.map((r) => (
               <Button
                 key={r.days}
@@ -60,7 +57,7 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
                 aria-pressed={r.days === days}
                 onClick={() => setFilter('range', r.days === 30 ? '' : String(r.days))}
               >
-                {r.label}
+                {tr('{days} days', { days: r.days })}
               </Button>
             ))}
           </div>
@@ -70,7 +67,9 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
       <GettingStarted shopId={shopId} currency={currency} />
 
       {error ? (
-        <p className="text-sm text-destructive">Couldn’t load analytics: {error.message}</p>
+        <p className="text-sm text-destructive">
+          {tr('Couldn’t load analytics: {message}', { message: error.message })}
+        </p>
       ) : (
         <>
           {data && <Attention attention={data.attention} />}
@@ -79,7 +78,7 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
             {(['sales', 'orders', 'aov'] as const).map((m) => (
               <StatTile
                 key={m}
-                label={METRICS[m].label}
+                label={tr(METRICS[m].label)}
                 value={data && format(m, totalOf(data, m, 'current'))}
                 change={data && change(totalOf(data, m, 'current'), totalOf(data, m, 'previous'))}
                 selected={metric === m}
@@ -87,7 +86,7 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
               />
             ))}
             <StatTile
-              label="Returning customers"
+              label={tr('Returning customers')}
               value={data && formatPercent(data.current.returningCustomerRate)}
               change={data && change(data.current.returningCustomerRate, data.previous.returningCustomerRate)}
             />
@@ -95,7 +94,7 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
 
           <Card>
             <CardHeader>
-              <CardTitle>{METRICS[metric].label} over time</CardTitle>
+              <CardTitle>{tr('{label} over time', { label: tr(METRICS[metric].label) })}</CardTitle>
               <TrendLegend />
             </CardHeader>
             <CardContent>
@@ -126,13 +125,13 @@ export function HomeDashboard({ currency, shopId }: { currency: string; shopId: 
 
           <Card>
             <CardHeader>
-              <CardTitle>Top products</CardTitle>
+              <CardTitle>{tr('Top products')}</CardTitle>
             </CardHeader>
             <CardContent>
               {isPending ? (
                 <Skeleton className="h-40 w-full" />
               ) : data!.topProducts.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No sales in this period yet.</p>
+                <p className="text-sm text-muted-foreground">{tr('No sales in this period yet.')}</p>
               ) : (
                 <TopProducts products={data!.topProducts} money={money} />
               )}
@@ -167,9 +166,9 @@ function Attention({ attention }: { attention: Overview['attention'] }) {
           className="inline-flex items-center gap-1.5 rounded-full bg-card min-h-11 px-3 py-1.5 text-sm shadow-card hover:bg-muted"
         >
           <span className="font-medium tabular-nums">
-            {i.count} {i.count === 1 ? 'order' : 'orders'}
+            {i.count === 1 ? tr('1 order') : tr('{count} orders', { count: i.count })}
           </span>
-          <span className="text-muted-foreground">{i.label}</span>
+          <span className="text-muted-foreground">{tr(i.label)}</span>
           <ChevronRightIcon className="size-4 text-muted-foreground" />
         </Link>
       ))}
@@ -188,13 +187,13 @@ function Delivery({
   const total = delivered + returned
   if (!total && !waiting) return null
   const results = [
-    { label: 'Delivered', count: delivered, view: 'delivered', color: 'bg-growth', text: 'text-growth' },
-    { label: 'Returned', count: returned, view: 'returned', color: 'bg-loss', text: 'text-loss' },
+    { label: tr('Delivered'), count: delivered, view: 'delivered', color: 'bg-growth', text: 'text-growth' },
+    { label: tr('Returned'), count: returned, view: 'returned', color: 'bg-loss', text: 'text-loss' },
   ]
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Delivered and returned</CardTitle>
+        <CardTitle>{tr('Delivered and returned')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {total > 0 && (
@@ -224,14 +223,16 @@ function Delivery({
           </>
         )}
         <p className="text-muted-foreground">
-          {total > 0 && `Parcels you marked in the last ${days} days. `}
+          {total > 0 && tr('Parcels you marked in the last {days} days. ', { days })}
           {waiting > 0 && (
             <Link
               to="/admin/orders"
               search={{ view: 'sent' }}
               className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4"
             >
-              {waiting === 1 ? '1 order is sent' : `${waiting} orders are sent`} with no result yet
+              {tr('{waiting} with no result yet', {
+                waiting: waiting === 1 ? tr('1 order is sent') : tr('{waiting} orders are sent', { waiting }),
+              })}
             </Link>
           )}
           {!total && '. Open an order and mark it as delivered or returned to see your numbers here.'}
@@ -271,7 +272,7 @@ function TopProducts({ products, money }: { products: Overview['topProducts']; m
                   <div className="h-full rounded-full bg-brand" style={{ width: `${(p.salesCents / max) * 100}%` }} />
                 </div>
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {p.units} {p.units === 1 ? 'unit' : 'units'}
+                  {p.units === 1 ? tr('1 unit') : tr('{units} units', { units: p.units })}
                 </span>
               </div>
             </div>

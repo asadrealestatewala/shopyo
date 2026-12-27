@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { formatMinorInput, toMinor } from '@/lib/money'
+import { tr } from '@/lib/tr'
 import '@/lib/zod-messages'
 
 export function useZodForm<TInput extends FieldValues, TOutput extends FieldValues>(
@@ -42,7 +43,7 @@ type BaseFieldProps<T extends FieldValues> = {
 
 /** Class for a label of a required field: an asterisk after the text */
 export const REQUIRED_MARK =
-  "after:-ml-1 after:text-muted-foreground after:content-['*'] group-data-[invalid=true]/field:after:text-destructive"
+  "after:-ms-1 after:text-muted-foreground after:content-['*'] group-data-[invalid=true]/field:after:text-destructive"
 
 // Label + control + description + error, wired for accessibility
 function FieldShell({
@@ -118,7 +119,7 @@ export function TextField<T extends FieldValues>({
   const input = (
     <Input
       {...inputProps}
-      className={hint ? cn('pr-9', inputProps.className) : inputProps.className}
+      className={hint ? cn('pe-9', inputProps.className) : inputProps.className}
       required={required}
       id={id}
       ref={field.ref}
@@ -149,8 +150,8 @@ export function TextField<T extends FieldValues>({
               render={
                 <button
                   type="button"
-                  aria-label="More information"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={tr('More information')}
+                  className="absolute top-1/2 end-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 />
               }
             >
@@ -292,7 +293,7 @@ export function MoneyField<T extends FieldValues>({
   return (
     <FieldShell id={id} label={label} description={description} error={fieldState.error}>
       <div className="relative">
-        <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-muted-foreground">
+        <span className="pointer-events-none absolute top-1/2 start-2.5 -translate-y-1/2 text-xs text-muted-foreground">
           {currency}
         </span>
         <Input
@@ -300,7 +301,7 @@ export function MoneyField<T extends FieldValues>({
           ref={field.ref}
           inputMode="decimal"
           value={text}
-          className="pl-12 tabular-nums"
+          className="ps-12 tabular-nums"
           onChange={(e) => {
             setText(e.target.value)
             const next = toMinor(e.target.value, currency)
@@ -435,7 +436,7 @@ export function setServerError<T extends FieldValues>(
   error: unknown,
   fieldFor?: Partial<Record<string, FieldPath<T>>>,
 ) {
-  const message = error instanceof Error ? error.message : 'Something went wrong'
+  const message = error instanceof Error ? error.message : tr('Something went wrong')
   const field = error instanceof ORPCError ? fieldFor?.[error.code] : undefined
   form.setError(field ?? 'root', { message })
 }

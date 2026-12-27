@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -15,11 +16,11 @@ export function UnpaidOrdersCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Unpaid orders</CardTitle>
+        <CardTitle>{tr('Unpaid orders')}</CardTitle>
         <CardDescription>
-          Orders placed without paying online, such as a bank transfer, keep their stock reserved until you cancel them.
-          Set a time limit to cancel them automatically and put the stock back on sale. Orders where the customer typed
-          a transaction ID are never cancelled for you.
+          {tr(
+            'Orders placed without paying online, such as a bank transfer, keep their stock reserved until you cancel them. Set a time limit to cancel them automatically and put the stock back on sale. Orders where the customer typed a transaction ID are never cancelled for you.',
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -48,7 +49,7 @@ function UnpaidOrdersForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toSettings(saved))
-      toast.success('Unpaid order settings saved')
+      toast.success(tr('Unpaid order settings saved'))
     } catch (error) {
       setServerError(form, error)
     }
@@ -61,21 +62,23 @@ function UnpaidOrdersForm({ shop }: { shop: Shop }) {
         <NumberField
           control={form.control}
           name="unpaidOrderExpiryHours"
-          label="Cancel unpaid orders after (hours)"
+          label={tr('Cancel unpaid orders after (hours)')}
           nullable
           step={1}
           min={1}
-          placeholder="Never"
-          description="Leave empty to cancel them yourself. Only orders with no payment in progress and nothing shipped are cancelled."
+          placeholder={tr('Never')}
+          description={tr(
+            'Leave empty to cancel them yourself. Only orders with no payment in progress and nothing shipped are cancelled.',
+          )}
         />
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" variant="outline" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}

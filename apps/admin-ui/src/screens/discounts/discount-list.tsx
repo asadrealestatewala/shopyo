@@ -82,7 +82,7 @@ export function DiscountList({ currency }: { currency: string }) {
           describeDiscount(d, money),
           d.minSubtotalCents != null && `orders from ${money(d.minSubtotalCents)}`,
           d.oncePerCustomer && 'once per customer',
-          d.endsAt && `until ${formatDate(d.endsAt)}`,
+          d.endsAt && `until ${formatDate(d.endsAt, 'en')}`,
         ]
           .filter(Boolean)
           .join(' · '),
@@ -90,12 +90,12 @@ export function DiscountList({ currency }: { currency: string }) {
     col.accessor('usageCount', {
       header: 'Used',
       cell: ({ row: { original: d } }) => (d.usageLimit != null ? `${d.usageCount} / ${d.usageLimit}` : d.usageCount),
-      meta: { className: 'text-right tabular-nums' },
+      meta: { className: 'text-end tabular-nums' },
     }),
     col.display({
       id: 'actions',
       cell: ({ row: { original: d } }) => <DiscountDialog discount={d} currency={currency} />,
-      meta: { className: 'text-right' },
+      meta: { className: 'text-end' },
     }),
   ]
 

@@ -8,9 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { clearAdminContext } from '@/lib/admin-context'
-import { currencyOptions } from '@/lib/currency'
+import { currencyOptionsIn } from '@/lib/currency'
 import { languageOptions } from '@/lib/languages'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { adminLanguage, tr } from '@/lib/tr'
 
 type Shop = Outputs['admin']['shop']['get']
 
@@ -28,8 +29,8 @@ export function ShopSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Shop</CardTitle>
-        <CardDescription>Shown to customers on your storefront and at checkout.</CardDescription>
+        <CardTitle>{tr('Shop')}</CardTitle>
+        <CardDescription>{tr('Shown to customers on your storefront and at checkout.')}</CardDescription>
       </CardHeader>
       <CardContent>
         {shop ? (
@@ -56,7 +57,7 @@ function ShopForm({ shop }: { shop: Shop }) {
       const saved = await update.mutateAsync(values)
       queryClient.setQueryData(orpc.admin.shop.get.queryKey(), saved)
       form.reset(toValues(saved))
-      toast.success('Settings saved')
+      toast.success(tr('Settings saved'))
       // The sidebar and header show the shop name (server-rendered)
       clearAdminContext(router)
       router.invalidate()
@@ -70,32 +71,36 @@ function ShopForm({ shop }: { shop: Shop }) {
   return (
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup>
-        <TextField control={form.control} name="name" label="Shop name" autoComplete="off" />
+        <TextField control={form.control} name="name" label={tr('Shop name')} autoComplete="off" />
         <SelectField
           control={form.control}
           name="currency"
-          label="Currency"
-          description="Existing prices are not converted. Orders already placed keep their currency."
-          options={currencyOptions}
+          label={tr('Currency')}
+          description={tr('Existing prices are not converted. Orders already placed keep their currency.')}
+          options={currencyOptionsIn(adminLanguage())}
         />
         <SelectField
           control={form.control}
           name="language"
-          label="Language"
-          description="The language of your storefront: prices and dates are written the way it writes them, and pages carry it as their language. Buttons, the cart and the checkout are translated into Urdu, French, German and Spanish; other languages show them in English."
+          label={tr('Language')}
+          description={tr(
+            'The language of your storefront: prices and dates are written the way it writes them, and pages carry it as their language. Buttons, the cart and the checkout are translated into Urdu, French, German and Spanish; other languages show them in English.',
+          )}
           options={languageOptions(shop.language)}
         />
         <TextField
           control={form.control}
           name="storefrontUrl"
-          label="Storefront URL"
+          label={tr('Storefront URL')}
           type="url"
           nullable
           placeholder="https://shop.example.com"
           description={
             shop.storefrontUrlManaged
-              ? 'Set automatically: your verified domain, else your shop address. Add a domain under Settings → Domains to change it.'
-              : 'Where your storefront lives. Checkout links back to it (“Continue shopping”).'
+              ? tr(
+                  'Set automatically: your verified domain, else your shop address. Add a domain under Settings → Domains to change it.',
+                )
+              : tr('Where your storefront lives. Checkout links back to it (“Continue shopping”).')
           }
           disabled={shop.storefrontUrlManaged}
           autoComplete="off"
@@ -103,30 +108,30 @@ function ShopForm({ shop }: { shop: Shop }) {
         <TextField
           control={form.control}
           name="seoTitle"
-          label="Homepage title"
+          label={tr('Homepage title')}
           nullable
           target={60}
           placeholder={shop.name}
-          description="Shown in search results and browser tabs. Leave empty to use the shop name."
+          description={tr('Shown in search results and browser tabs. Leave empty to use the shop name.')}
           autoComplete="off"
         />
         <TextareaField
           control={form.control}
           name="seoDescription"
-          label="Homepage meta description"
+          label={tr('Homepage meta description')}
           nullable
           target={160}
           rows={3}
-          description="A sentence or two about your store, shown under its title in search results."
+          description={tr('A sentence or two about your store, shown under its title in search results.')}
         />
         <FormError form={form} />
         {isDirty && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => form.reset()}>
-              Discard
+              {tr('Discard')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {isSubmitting ? tr('Saving…') : tr('Save')}
             </Button>
           </Field>
         )}

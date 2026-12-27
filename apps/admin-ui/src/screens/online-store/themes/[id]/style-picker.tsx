@@ -64,7 +64,7 @@ export function StylePicker({
               title={style.description}
               aria-pressed={active}
               className={cn(
-                'relative rounded-md border p-2 text-left text-xs hover:bg-muted/50',
+                'relative rounded-md border p-2 text-start text-xs hover:bg-muted/50',
                 active && 'border-primary ring-1 ring-primary',
               )}
             >
@@ -75,7 +75,7 @@ export function StylePicker({
               </div>
               <span className="font-medium">{style.name}</span>
               {active && (
-                <CheckIcon className="absolute top-1 right-1 size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+                <CheckIcon className="absolute top-1 end-1 size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
               )}
             </button>
           )

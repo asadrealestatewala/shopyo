@@ -103,7 +103,7 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
             onConfirm={() => run(remove.mutateAsync({ id: m.id }), 'Removed from shop')}
           />
         ) : null,
-      meta: { className: 'text-right' },
+      meta: { className: 'text-end' },
     }),
   ]
 
@@ -111,7 +111,7 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
   const invitationColumns = [
     inviteCol.accessor('email', { header: 'Email' }),
     inviteCol.accessor('role', { header: 'Role', cell: (c) => roleLabel[c.getValue() ?? 'member'] ?? c.getValue() }),
-    inviteCol.accessor('expiresAt', { header: 'Expires', cell: (c) => formatDate(c.getValue()) }),
+    inviteCol.accessor('expiresAt', { header: 'Expires', cell: (c) => formatDate(c.getValue(), 'en') }),
     inviteCol.display({
       id: 'actions',
       cell: ({ row: { original: i } }) => (
@@ -129,7 +129,7 @@ export function StaffManager({ currentUserId, canManageAdmins }: { currentUserId
           </Button>
         </div>
       ),
-      meta: { className: 'text-right' },
+      meta: { className: 'text-end' },
     }),
   ]
 

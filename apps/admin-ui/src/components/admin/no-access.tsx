@@ -1,4 +1,5 @@
 import { LockIcon } from 'lucide-react'
+import { tr } from '@/lib/tr'
 
 export function NoAccess({ message }: { message: string }) {
   return (
@@ -7,7 +8,7 @@ export function NoAccess({ message }: { message: string }) {
         <LockIcon className="size-5 text-muted-foreground" />
       </div>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold tracking-tight">Access restricted</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{tr('Access restricted')}</h2>
         <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       </div>
     </div>

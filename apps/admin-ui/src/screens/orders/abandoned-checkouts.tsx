@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 type Checkout = Outputs['admin']['abandonedCheckouts']['list']['items'][number]
 
@@ -22,13 +23,15 @@ const columns = [
     cell: ({ row: { original: c } }) => {
       const count = c.items.reduce((sum, i) => sum + i.quantity, 0)
       const first = c.items[0]?.title
-      return first ? `${first}${c.items.length > 1 ? ` and ${c.items.length - 1} more` : ''} (${count})` : '—'
+      return first
+        ? `${first}${c.items.length > 1 ? ` ${tr('and {count} more', { count: c.items.length - 1 })}` : ''} (${count})`
+        : '—'
     },
   }),
   col.accessor('subtotalCents', {
     header: 'Total',
     cell: (c) => formatMoney(c.getValue(), c.row.original.currency),
-    meta: { className: 'text-right tabular-nums' },
+    meta: { className: 'text-end tabular-nums' },
   }),
   col.accessor('abandonedAt', {
     header: 'Abandoned',
@@ -38,7 +41,11 @@ const columns = [
   col.accessor('recovered', {
     header: 'Status',
     cell: (c) =>
-      c.getValue() ? <Badge variant="secondary">Recovered</Badge> : <Badge variant="outline">Not recovered</Badge>,
+      c.getValue() ? (
+        <Badge variant="secondary">{tr('Recovered')}</Badge>
+      ) : (
+        <Badge variant="outline">{tr('Not recovered')}</Badge>
+      ),
   }),
   col.display({
     id: 'link',
@@ -48,10 +55,10 @@ const columns = [
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label="Copy recovery link"
+          aria-label={tr('Copy recovery link')}
           onClick={async () => {
             await navigator.clipboard.writeText(c.recoveryUrl)
-            toast.success('Recovery link copied')
+            toast.success(tr('Recovery link copied'))
           }}
         >
           <CopyIcon />
@@ -78,18 +85,20 @@ export function AbandonedCheckoutList() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Abandoned checkouts"
+        title={tr('Abandoned checkouts')}
         actions={
           <Button variant="outline" render={<Link to="/admin/orders" />}>
-            <ChevronLeftIcon /> Orders
+            <ChevronLeftIcon /> {tr('Orders')}
           </Button>
         }
       />
       <p className="text-sm text-muted-foreground">
-        Buyers who left their email at checkout and did not order within the abandoned cart delay (Settings →
-        Notifications). Apps get the same data from the <code>checkout.abandoned</code> webhook.
+        {tr(
+          'Buyers who left their email at checkout and did not order within the abandoned cart delay (Settings → Notifications). Apps get the same data from the',
+        )}{' '}
+        <code>checkout.abandoned</code> {tr('webhook.')}
       </p>
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Abandoned checkout views">
+      <div className="flex flex-wrap gap-1" role="group" aria-label={tr('Abandoned checkout views')}>
         {VIEWS.map((v) => (
           <Button
             key={v.key || 'all'}
@@ -98,7 +107,7 @@ export function AbandonedCheckoutList() {
             aria-pressed={v === view}
             onClick={() => setFilter('view', v.key)}
           >
-            {v.label}
+            {tr(v.label)}
           </Button>
         ))}
       </div>
@@ -112,9 +121,10 @@ export function AbandonedCheckoutList() {
         empty={view.empty}
         blank={
           view.key ? undefined : (
-            <EmptyState icon={ShoppingBagIcon} title="No abandoned checkouts yet">
-              When a buyer leaves their email at checkout and does not order, the checkout shows up here. Turn on
-              abandoned cart emails in Settings → Notifications.
+            <EmptyState icon={ShoppingBagIcon} title={tr('No abandoned checkouts yet')}>
+              {tr(
+                'When a buyer leaves their email at checkout and does not order, the checkout shows up here. Turn on abandoned cart emails in Settings → Notifications.',
+              )}
             </EmptyState>
           )
         }

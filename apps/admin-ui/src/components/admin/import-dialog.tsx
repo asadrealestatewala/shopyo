@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { cn } from 'cn'
+import { tr } from '@/lib/tr'
 
 export type ImportOutcome = { imported: number; skipped?: number; errors: string[] }
 
@@ -181,7 +182,7 @@ export function ExportDialog({
     >
       <DialogTrigger render={<Button variant="outline" />}>
         <UploadIcon className="rotate-180" />
-        Export
+        {tr('Export')}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -295,7 +296,7 @@ export function ImportDialog<T>({
     >
       <DialogTrigger render={<Button variant="outline" />}>
         <UploadIcon />
-        Import
+        {tr('Import')}
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-2xl">
         <DialogHeader>
@@ -362,7 +363,7 @@ export function ImportDialog<T>({
               {items.length > 0 && (
                 <div className="max-h-64 overflow-auto rounded-lg border">
                   <table className="w-full text-sm">
-                    <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
+                    <thead className="sticky top-0 bg-muted text-start text-xs text-muted-foreground">
                       <tr>
                         {previewHeaders.map((header) => (
                           <th key={header} className="px-3 py-2 font-medium">

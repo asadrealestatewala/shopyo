@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { formatDateTime, orderName } from '@/lib/format'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { useOrderAction } from './use-order-action'
+import { tr } from '@/lib/tr'
 
 type Order = Outputs['admin']['orders']['get']
 
@@ -25,18 +26,22 @@ export function TransferCheck({ order }: { order: Order }) {
     <div className="space-y-3">
       {reference ? (
         <div className="space-y-1 rounded-lg bg-muted p-3">
-          <p className="text-muted-foreground">The customer says they paid. Transaction ID:</p>
-          <p className="text-lg font-semibold break-words select-all">{reference}</p>
+          <p className="text-muted-foreground">{tr('The customer says they paid. Transaction ID:')}</p>
+          <p className="text-lg font-semibold break-words select-all">
+            <bdi>{reference}</bdi>
+          </p>
           {order.paymentReferenceAt && (
-            <p className="text-xs text-muted-foreground">Typed {formatDateTime(order.paymentReferenceAt)}</p>
+            <p className="text-xs text-muted-foreground">
+              {tr('Typed {paymentReferenceAt}', { paymentReferenceAt: formatDateTime(order.paymentReferenceAt) })}
+            </p>
           )}
         </div>
       ) : (
-        <p className="text-muted-foreground">The customer hasn’t typed a transaction ID yet.</p>
+        <p className="text-muted-foreground">{tr('The customer hasn’t typed a transaction ID yet.')}</p>
       )}
       {!!used.data?.length && (
         <div className="rounded-lg bg-loss/8 p-3">
-          <p className="font-medium text-loss">This transaction ID is on another order too</p>
+          <p className="font-medium text-loss">{tr('This transaction ID is on another order too')}</p>
           <p>
             {used.data.map((o, i) => (
               <span key={o.id}>
@@ -50,13 +55,14 @@ export function TransferCheck({ order }: { order: Order }) {
                 </Link>
               </span>
             ))}
-            . Check that you were paid for each one.
+            {tr('. Check that you were paid for each one.')}
           </p>
         </div>
       )}
       <p>
-        Look for the money in {account ? <span className="font-medium break-words">{account}</span> : 'your account'}{' '}
-        first. A transaction ID or a screenshot alone doesn’t prove it arrived.
+        {tr('Look for the money in')}{' '}
+        {account ? <bdi className="font-medium break-words">{account}</bdi> : tr('your account')}{' '}
+        {tr('first. A transaction ID or a screenshot alone doesn’t prove it arrived.')}
       </p>
       <Button
         className="min-h-11 w-full sm:w-auto"
@@ -65,7 +71,7 @@ export function TransferCheck({ order }: { order: Order }) {
         onClick={() => run(pay.mutateAsync({ id: order.id }), 'Order marked as paid')}
       >
         <CheckIcon />
-        The money arrived
+        {tr('The money arrived')}
       </Button>
     </div>
   )

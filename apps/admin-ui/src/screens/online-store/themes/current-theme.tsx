@@ -22,7 +22,7 @@ type Props = {
 
 function status(theme: Theme) {
   if (!theme.publishedAt) return 'Not published yet: buyers see the theme’s defaults'
-  const published = `Published ${formatDate(theme.publishedAt)}`
+  const published = `Published ${formatDate(theme.publishedAt, 'en')}`
   return theme.unpublishedChanges ? `${published} · unpublished changes` : published
 }
 

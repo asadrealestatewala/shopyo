@@ -91,7 +91,7 @@ export function ManageShopDialog({ shop, onClose }: { shop: PlatformShop; onClos
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="pr-8 leading-snug break-words">
+          <DialogTitle className="pe-8 leading-snug break-words">
             {step === 'look' ? shop.name : HEADINGS[step](shop.name)}
           </DialogTitle>
           <DialogDescription render={<div />}>
@@ -116,9 +116,9 @@ export function ManageShopDialog({ shop, onClose }: { shop: PlatformShop; onClos
               </Fact>
               <Fact label="Owner">{shop.ownerEmail ?? 'No owner'}</Fact>
               <Fact label="Orders">{shop.orders}</Fact>
-              <Fact label="Started">{formatDate(shop.createdAt)}</Fact>
-              {shop.pausedAt && !shop.closedAt && <Fact label="Paused">{formatDate(shop.pausedAt)}</Fact>}
-              {shop.closedAt && <Fact label="Closed">{formatDate(shop.closedAt)}</Fact>}
+              <Fact label="Started">{formatDate(shop.createdAt, 'en')}</Fact>
+              {shop.pausedAt && !shop.closedAt && <Fact label="Paused">{formatDate(shop.pausedAt, 'en')}</Fact>}
+              {shop.closedAt && <Fact label="Closed">{formatDate(shop.closedAt, 'en')}</Fact>}
               {shop.statusNote && <Fact label="Your message">{shop.statusNote}</Fact>}
             </dl>
             <div className="grid gap-2">
@@ -143,7 +143,7 @@ export function ManageShopDialog({ shop, onClose }: { shop: PlatformShop; onClos
                 </Button>
               )}
               {shop.deletableAt && !canDelete && (
-                <p className="text-muted-foreground">You can delete it from {formatDate(shop.deletableAt)}.</p>
+                <p className="text-muted-foreground">You can delete it from {formatDate(shop.deletableAt, 'en')}.</p>
               )}
             </div>
           </>
@@ -185,7 +185,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right break-words whitespace-pre-line">{children}</dd>
+      <dd className="min-w-0 text-end break-words whitespace-pre-line">{children}</dd>
     </div>
   )
 }

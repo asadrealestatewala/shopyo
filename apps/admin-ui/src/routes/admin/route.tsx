@@ -1,6 +1,8 @@
 import { createFileRoute, Outlet, redirect, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { ExternalLinkIcon } from 'lucide-react'
+import { AdminLanguageProvider } from '@/components/admin/admin-language-provider'
+import { LanguageSwitch } from '@/components/admin/language-switch'
 import { Button } from '@/components/ui/button'
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/admin/app-sidebar'
@@ -21,6 +23,7 @@ import { analyticsScript } from '@/lib/analytics'
 import { getAnalyticsConfig } from '@/lib/session.functions'
 import { ShopStatusBanner } from '@/screens/closed/shop-status-banner'
 import { CreateShopForm } from '@/screens/signup/create-shop-form'
+import { tr } from '@/lib/tr'
 
 export const Route = createFileRoute('/admin')({
   beforeLoad: async ({ location, context }) => {
@@ -91,7 +94,19 @@ export const Route = createFileRoute('/admin')({
   component: AdminLayout,
 })
 
+// The pages that are in Urdu so far. The others stay English and read left to right, inside the Urdu menu.
+const TRANSLATED =
+  /^\/admin\/(orders(\/(new|abandoned|\$id)?)?|products(\/.*)?|settings\/(general|payments|shipping|languages)|login|signup|setup|welcome|closed|forgot-password|reset-password)?$/
+
 function AdminLayout() {
+  return (
+    <AdminLanguageProvider>
+      <AdminPage />
+    </AdminLanguageProvider>
+  )
+}
+
+function AdminPage() {
   const { access } = Route.useRouteContext()
   useLoadOtherListCounts(isShopManager(access.tenant) && !isClosedOut(access.tenant))
   // Decide from the page that is actually rendered (the router's matches, which is what <Outlet /> shows), never from
@@ -99,7 +114,14 @@ function AdminLayout() {
   // matches, so either can disagree with the page on screen and wrap it in the wrong chrome (the welcome step inside
   // the sidebar). Routes opt out of the chrome with `staticData: { standalone: true }`.
   const standalone = useRouterState({ select: (state) => state.matches.some((match) => match.staticData?.standalone) })
-  if (standalone) return <Outlet />
+  const translated = useRouterState({ select: (state) => TRANSLATED.test(state.matches.at(-1)?.routeId ?? '') })
+  if (standalone)
+    return (
+      <>
+        {translated && <LanguageSwitch />}
+        <Outlet />
+      </>
+    )
   const { session, tenant } = access
   // No session: beforeLoad is redirecting. The context is stale for a moment while navigating
   // from /admin/login, so render nothing instead of flashing a message.
@@ -117,7 +139,9 @@ function AdminLayout() {
   if (!tenant) {
     return (
       <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-muted-foreground">You are not a member of a shop yet, or you do not have access to one.</p>
+        <p className="text-muted-foreground">
+          {tr('You are not a member of a shop yet, or you do not have access to one.')}
+        </p>
         <SignOutButton />
       </main>
     )
@@ -139,11 +163,11 @@ function AdminLayout() {
         <SidebarInset className="min-w-0">
           {/* On phones and tablets the actions get a second row, which scrolls sideways when there are many, so the page never does */}
           <header className="relative flex h-12 shrink-0 items-center gap-2 border-b px-4 max-lg:h-auto max-lg:min-h-12 max-lg:flex-wrap max-lg:py-2">
-            <SidebarTrigger className="-ml-1 md:hidden" />
+            <SidebarTrigger className="-ms-1 md:hidden" />
             <div id={TITLE_SLOT} className="flex min-w-0 items-center gap-2" />
             <div
               id={ACTIONS_SLOT}
-              className="ml-auto flex items-center gap-2 empty:hidden max-lg:order-last max-lg:-mx-4 max-lg:w-[calc(100%+2rem)] max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1 max-lg:*:shrink-0"
+              className="ms-auto flex items-center gap-2 empty:hidden max-lg:order-last max-lg:-mx-4 max-lg:w-[calc(100%+2rem)] max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1 max-lg:*:shrink-0"
             />
             <div
               id={SAVE_BAR_SLOT}
@@ -153,17 +177,23 @@ function AdminLayout() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="max-lg:ml-auto max-md:hidden"
+                className="max-lg:ms-auto max-md:hidden"
                 render={<a href={tenant.shop.storefrontUrl} target="_blank" rel="noopener" />}
               >
-                View store
+                {tr('View store')}
                 <ExternalLinkIcon />
               </Button>
             )}
           </header>
           <ShopStatusBanner shop={tenant.shop} superAdmin={tenant.superAdmin} />
           <div className="flex-1 p-4 md:p-6">
-            <Outlet />
+            {translated ? (
+              <Outlet />
+            ) : (
+              <div lang="en" dir="ltr">
+                <Outlet />
+              </div>
+            )}
           </div>
         </SidebarInset>
       </SidebarProvider>

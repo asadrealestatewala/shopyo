@@ -17,6 +17,7 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { useOpenOnNew } from '@/hooks/use-open-on-new'
 import { orpc } from '@/lib/orpc'
+import { tr } from '@/lib/tr'
 
 // The essentials; images, description, variants and stock are edited on the product page
 const newProduct = productFields.pick({ title: true, status: true }).extend({
@@ -47,7 +48,7 @@ export function NewProductButton({ currency, second = false }: { currency: strin
         tags: [],
       })
       await queryClient.invalidateQueries({ queryKey: orpc.admin.products.key() })
-      toast.success('Product created')
+      toast.success(tr('Product created'))
       setOpen(false)
       navigate({ to: '/admin/products/$id', params: { id: product.id } })
     } catch (error) {
@@ -65,22 +66,27 @@ export function NewProductButton({ currency, second = false }: { currency: strin
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        New product
+        {tr('New product')}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New product</DialogTitle>
-          <DialogDescription>Add images, a description, variants and stock on the next page.</DialogDescription>
+          <DialogTitle>{tr('New product')}</DialogTitle>
+          <DialogDescription>{tr('Add images, a description, variants and stock on the next page.')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <TextField control={form.control} name="title" label="Title" autoComplete="off" />
-            <MoneyField control={form.control} name="priceCents" label="Price" currency={currency} />
-            <SelectField control={form.control} name="status" label="Status" options={statusOptions} />
+            <TextField control={form.control} name="title" label={tr('Title')} autoComplete="off" />
+            <MoneyField control={form.control} name="priceCents" label={tr('Price')} currency={currency} />
+            <SelectField
+              control={form.control}
+              name="status"
+              label={tr('Status')}
+              options={statusOptions.map((o) => ({ ...o, label: tr(o.label) }))}
+            />
             <FormError form={form} />
             <Field orientation="horizontal" className="justify-end">
               <Button data-ph-capture="create-product" type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Creating…' : 'Create product'}
+                {form.formState.isSubmitting ? tr('Creating…') : tr('Create product')}
               </Button>
             </Field>
           </FieldGroup>

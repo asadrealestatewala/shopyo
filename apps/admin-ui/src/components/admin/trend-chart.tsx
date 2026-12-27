@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { cn } from 'cn'
+import { adminLanguage, tr } from '@/lib/tr'
 
 /** Which line is which on a TrendChart */
 export function TrendLegend() {
@@ -7,18 +8,18 @@ export function TrendLegend() {
     <div className="flex gap-4 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
         <span className="h-0.5 w-4 rounded-full bg-brand" />
-        This period
+        {tr('This period')}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="w-4 border-t-2 border-dashed border-muted-foreground/60" />
-        Previous period
+        {tr('Previous period')}
       </span>
     </div>
   )
 }
 
 const dayLabel = (date: string, opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) =>
-  new Intl.DateTimeFormat('en', { ...opts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+  new Intl.DateTimeFormat(adminLanguage(), { ...opts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
 // Round axis maximum: 1, 2, 2.5 or 5 times a power of ten
 function niceMax(v: number) {
@@ -71,8 +72,8 @@ export function TrendChart({
 
   const h = hover !== null ? points[hover] : undefined
   return (
-    <div className="flex gap-3">
-      {/* Y axis labels, aligned with the gridlines */}
+    <div dir="ltr" className="flex gap-3">
+      {/* Time runs from left to right in either language. Y axis labels, aligned with the gridlines */}
       <div
         className="relative w-16 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
         style={{ height: H }}

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { tr } from '@/lib/tr'
 
 export function ResetPasswordForm({ token }: { token?: string }) {
   const navigate = useNavigate()
@@ -26,7 +27,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       setFailed(true)
       return
     }
-    toast.success('Password changed. Log in with the new one.')
+    toast.success(tr('Password changed. Log in with the new one.'))
     await navigate({ to: '/admin/login', replace: true })
   }
 
@@ -34,12 +35,12 @@ export function ResetPasswordForm({ token }: { token?: string }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>This link no longer works</CardTitle>
-          <CardDescription>Reset links work once, for one hour. Ask for a new one.</CardDescription>
+          <CardTitle>{tr('This link no longer works')}</CardTitle>
+          <CardDescription>{tr('Reset links work once, for one hour. Ask for a new one.')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button className="w-full" render={<Link to="/admin/forgot-password" />}>
-            Send a new link
+            {tr('Send a new link')}
           </Button>
         </CardContent>
       </Card>
@@ -48,14 +49,14 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Choose a new password</CardTitle>
-        <CardDescription>You'll be logged out on your other devices.</CardDescription>
+        <CardTitle>{tr('Choose a new password')}</CardTitle>
+        <CardDescription>{tr("You'll be logged out on your other devices.")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={(e) => void onSubmit(e)}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="password">New password</FieldLabel>
+              <FieldLabel htmlFor="password">{tr('New password')}</FieldLabel>
               <Input
                 id="password"
                 name="password"
@@ -66,10 +67,10 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                 required
                 autoFocus
               />
-              <FieldDescription>{`At least ${MIN_PASSWORD} characters.`}</FieldDescription>
+              <FieldDescription>{tr('At least {MIN_PASSWORD} characters.', { MIN_PASSWORD })}</FieldDescription>
             </Field>
             <Button type="submit" disabled={pending || !ready}>
-              {pending ? 'Saving…' : 'Save password'}
+              {pending ? tr('Saving…') : tr('Save password')}
             </Button>
           </FieldGroup>
         </form>
