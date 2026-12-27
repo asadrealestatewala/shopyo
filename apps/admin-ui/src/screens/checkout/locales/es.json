@@ -117,5 +117,28 @@
     "continue": "Continuar al pago",
     "payNow": "Pagar ahora",
     "couldNotStart": "No se pudo iniciar el pago."
+  },
+  "transfer": {
+    "title": "Envía {{ amount }} por {{ method }}",
+    "waiting": "Tenemos tu pedido. La tienda lo envía cuando llegue tu pago.",
+    "intro": "Envía el dinero desde tu aplicación o banco y escribe abajo el ID de transacción.",
+    "bank": "Banco",
+    "number": "Número de cuenta",
+    "name": "Nombre de la cuenta",
+    "amount": "Importe",
+    "copy": "Copiar {{ what }}",
+    "copied": "Copiado",
+    "qr": "O escanea este código QR",
+    "label": "ID de transacción",
+    "hint": "Está en el mensaje o recibo que recibes después de pagar.",
+    "send": "Ya he pagado",
+    "sending": "Enviando…",
+    "invalid": "Escribe el ID de transacción de tu recibo.",
+    "failed": "No se pudo guardar. Inténtalo de nuevo.",
+    "received": "Gracias. La tienda comprobará tu pago.",
+    "yours": "Tu ID de transacción: {{ reference }}",
+    "change": "Cambiar",
+    "whatsapp": "Enviar una captura por WhatsApp",
+    "whatsappMessage": "Hola {{ shop }}, he pagado el pedido {{ name }}. ID de transacción: {{ reference }}"
   }
 }

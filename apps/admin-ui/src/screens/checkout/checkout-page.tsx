@@ -12,6 +12,7 @@ import { CheckoutForm } from './checkout-form'
 import { CodeForm } from './code-form'
 import { OffsitePayment } from './offsite-payment'
 import { SayProvider, useSay } from './say-context'
+import { TransferPayment } from './transfer-payment'
 import { SummaryToggle, TotalsBreakdown, TotalsProvider } from './totals'
 
 export type CheckoutView = Exclude<Awaited<ReturnType<typeof getCheckout>>, null>
@@ -35,6 +36,7 @@ function Page({ data }: { data: CheckoutView }) {
         branding={data.branding}
         order={data.order}
         payment={data.payment}
+        whatsappNumber={data.whatsappNumber}
       />
     )
   // The shop was paused or closed. No link back: the shop's own pages say the same
@@ -126,6 +128,7 @@ function Confirmation({
   branding,
   order,
   payment,
+  whatsappNumber,
 }: {
   token: string
   shopName: string
@@ -133,10 +136,16 @@ function Confirmation({
   branding: CheckoutBranding | null
   order: Order
   payment: Confirmed['payment']
+  whatsappNumber: string | null
 }) {
   const { say, language } = useSay()
   const money = (cents: number) => formatMoney(cents, order.currency, language)
   const awaitingPayment = order.financialStatus === 'pending' && !order.cancelledAt
+  // Sent to the seller's own account; a gift card may have paid a part
+  const transfer =
+    (order.financialStatus === 'pending' || order.financialStatus === 'partially_paid') && !order.cancelledAt
+      ? order.paymentTransfer
+      : null
   // Paid through a payments app (card…) rather than outside Shopyo
   const offsite = (order.paymentGateway ?? 'manual') !== 'manual'
   const firstName = order.shippingAddress?.firstName
@@ -161,7 +170,9 @@ function Confirmation({
                 : say('confirmation.cancelled')
               : awaitingPayment && offsite
                 ? say('confirmation.reserved', { total: money(order.totalCents) })
-                : say('confirmation.confirmed', { email: order.email })}
+                : transfer
+                  ? say('transfer.waiting')
+                  : say('confirmation.confirmed', { email: order.email })}
           </p>
         </div>
 
@@ -169,7 +180,17 @@ function Confirmation({
           <OffsitePayment token={token} methodName={order.paymentMethodName} status={payment?.status ?? null} />
         )}
 
-        {awaitingPayment && !offsite && (
+        {transfer && (
+          <TransferPayment
+            token={token}
+            shopName={shopName}
+            order={order}
+            transfer={transfer}
+            whatsappNumber={whatsappNumber}
+          />
+        )}
+
+        {awaitingPayment && !offsite && !transfer && (
           <section className="space-y-2 rounded-lg border p-4">
             <h2 className="font-medium">
               {order.paymentMethodName

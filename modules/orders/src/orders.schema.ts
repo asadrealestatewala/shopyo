@@ -52,6 +52,21 @@ export type MailingAddress = {
 }
 
 // Shopify TaxLine, order level (one per rate charged)
+export const TRANSFER_KINDS = ['jazzcash', 'easypaisa', 'bank'] as const
+export type TransferKind = (typeof TRANSFER_KINDS)[number]
+
+/** The seller's own account a customer sends the money to. Shopyo never touches the money. */
+export type PaymentTransfer = {
+  kind: TransferKind
+  accountName: string
+  /** Mobile account number, till ID, bank account number or IBAN, as the seller typed it */
+  accountNumber: string
+  /** Only for `bank` */
+  bankName: string | null
+  /** A picture of the account's QR code */
+  qrUrl: string | null
+}
+
 export type TaxLine = { title: string; ratePercent: number; amountCents: number }
 
 export const orders = pgTable(
@@ -106,6 +121,11 @@ export const orders = pgTable(
     languageCode: text('language_code'),
     paymentMethodName: text('payment_method_name'),
     paymentInstructions: text('payment_instructions'),
+    // Paid by transfer: the account as it was when the order was placed, and the seller's own words for the customer
+    paymentTransfer: jsonb('payment_transfer').$type<PaymentTransfer & { note: string | null }>(),
+    // The transaction ID the customer typed after sending the money. A claim, not a proof: only staff mark an order as paid
+    paymentReference: text('payment_reference'),
+    paymentReferenceAt: timestamp('payment_reference_at', { withTimezone: true }),
     note: text('note'),
     // Values of the shop's custom fields (custom_field_definitions), by key
     customFields: jsonb('custom_fields').$type<CustomFieldValues>().notNull().default({}),

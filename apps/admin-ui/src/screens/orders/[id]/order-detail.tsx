@@ -188,6 +188,12 @@ export function OrderDetail({ id }: { id: string }) {
                   ? ' — mark the order as paid when you receive the money.'
                   : ''}
               </p>
+              {o.paymentReference && (
+                <p className="break-words">
+                  <span className="text-muted-foreground">Transaction ID from the customer: </span>
+                  <span className="font-medium">{o.paymentReference}</span>
+                </p>
+              )}
               {o.transactions.length > 0 && (
                 <ul className="space-y-1 border-t pt-3">
                   {o.transactions.map((t) => (

@@ -4,9 +4,9 @@
 // payment and refund sessions for payments apps (Shopify Payments Apps API). ShopNex creates a session for an
 // amount it decides, sends it to the app, and the app resolves or rejects it through the Admin API. Only
 // ShopNex changes the order: an app can say "paid" for a session, never for an arbitrary order or amount.
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { apps, shops } from '@shopnex/core/schema'
-import { orders, orderTransactions } from '@shopnex/orders/schema'
+import { orders, orderTransactions, type PaymentTransfer } from '@shopnex/orders/schema'
 
 // 'manual': paid outside ShopNex (bank transfer, cash on delivery…) and marked as paid by staff.
 // 'app': a payments app (Stripe…) takes the payment; it registers the method itself (Shopify paymentsAppConfigure)
@@ -28,6 +28,8 @@ export const paymentMethods = pgTable(
     additionalDetails: text('additional_details'),
     // Shopify "payment instructions": shown after the order is placed (and copied onto the order)
     instructions: text('instructions'),
+    // Manual methods where the customer sends the money to the seller's own account (JazzCash, Easypaisa, bank)
+    transfer: jsonb('transfer').$type<PaymentTransfer>(),
     active: boolean('active').notNull().default(true),
     position: integer('position').notNull().default(0),
     // Payments apps only: the app, its gateway name (snapshotted on orders as paymentGateway, e.g. "stripe")

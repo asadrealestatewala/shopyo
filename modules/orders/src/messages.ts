@@ -26,6 +26,8 @@ export type MessageOrder = {
   deliveredAt: Date | string | null
   returnedAt: Date | string | null
   paymentMethodName: string | null
+  paymentTransfer: { accountName: string; accountNumber: string; bankName: string | null } | null
+  paymentReference: string | null
   shippingAddress: Address | null
   customer: { name: string | null } | null
   items: { title: string; variantTitle: string | null; quantity: number }[]
@@ -37,7 +39,7 @@ export type MessageOrder = {
   }[]
 }
 
-export const ORDER_MESSAGES = ['confirm', 'address', 'shipped', 'returned', 'cancelled', 'blank'] as const
+export const ORDER_MESSAGES = ['confirm', 'payment', 'address', 'shipped', 'returned', 'cancelled', 'blank'] as const
 export type OrderMessage = (typeof ORDER_MESSAGES)[number]
 
 /** The number the order was placed with, for WhatsApp; null when there is none it can be sure of */
@@ -46,14 +48,28 @@ export function orderWhatsappNumber(order: Pick<MessageOrder, 'phone' | 'shippin
   return whatsappNumber(order.shippingAddress?.phone, country) ?? whatsappNumber(order.phone, country)
 }
 
+/** The customer sends the money first, and it isn't recorded yet */
+export const waitsForTransfer = (order: Pick<MessageOrder, 'paymentTransfer' | 'financialStatus'>) =>
+  order.paymentTransfer !== null && (order.financialStatus === 'pending' || order.financialStatus === 'partially_paid')
+
 /** The message a seller most likely wants now */
 export function nextOrderMessage(
-  order: Pick<MessageOrder, 'cancelledAt' | 'fulfillmentStatus' | 'confirmedAt' | 'deliveredAt' | 'returnedAt'>,
+  order: Pick<
+    MessageOrder,
+    | 'cancelledAt'
+    | 'fulfillmentStatus'
+    | 'confirmedAt'
+    | 'deliveredAt'
+    | 'returnedAt'
+    | 'financialStatus'
+    | 'paymentTransfer'
+  >,
 ): OrderMessage {
   if (order.cancelledAt) return 'cancelled'
   if (order.returnedAt) return 'returned'
   if (order.deliveredAt) return 'blank'
   if (order.fulfillmentStatus !== 'unfulfilled') return 'shipped'
+  if (waitsForTransfer(order)) return 'payment'
   return order.confirmedAt ? 'blank' : 'confirm'
 }
 
@@ -67,7 +83,7 @@ export function orderMessages(order: Parameters<typeof nextOrderMessage>[0]): Or
       : order.deliveredAt
         ? ['blank']
         : order.fulfillmentStatus === 'unfulfilled'
-          ? ['confirm', 'address', 'blank']
+          ? [...(waitsForTransfer(order) ? (['payment'] as const) : []), 'confirm', 'address', 'blank']
           : ['shipped', 'blank']
   return [next, ...fitting.filter((kind) => kind !== next)]
 }
@@ -98,6 +114,20 @@ export function orderMessage(kind: OrderMessage, order: MessageOrder, shopName: 
       ]
         .filter((line): line is string => typeof line === 'string')
         .join('\n')
+    case 'payment': {
+      const to = order.paymentTransfer
+      return [
+        `${hello} Thank you for your order ${number}.`,
+        order.paymentReference
+          ? `We can't find your payment with the reference ${order.paymentReference} yet. Please check it and send us a screenshot of the payment.`
+          : `We haven't seen your payment yet.${order.financialStatus === 'pending' ? ` The total is ${total}.` : ''}`,
+        !order.paymentReference &&
+          to &&
+          `Please send it to ${[order.paymentMethodName, to.bankName, to.accountNumber].filter(Boolean).join(' ')} (${to.accountName}) and reply with the transaction ID.`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    }
     case 'address':
       return [
         `${hello} We need a little more to deliver your order ${number}.`,

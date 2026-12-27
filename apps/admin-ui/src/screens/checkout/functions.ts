@@ -11,7 +11,7 @@ import {
 } from '@shopnex/cart'
 import { clientIp } from '@shopnex/auth'
 import { abandonedCartService } from '@shopnex/email'
-import { OrderError, orderService } from '@shopnex/orders'
+import { OrderError, orderService, orderTransfers } from '@shopnex/orders'
 import { PaymentError, paymentService } from '@shopnex/payments'
 import { db, type Conn } from '@shopnex/db'
 import { giftCardService } from '@shopnex/gift-cards'
@@ -80,6 +80,7 @@ export const getCheckout = publicFn({ method: 'GET' })
             storefrontUrl: shop.storefrontUrl,
             branding,
             order,
+            whatsappNumber: shop.whatsappNumber,
             // Payments app orders: the latest attempt (null for manual methods)
             payment: payment && { status: payment.status, error: payment.errorMessage },
           }
@@ -314,6 +315,24 @@ export const payNow = publicFn({ method: 'POST' })
     } catch (error) {
       if (error instanceof PaymentError) return { error: error.message }
       return { error: unexpected('start the payment', error) }
+    }
+  })
+
+/** Confirmation page of an order paid by transfer: the transaction ID the customer got after sending the money */
+export const sendReference = publicFn({ method: 'POST' })
+  .validator((input: { token: string; reference: string; language?: string }) => input)
+  .handler(async ({ data }): Promise<{ error?: string }> => {
+    const cart = await cartService.findByToken(null, data.token, db)
+    const say = await sayFor(cart?.shopId, data.language)
+    if (!cart?.orderId) return { error: say('transfer.failed') }
+    try {
+      await orderTransfers.setPaymentReference(cart.shopId, cart.orderId, String(data.reference), db)
+      return {}
+    } catch (error) {
+      if (error instanceof OrderError)
+        return { error: say(error.code === 'INVALID_PAYMENT' ? 'transfer.invalid' : 'transfer.failed') }
+      unexpected('save the transaction ID', error)
+      return { error: say('transfer.failed') }
     }
   })
 

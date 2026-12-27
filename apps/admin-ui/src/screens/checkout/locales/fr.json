@@ -117,5 +117,28 @@
     "continue": "Continuer vers le paiement",
     "payNow": "Payer maintenant",
     "couldNotStart": "Impossible de démarrer le paiement."
+  },
+  "transfer": {
+    "title": "Envoyez {{ amount }} par {{ method }}",
+    "waiting": "Nous avons votre commande. La boutique l'expédie dès réception de votre paiement.",
+    "intro": "Envoyez l'argent depuis votre application ou votre banque, puis saisissez l'identifiant de transaction ci-dessous.",
+    "bank": "Banque",
+    "number": "Numéro de compte",
+    "name": "Nom du compte",
+    "amount": "Montant",
+    "copy": "Copier {{ what }}",
+    "copied": "Copié",
+    "qr": "Ou scannez ce code QR",
+    "label": "Identifiant de transaction",
+    "hint": "Il figure dans le message ou le reçu obtenu après le paiement.",
+    "send": "J'ai payé",
+    "sending": "Envoi…",
+    "invalid": "Saisissez l'identifiant de transaction de votre reçu.",
+    "failed": "Enregistrement impossible. Veuillez réessayer.",
+    "received": "Merci. La boutique va vérifier votre paiement.",
+    "yours": "Votre identifiant de transaction : {{ reference }}",
+    "change": "Modifier",
+    "whatsapp": "Envoyer une capture d'écran sur WhatsApp",
+    "whatsappMessage": "Bonjour {{ shop }}, j'ai payé la commande {{ name }}. Identifiant de transaction : {{ reference }}"
   }
 }

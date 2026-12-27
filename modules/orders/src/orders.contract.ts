@@ -14,9 +14,20 @@ import {
   orderTransactions,
   orders,
   RETURN_REASONS,
+  TRANSFER_KINDS,
 } from './orders.schema'
 
+const paymentTransfer = z.object({
+  kind: z.enum(TRANSFER_KINDS),
+  accountName: z.string(),
+  accountNumber: z.string(),
+  bankName: z.string().nullable(),
+  qrUrl: z.string().nullable(),
+  note: z.string().nullable(),
+})
+
 export const orderOutput = createSelectSchema(orders, {
+  paymentTransfer: paymentTransfer.nullable(),
   financialStatus: z.enum(FINANCIAL_STATUSES),
   fulfillmentStatus: z.enum(FULFILLMENT_STATUSES),
   cancelReason: z.enum(CANCEL_REASONS).nullable(),
@@ -113,7 +124,12 @@ export const analyticsOverviewOutput = z.object({
       units: z.number().int(),
     }),
   ),
-  attention: z.object({ unconfirmed: z.number().int(), unfulfilled: z.number().int(), unpaid: z.number().int() }),
+  attention: z.object({
+    unconfirmed: z.number().int(),
+    unfulfilled: z.number().int(),
+    unpaid: z.number().int(),
+    toCheck: z.number().int(),
+  }),
   /** Parcels recorded as delivered or returned in the period, and those of the period's orders sent without a result yet */
   delivery: z.object({
     delivered: z.number().int(),

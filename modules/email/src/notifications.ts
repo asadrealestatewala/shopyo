@@ -594,6 +594,9 @@ function sampleOrder(shop: Shop): OrderView {
     paymentGateway: 'manual',
     paymentMethodName: 'Bank transfer',
     paymentInstructions: null,
+    paymentTransfer: null,
+    paymentReference: null,
+    paymentReferenceAt: null,
     note: null,
     customFields: {},
     createdAt: now,
@@ -676,7 +679,9 @@ export async function sendTest(
 ) {
   const email = await preview(shopId, notification, input, conn)
   if (email.problem) throw new EmailError('INVALID_TEMPLATE', email.problem.message)
-  const { sent } = await send(shopId, { to, subject: `[Test] ${email.subject}`, html: email.html }, conn, { platform: true })
+  const { sent } = await send(shopId, { to, subject: `[Test] ${email.subject}`, html: email.html }, conn, {
+    platform: true,
+  })
   if (!sent) throw new EmailError('EMAIL_OFF', 'Email is off. Set up sending in Settings → Email first.')
   return { to }
 }

@@ -554,6 +554,8 @@ export async function expireDue(limit: number | undefined, conn: Conn) {
       and(
         isNotNull(shops.unpaidOrderExpiryHours),
         isNull(orders.cancelledAt),
+        // The customer says they sent the money: only staff can tell, so it waits for them
+        isNull(orders.paymentReference),
         inArray(orders.financialStatus, ['pending', 'partially_paid']),
         eq(orders.fulfillmentStatus, 'unfulfilled'),
         // created_at is written by the database clock (default now()), so compare it with the database clock

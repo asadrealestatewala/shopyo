@@ -69,7 +69,7 @@ export function PaymentStep({ onDone }: { onDone: () => void }) {
   return (
     <>
       <p className="text-muted-foreground">
-        Customers can’t order until there is a way to pay. You can add bank transfer too, with your account details.
+        Customers can’t order until there is a way to pay. You can take JazzCash, Easypaisa or bank transfers too.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button className="min-h-11" disabled={create.isPending} onClick={() => void turnOn()}>
@@ -79,9 +79,9 @@ export function PaymentStep({ onDone }: { onDone: () => void }) {
           variant="outline"
           className="min-h-11"
           nativeButton={false}
-          render={<Link to="/admin/settings/payments" />}
+          render={<Link to="/admin/settings/payments" search={{ add: 'transfer' }} />}
         >
-          Add another way
+          Add JazzCash, Easypaisa or bank
         </Button>
       </div>
     </>

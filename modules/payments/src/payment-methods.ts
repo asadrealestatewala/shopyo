@@ -7,7 +7,7 @@ import { paymentMethods, type PaymentMethod } from './payments.schema'
 
 export type PaymentMethodInput = Pick<
   typeof paymentMethods.$inferInsert,
-  'name' | 'additionalDetails' | 'instructions' | 'active'
+  'name' | 'additionalDetails' | 'instructions' | 'active' | 'transfer'
 >
 
 export async function list(shopId: string, opts: { activeOnly?: boolean }, conn: Conn): Promise<PaymentMethod[]> {

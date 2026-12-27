@@ -18,7 +18,8 @@ export function UnpaidOrdersCard() {
         <CardTitle>Unpaid orders</CardTitle>
         <CardDescription>
           Orders placed without paying online, such as a bank transfer, keep their stock reserved until you cancel them.
-          Set a time limit to cancel them automatically and put the stock back on sale.
+          Set a time limit to cancel them automatically and put the stock back on sale. Orders where the customer typed
+          a transaction ID are never cancelled for you.
         </CardDescription>
       </CardHeader>
       <CardContent>

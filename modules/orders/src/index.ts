@@ -1,5 +1,6 @@
 export * as orderService from './orders'
 export * as orderDelivery from './delivery'
+export * as orderTransfers from './transfers'
 export { orderCreditRefunded, orderEvent, orderFullyRefunded, type OrderEvent, type RefundInfo } from './orders.hooks'
 export type { CancelInput, CreateOrderInput, FulfillInput, ListOrdersInput, OrderLineInput } from './orders'
 export { OrderError, type OrderErrorCode, type OrderErrorData } from './orders.errors'

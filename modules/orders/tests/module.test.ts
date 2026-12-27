@@ -32,6 +32,7 @@ describe('orders manifest', () => {
       'deleteMany',
       'list',
       'checks',
+      'sameReference',
       'get',
       'update',
       'create',

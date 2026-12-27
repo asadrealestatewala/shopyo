@@ -14,6 +14,7 @@ import { products, productVariants } from '@shopnex/catalog/schema'
 
 const { db, eq, cartService, SHOP } = fx
 const { checkoutService, carrierService, CartError } = await import('../src')
+const { paymentMethodService } = await import('@shopnex/payments')
 const { taxService } = await import('@shopnex/pricing')
 
 const refused = (code: string) => (e: unknown) => e instanceof CartError && e.code === code
@@ -360,6 +361,27 @@ describe('placing the order', () => {
     assert.deepEqual([item?.title, item?.quantity, item?.unitPriceCents], ['Tee', 2, 2000])
     const done = await cartService.findByToken(SHOP, c.token, db)
     assert.deepEqual([done?.status, done?.orderId, done?.email], ['completed', o.id, 'buyer@example.test'])
+  })
+
+  test('a transfer method: the order keeps the account as it was, and the text for the email leads back to this page', async () => {
+    const { method, c } = await ready()
+    const transfer = {
+      kind: 'jazzcash' as const,
+      accountName: 'Sana Fashion',
+      accountNumber: '0300 0000000',
+      bankName: null,
+      qrUrl: '/api/files/qr.png',
+    }
+    await paymentMethodService.update(SHOP, method.id, { transfer, instructions: 'Send it today' }, db)
+    const input = { email: 'buyer@example.test', paymentMethodId: method.id }
+    const placed = await checkoutService.complete(SHOP, c.token, input, RETURN, db)
+    // Changing the account later leaves placed orders alone
+    await paymentMethodService.update(SHOP, method.id, { transfer: { ...transfer, accountNumber: '0311 1111111' } }, db)
+    const o = await order(placed.orderId)
+    assert.equal(o.financialStatus, 'pending')
+    assert.deepEqual(o.paymentTransfer, { ...transfer, note: 'Send it today' })
+    assert.ok(o.paymentInstructions?.includes('0300 0000000') && o.paymentInstructions.includes('Send it today'))
+    assert.ok(o.paymentInstructions?.includes(RETURN.returnUrl))
   })
 
   test('the order belongs to the channel the cart was made on', async () => {

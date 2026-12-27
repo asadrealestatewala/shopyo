@@ -117,5 +117,28 @@
     "continue": "Continue to payment",
     "payNow": "Pay now",
     "couldNotStart": "Payment couldn't be started."
+  },
+  "transfer": {
+    "title": "Send {{ amount }} by {{ method }}",
+    "waiting": "We have your order. The shop sends it once your payment arrives.",
+    "intro": "Send the money from your own app or bank, then type the transaction ID below.",
+    "bank": "Bank",
+    "number": "Account number",
+    "name": "Account name",
+    "amount": "Amount",
+    "copy": "Copy {{ what }}",
+    "copied": "Copied",
+    "qr": "Or scan this QR code",
+    "label": "Transaction ID",
+    "hint": "It is in the message or receipt you get after paying.",
+    "send": "I have paid",
+    "sending": "Sending…",
+    "invalid": "Type the transaction ID from your receipt.",
+    "failed": "Could not save it. Please try again.",
+    "received": "Thank you. The shop will check your payment.",
+    "yours": "Your transaction ID: {{ reference }}",
+    "change": "Change it",
+    "whatsapp": "Send a screenshot on WhatsApp",
+    "whatsappMessage": "Hello {{ shop }}, I have paid for order {{ name }}. Transaction ID: {{ reference }}"
   }
 }

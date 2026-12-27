@@ -151,6 +151,7 @@ function totalOf(data: Overview, metric: Metric, period: 'current' | 'previous')
 
 function Attention({ attention }: { attention: Overview['attention'] }) {
   const items = [
+    { count: attention.toCheck, label: 'paid, to check', view: 'payments' },
     { count: attention.unconfirmed, label: 'to confirm', view: 'confirm' },
     { count: attention.unfulfilled, label: 'to send', view: 'unfulfilled' },
     { count: attention.unpaid, label: 'awaiting payment', view: 'unpaid' },
