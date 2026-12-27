@@ -181,11 +181,14 @@ describe('best sellers and work waiting', () => {
     await order(0, { financialStatus: 'paid' })
     await order(0, { fulfillmentStatus: 'fulfilled', financialStatus: 'paid' })
     await order(0, { cancelledAt: new Date() })
-    assert.deepEqual((await overview(1)).attention, { unconfirmed: 1, unfulfilled: 2, unpaid: 1 })
+    assert.deepEqual((await overview(1)).attention, { unconfirmed: 1, unfulfilled: 2, unpaid: 1, toCheck: 0 })
   })
 
   test('nothing at all is zeros', async () => {
     const o = await overview(30)
-    assert.deepEqual([o.current.salesCents, o.topProducts, o.attention], [0, [], { unconfirmed: 0, unfulfilled: 0, unpaid: 0 }])
+    assert.deepEqual(
+      [o.current.salesCents, o.topProducts, o.attention],
+      [0, [], { unconfirmed: 0, unfulfilled: 0, unpaid: 0, toCheck: 0 }],
+    )
   })
 })

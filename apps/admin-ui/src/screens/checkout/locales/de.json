@@ -117,5 +117,28 @@
     "continue": "Weiter zur Zahlung",
     "payNow": "Jetzt bezahlen",
     "couldNotStart": "Die Zahlung konnte nicht gestartet werden."
+  },
+  "transfer": {
+    "title": "{{ amount }} per {{ method }} senden",
+    "waiting": "Ihre Bestellung ist eingegangen. Der Shop versendet sie, sobald Ihre Zahlung da ist.",
+    "intro": "Senden Sie das Geld über Ihre App oder Bank und geben Sie dann unten die Transaktions-ID ein.",
+    "bank": "Bank",
+    "number": "Kontonummer",
+    "name": "Kontoinhaber",
+    "amount": "Betrag",
+    "copy": "{{ what }} kopieren",
+    "copied": "Kopiert",
+    "qr": "Oder scannen Sie diesen QR-Code",
+    "label": "Transaktions-ID",
+    "hint": "Sie steht in der Nachricht oder Quittung, die Sie nach der Zahlung erhalten.",
+    "send": "Ich habe bezahlt",
+    "sending": "Wird gesendet…",
+    "invalid": "Geben Sie die Transaktions-ID von Ihrer Quittung ein.",
+    "failed": "Speichern nicht möglich. Bitte versuchen Sie es erneut.",
+    "received": "Danke. Der Shop prüft Ihre Zahlung.",
+    "yours": "Ihre Transaktions-ID: {{ reference }}",
+    "change": "Ändern",
+    "whatsapp": "Screenshot per WhatsApp senden",
+    "whatsappMessage": "Hallo {{ shop }}, ich habe die Bestellung {{ name }} bezahlt. Transaktions-ID: {{ reference }}"
   }
 }

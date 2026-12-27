@@ -325,7 +325,19 @@ describe('erase', () => {
 
   test('orders stay for the books but lose who they were for; the country and region stay', async () => {
     const c = await customer({ email: 'ada@example.test' })
-    const linked = await order({ customerId: c.id })
+    const linked = await order({
+      customerId: c.id,
+      paymentReference: 'TX123',
+      paymentInstructions: 'Type it here: /checkout/abc',
+      paymentTransfer: {
+        kind: 'jazzcash',
+        accountName: 'Shop',
+        accountNumber: '0300 0000000',
+        bankName: null,
+        qrUrl: null,
+        note: null,
+      },
+    })
     const byEmail = await order({ email: 'Ada@Example.test' })
     const unrelated = await order({ email: 'someone@example.test' })
     const result = await privacyService.erase(SHOP, c.id, db)
@@ -333,6 +345,7 @@ describe('erase', () => {
     for (const id of [linked.id, byEmail.id]) {
       const [o] = await db.select().from(orders).where(eq(orders.id, id))
       assert.deepEqual([o?.email, o?.phone, o?.note], ['erased@erased.invalid', null, null])
+      assert.deepEqual([o?.paymentReference, o?.paymentInstructions], [null, null])
       assert.deepEqual(
         [
           o?.shippingAddress?.address1,

@@ -2,15 +2,39 @@
 // Zod, no oRPC or server code.
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
 import { z } from 'zod'
-import { CANCEL_REASONS } from '@shopnex/orders/schema'
+import { CANCEL_REASONS, TRANSFER_KINDS } from '@shopnex/orders/schema'
 import { paymentMethods } from './payments.schema'
 import { apps } from '@shopnex/core/schema'
 
+const line = z.string().trim().min(1).max(100)
+
+/** The account a customer sends the money to. Numbers stay as typed: tills, accounts and IBANs all look different */
+export const paymentTransferInput = z
+  .object({
+    kind: z.enum(TRANSFER_KINDS),
+    accountName: line,
+    accountNumber: z
+      .string()
+      .trim()
+      .min(4, 'Type the whole number')
+      .max(40)
+      .regex(/^[+a-z0-9][a-z0-9 -]*$/i, 'Use only numbers, letters, spaces and dashes'),
+    bankName: line.nullable(),
+    // An uploaded picture's path or an image's address
+    qrUrl: z
+      .string()
+      .max(2000)
+      .regex(/^(https?:\/\/|\/(?!\/))/, 'Choose a picture')
+      .nullable(),
+  })
+  .refine((t) => t.kind !== 'bank' || t.bankName, { path: ['bankName'], message: 'Type the bank’s name' })
+
 export const paymentMethodInput = createInsertSchema(paymentMethods, {
+  transfer: paymentTransferInput.nullable().optional(),
   name: (s) => s.trim().min(1).max(100),
   additionalDetails: (s) => s.max(2000),
   instructions: (s) => s.max(5000),
-}).pick({ name: true, additionalDetails: true, instructions: true, active: true })
+}).pick({ name: true, additionalDetails: true, instructions: true, active: true, transfer: true })
 
 // Payments apps (Shopify paymentsAppConfigure)
 export const paymentsAppConfigureInput = z.object({
@@ -29,7 +53,18 @@ export const paymentsAppConfigureInput = z.object({
   ready: z.boolean(),
 })
 
-export const paymentMethodOutput = createSelectSchema(paymentMethods, { provider: z.enum(['manual', 'app']) })
+export const paymentMethodOutput = createSelectSchema(paymentMethods, {
+  provider: z.enum(['manual', 'app']),
+  transfer: z
+    .object({
+      kind: z.enum(TRANSFER_KINDS),
+      accountName: z.string(),
+      accountNumber: z.string(),
+      bankName: z.string().nullable(),
+      qrUrl: z.string().nullable(),
+    })
+    .nullable(),
+})
 
 /** Apps a shop can install for a job (payments, shipping) */
 export const availableAppsOutput = z.object({

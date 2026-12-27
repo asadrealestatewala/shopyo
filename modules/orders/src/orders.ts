@@ -26,6 +26,7 @@ import {
   orders,
   orderShippingLines,
   orderTransactions,
+  type PaymentTransfer,
   type PickupPoint,
 } from './orders.schema'
 import { customers } from '@shopnex/customers/schema'
@@ -54,7 +55,12 @@ export type CreateOrderInput = {
     pickupPoint?: PickupPoint | null
   }
   // Payment method chosen at checkout (manual methods: paid outside ShopNex, marked as paid by staff)
-  payment?: { gateway: string; name: string; instructions: string | null }
+  payment?: {
+    gateway: string
+    name: string
+    instructions: string | null
+    transfer?: (PaymentTransfer & { note: string | null }) | null
+  }
   // Case-insensitive. An unusable code fails the order (the buyer was shown the discounted total).
   discountCode?: string
   note?: string
@@ -109,8 +115,10 @@ export type ListOrdersInput = {
   fulfillmentStatus?: FulfillmentStatus
   /** true: only cancelled; false: only open (not cancelled) */
   cancelled?: boolean
-  /** Whether the customer said yes to it */
+  /** Whether the customer said yes to it. false leaves out orders paid by transfer: those wait for the money instead */
   confirmed?: boolean
+  /** true: unpaid orders whose customer typed a payment reference, for staff to check */
+  paymentClaimed?: boolean
   /** Of the orders that were sent: no result yet, delivered, or came back */
   delivery?: DeliveryStatus
   search?: string
@@ -138,7 +146,16 @@ export async function list(shopId: string, opts: ListOrdersInput, conn: Conn) {
     filters.push(opts.cancelled ? isNotNull(orders.cancelledAt) : isNull(orders.cancelledAt))
   }
   if (opts.confirmed !== undefined) {
-    filters.push(opts.confirmed ? isNotNull(orders.confirmedAt) : isNull(orders.confirmedAt))
+    filters.push(
+      opts.confirmed ? isNotNull(orders.confirmedAt) : and(isNull(orders.confirmedAt), isNull(orders.paymentTransfer)),
+    )
+  }
+  if (opts.paymentClaimed) {
+    filters.push(
+      isNotNull(orders.paymentReference),
+      inArray(orders.financialStatus, ['pending', 'partially_paid']),
+      isNull(orders.cancelledAt),
+    )
   }
   if (opts.delivery === 'returned') filters.push(isNotNull(orders.returnedAt))
   else if (opts.delivery) {
@@ -463,6 +480,7 @@ export async function create(shopId: string, input: CreateOrderInput, conn: Conn
         paymentGateway: input.payment?.gateway ?? 'manual',
         paymentMethodName: input.payment?.name ?? null,
         paymentInstructions: input.payment?.instructions ?? null,
+        paymentTransfer: input.payment?.transfer ?? null,
         note: input.note ?? null,
         customFields: await customFieldService.merge(shopId, 'order', input.customFields ?? {}, {}, tx),
       })

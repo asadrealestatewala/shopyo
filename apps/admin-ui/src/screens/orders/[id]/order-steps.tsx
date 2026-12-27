@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { cn } from 'cn'
 import { fulfillOrderInput } from '@shopnex/orders/contract'
 import { RETURN_REASONS, type ReturnReason } from '@shopnex/orders/schema'
+import { waitsForTransfer } from '@shopnex/orders/messages'
 import { FormError, TextField, setServerError, useZodForm } from '@/components/admin/form'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -26,6 +27,7 @@ import { formatDate, orderName } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { useOrderAction } from './use-order-action'
+import { TransferCheck } from './transfer-check'
 import { WhatsappMessage } from './whatsapp-message'
 
 type Order = Outputs['admin']['orders']['get']
@@ -48,8 +50,13 @@ export function OrderSteps({ order }: { order: Order }) {
 
   if (order.cancelledAt) return <WhatsappCard order={order} />
 
-  // Money already in hand: there is nothing to confirm
-  const confirmable = waiting && order.fulfillmentStatus === 'unfulfilled' && order.financialStatus === 'pending'
+  // Money already in hand, or on its way by transfer: there is nothing to confirm
+  const awaitsTransfer = waitsForTransfer(order) && !order.returnedAt
+  const confirmable =
+    !order.paymentTransfer &&
+    waiting &&
+    order.fulfillmentStatus === 'unfulfilled' &&
+    order.financialStatus === 'pending'
   const toConfirm = confirmable && !order.confirmedAt
   const sentAt = order.fulfillments[0]?.createdAt
   return (
@@ -62,9 +69,13 @@ export function OrderSteps({ order }: { order: Order }) {
               ? 'Delivered'
               : !waiting
                 ? 'On its way'
-                : toConfirm
-                  ? 'Check with the customer first'
-                  : 'Ready to send'}
+                : awaitsTransfer
+                  ? order.paymentReference
+                    ? 'Check the payment'
+                    : 'Wait for the payment'
+                  : toConfirm
+                    ? 'Check with the customer first'
+                    : 'Ready to send'}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
@@ -77,6 +88,7 @@ export function OrderSteps({ order }: { order: Order }) {
             <Step label="Delivered" at={order.deliveredAt} />
           )}
         </ol>
+        {awaitsTransfer && <TransferCheck order={order} />}
         {known && <Warnings checks={known} />}
         {waiting ? (
           <BeforeSending order={order} toConfirm={toConfirm} checks={known ?? undefined} />
@@ -165,12 +177,15 @@ function BeforeSending({ order, toConfirm, checks }: { order: Order; toConfirm: 
   const run = useOrderAction()
   const confirm = useMutation(orpc.admin.orders.confirm.mutationOptions())
   const warning = [
+    waitsForTransfer(order) && 'The money isn’t marked as received yet.',
     toConfirm && 'You haven’t marked this order as confirmed.',
     checks && checks.refused > 0 && `${parcels(checks.refused)} to this customer came back before.`,
   ]
     .filter(Boolean)
     .join(' ')
-  const send = <SendButton order={order} primary={!toConfirm} warning={warning || undefined} />
+  const send = (
+    <SendButton order={order} primary={!toConfirm && !waitsForTransfer(order)} warning={warning || undefined} />
+  )
   return (
     <div className={actions}>
       {!toConfirm && send}

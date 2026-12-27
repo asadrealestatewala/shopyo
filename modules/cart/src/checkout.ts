@@ -6,7 +6,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { all, type Conn } from '@shopnex/db'
 import { customFieldService } from '@shopnex/custom-fields'
 import { orderService } from '@shopnex/orders'
-import { PaymentError, paymentMethodService, paymentService } from '@shopnex/payments'
+import { PaymentError, paymentMethodService, paymentService, transferInstructions } from '@shopnex/payments'
 import { calculate, taxRateFor, taxService } from '@shopnex/pricing'
 import * as cartService from './cart'
 import type { CartView } from './cart'
@@ -336,7 +336,7 @@ export async function complete(shopId: string, token: string, input: CheckoutInp
       if (check.error) throw new CartError('GIFT_CARD_NOT_APPLICABLE', check.error)
     }
   }
-  const placed = await placeOrder(shopId, token, input, conn)
+  const placed = await placeOrder(shopId, token, input, opts.returnUrl, conn)
   const [order] = await conn
     .select({
       paymentGateway: orders.paymentGateway,
@@ -372,7 +372,7 @@ export async function complete(shopId: string, token: string, input: CheckoutInp
 // One transaction: lock cart → create order (prices snapshotted, stock reserved) → mark cart completed.
 // Idempotent: completing an already-completed cart returns the same order instead of creating another.
 // A shop without shipping rates charges no shipping; a shop with payment methods requires one.
-async function placeOrder(shopId: string, token: string, input: CheckoutInput, conn: Conn) {
+async function placeOrder(shopId: string, token: string, input: CheckoutInput, returnUrl: string, conn: Conn) {
   // The rule of `options` applies here too: when a carrier app prices the cart only its rates are on offer, and the
   // price is its answer now (asked again here, outside the transaction since it calls another server), whatever the
   // browser showed
@@ -506,7 +506,12 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, c
         payment: method && {
           gateway: method.provider === 'app' ? (method.gateway ?? 'app') : 'manual',
           name: method.name,
-          instructions: method.instructions,
+          ...(method.provider === 'manual' && method.transfer
+            ? {
+                instructions: transferInstructions(method.transfer, method.instructions, returnUrl),
+                transfer: { ...method.transfer, note: method.instructions },
+              }
+            : { instructions: method.instructions }),
         },
         discountCode: cart.discountCode ?? undefined,
         channelId: cart.channelId,

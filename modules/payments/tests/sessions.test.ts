@@ -468,6 +468,25 @@ describe('expiry', () => {
     assert.equal((await orderRow(fresh.id)).cancelledAt, null)
   })
 
+  test('a shop’s time limit cancels unpaid orders, but not one whose customer typed a transaction ID', async () => {
+    const { shops } = await import('@shopnex/core/schema')
+    const [silent, claimed] = [await fx.order(), await fx.order()]
+    const old = { createdAt: new Date(Date.now() - 5 * 3_600_000) }
+    await db.update(orders).set(old).where(eq(orders.id, silent.id))
+    await db
+      .update(orders)
+      .set({ ...old, paymentReference: 'TX123' })
+      .where(eq(orders.id, claimed.id))
+    await db.update(shops).set({ unpaidOrderExpiryHours: 2 }).where(eq(shops.id, SHOP))
+    try {
+      await sessions.expireDue(undefined)
+    } finally {
+      await db.update(shops).set({ unpaidOrderExpiryHours: null }).where(eq(shops.id, SHOP))
+    }
+    assert.ok((await orderRow(silent.id)).cancelledAt)
+    assert.equal((await orderRow(claimed.id)).cancelledAt, null)
+  })
+
   test('a refund the app never confirmed ends as an error on its transaction', async () => {
     const { app, method } = await fx.paymentsApp()
     const o = await fx.order()

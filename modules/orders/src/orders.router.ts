@@ -17,6 +17,7 @@ import {
 import { FINANCIAL_STATUSES, FULFILLMENT_STATUSES } from './orders.schema'
 import * as orderService from './orders'
 import * as delivery from './delivery'
+import * as transfers from './transfers'
 import * as orderAnalytics from './analytics'
 import { customFieldUpdates } from '@shopnex/custom-fields/contract'
 
@@ -108,6 +109,8 @@ export const orders = {
         cancelled: z.stringbool().or(z.boolean()).optional(),
         /** Whether the customer said yes to the order */
         confirmed: z.stringbool().or(z.boolean()).optional(),
+        /** true: unpaid orders whose customer typed a payment reference */
+        paymentClaimed: z.stringbool().or(z.boolean()).optional(),
         /** Of the orders that were sent: no result yet, delivered, or came back */
         delivery: z.enum(orderService.DELIVERY_STATUSES).optional(),
         /** Order number (1001 / #1001), email or customer name */
@@ -129,6 +132,13 @@ export const orders = {
       if (!order) throw new ORPCError('NOT_FOUND')
       return (await delivery.checks(context.shop.id, [order], db)).get(order.id) ?? null
     }),
+
+  // Other orders of the shop with the same payment reference: one payment may have been used twice
+  sameReference: read
+    .route({ method: 'GET', path: '/admin/orders/{id}/same-reference' })
+    .output(z.array(z.object({ id: z.string(), orderNumber: z.number().int() })))
+    .input(id)
+    .handler(({ input, context }) => transfers.sameReference(context.shop.id, input.id, db)),
 
   get: read
     .route({ method: 'GET', path: '/admin/orders/{id}' })

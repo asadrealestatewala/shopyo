@@ -22,6 +22,8 @@ const order: MessageOrder = {
   deliveredAt: null,
   returnedAt: null,
   paymentMethodName: 'Cash on delivery',
+  paymentTransfer: null,
+  paymentReference: null,
   shippingAddress: {
     firstName: 'Usman',
     address1: 'House 12, Street 4',
@@ -111,4 +113,23 @@ test('the first message offered follows the order', () => {
   assert.equal(nextOrderMessage(order), 'confirm')
   assert.equal(nextOrderMessage({ ...order, fulfillmentStatus: 'fulfilled' }), 'shipped')
   assert.equal(nextOrderMessage({ ...order, fulfillmentStatus: 'fulfilled', cancelledAt: new Date() }), 'cancelled')
+})
+
+describe('an order paid by transfer', () => {
+  const unpaid: MessageOrder = {
+    ...order,
+    paymentMethodName: 'JazzCash',
+    paymentTransfer: { accountName: 'Sana Fashion', accountNumber: '0300 0000000', bankName: null },
+  }
+  test('asks for the money first, with the account, until it is marked as paid', () => {
+    assert.equal(nextOrderMessage(unpaid), 'payment')
+    const text = orderMessage('payment', unpaid, 'Sana Fashion')
+    assert.match(text, /JazzCash 0300 0000000 \(Sana Fashion\)/)
+    assert.match(text, /transaction ID/)
+    assert.ok(!orderMessages({ ...unpaid, financialStatus: 'paid' }).includes('payment'))
+    assert.ok(!orderMessages(order).includes('payment'))
+  })
+  test('asks about the reference the customer typed', () => {
+    assert.match(orderMessage('payment', { ...unpaid, paymentReference: 'TX 123' }, 'Sana Fashion'), /TX 123/)
+  })
 })

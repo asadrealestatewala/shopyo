@@ -84,6 +84,12 @@ const VIEWS: { key: string; label: string; filters: ListFilters; empty: string }
     empty: 'No orders waiting for the customer’s yes.',
   },
   {
+    key: 'payments',
+    label: 'Payments to check',
+    filters: { paymentClaimed: true },
+    empty: 'No payments to check.',
+  },
+  {
     key: 'unpaid',
     label: 'Unpaid',
     filters: { financialStatus: 'pending', cancelled: false },

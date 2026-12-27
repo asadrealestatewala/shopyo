@@ -89,9 +89,11 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
       ),
     // Work waiting on staff, regardless of the period (same filters as the Unfulfilled and Unpaid order views)
     () =>
-      conn.execute<{ unconfirmed: number; unfulfilled: number; unpaid: number }>(sql`
+      conn.execute<{ unconfirmed: number; unfulfilled: number; unpaid: number; toCheck: number }>(sql`
       select count(*) filter (where o.fulfillment_status = 'unfulfilled' and o.financial_status = 'pending'
-                              and o.confirmed_at is null)::int as unconfirmed,
+                              and o.confirmed_at is null and o.payment_transfer is null)::int as unconfirmed,
+             count(*) filter (where o.payment_reference is not null
+                              and o.financial_status in ('pending', 'partially_paid'))::int as "toCheck",
              count(*) filter (where o.fulfillment_status = 'unfulfilled')::int as unfulfilled,
              count(*) filter (where o.financial_status = 'pending')::int as unpaid
       from orders o
@@ -148,7 +150,7 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
       salesCents: Number(r.sales),
       units: Number(r.units),
     })),
-    attention: attention.rows[0] ?? { unconfirmed: 0, unfulfilled: 0, unpaid: 0 },
+    attention: attention.rows[0] ?? { unconfirmed: 0, unfulfilled: 0, unpaid: 0, toCheck: 0 },
     delivery: delivery.rows[0] ?? { delivered: 0, returned: 0, waiting: 0 },
   }
 }

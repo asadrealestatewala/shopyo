@@ -13,6 +13,7 @@ type Order = Outputs['admin']['orders']['get']
 
 const labels: Record<OrderMessage, string> = {
   confirm: 'Confirm order on WhatsApp',
+  payment: 'Ask about the payment on WhatsApp',
   address: 'Ask for the full address',
   shipped: 'Say it’s on its way',
   returned: 'Offer to send it again',
@@ -20,7 +21,7 @@ const labels: Record<OrderMessage, string> = {
   blank: 'Write your own',
 }
 // The big button names WhatsApp; in the menu under it that is already clear
-const menuLabels = { ...labels, confirm: 'Confirm the order' }
+const menuLabels = { ...labels, confirm: 'Confirm the order', payment: 'Ask about the payment' }
 const buttonLabels: Record<OrderMessage, string> = {
   ...labels,
   shipped: 'Send “on its way” on WhatsApp',

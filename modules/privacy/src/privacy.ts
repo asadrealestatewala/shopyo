@@ -163,6 +163,7 @@ export async function exportData(shopId: string, customerId: string, conn: Conn)
       shippingAddress: o.shippingAddress,
       billingAddress: o.billingAddress,
       paymentMethod: o.paymentMethodName,
+      paymentReference: o.paymentReference,
       note: o.note,
       customFields: o.customFields,
       items: items
@@ -249,6 +250,9 @@ export async function erase(shopId: string, customerId: string, conn: Conn) {
           email: ERASED_EMAIL,
           phone: null,
           note: null,
+          paymentReference: null,
+          // Names the checkout page, which shows what was ordered and where it went
+          paymentInstructions: sql`case when ${ordersTable.paymentTransfer} is null then ${ordersTable.paymentInstructions} end`,
           shippingAddress: anonymousAddress(ordersTable.shippingAddress),
           billingAddress: anonymousAddress(ordersTable.billingAddress),
           updatedAt: new Date(),

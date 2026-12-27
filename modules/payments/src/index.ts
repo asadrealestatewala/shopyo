@@ -1,6 +1,7 @@
 import './payments.hooks'
 export * as paymentService from './sessions'
 export * as paymentsAppService from './methods'
+export { transferInstructions } from './transfers'
 export * as paymentMethodService from './payment-methods'
 export type { ConfigureInput } from './methods'
 export type { PaymentMethodInput } from './payment-methods'

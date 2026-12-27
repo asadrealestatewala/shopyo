@@ -54,6 +54,9 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
   already written; the seller presses send. Nothing is sent automatically.
 - Cash on delivery warnings (refused parcels, same order twice) read only that shop's own orders and never block an order:
   families share phones. Only "refused" and "couldn't be reached" count against a customer.
+- Pay by transfer (JazzCash, Easypaisa, bank): the money goes to the seller's own account and the customer types the transaction ID. That is
+  only a claim: nothing marks an order paid except the seller. An order keeps the account it was placed with, and one with a
+  transaction ID is never cancelled automatically.
 - A returned order can't be undone, stops counting as a sale, and is voided if unpaid. Sellers record each step by hand.
 - The admin says "sent", not "fulfilled". The API keeps ShopNex's names.
 - Only Shopyo's owner (super admin) pauses, closes, reopens or deletes a shop, on the Platform page. Paused: customers can't
@@ -71,7 +74,7 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 
 ## Not built yet
 
-JazzCash and Easypaisa, card payments, courier booking (TCS, Leopards), automatic WhatsApp or SMS updates, a Play Store app,
+Automatic JazzCash and Easypaisa (needs a merchant account), card payments, courier booking (TCS, Leopards), automatic WhatsApp or SMS updates, a Play Store app,
 paid plans.
 
 Known gaps: Import a store stops at 40 products; CSV import only reads Shopify, WooCommerce and Magento files; a seller asks

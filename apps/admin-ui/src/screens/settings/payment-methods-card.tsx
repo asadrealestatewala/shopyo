@@ -11,7 +11,7 @@ import { DialogDeleteButton } from '@/components/admin/dialog-delete-button'
 import { CheckboxField, FormError, TextField, TextareaField, setServerError, useZodForm } from '@/components/admin/form'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -24,6 +24,7 @@ import { Field, FieldGroup } from '@/components/ui/field'
 import { orpc, type Outputs } from '@/lib/orpc'
 import { AppIcon, InstallButton } from '../apps/installed-apps-card'
 import { samplePaymentMethod } from './samples'
+import { AddTransferButton, TransferDialog } from './transfer-dialog'
 
 type Method = Outputs['admin']['paymentMethods']['list'][number]
 
@@ -44,7 +45,9 @@ const columns = (installations: Map<string, { id: string; name: string }>) => [
     header: 'Type',
     cell: ({ row: { original: m } }) => (
       <span className="text-muted-foreground">
-        {m.provider === 'app' ? (installations.get(m.appId ?? '')?.name ?? 'App') : 'Manual'}
+        {m.provider === 'app'
+          ? (installations.get(m.appId ?? '')?.name ?? 'App')
+          : (m.transfer?.accountNumber ?? 'Manual')}
       </span>
     ),
   }),
@@ -77,14 +80,17 @@ export function PaymentMethodsCard() {
       <CardHeader>
         <CardTitle>Payments</CardTitle>
         <CardDescription>
-          Payments apps (cards…) take the payment at checkout. Manual methods (bank transfer, cash on delivery…): orders
-          are placed unpaid and you mark them as paid when the money arrives. Checkout needs at least one active method.
+          Customers pay you directly. Unless a payments app takes the money, orders arrive unpaid and you mark them as
+          paid when it reaches you. Checkout needs at least one way to pay that is switched on.
         </CardDescription>
-        <CardAction>
-          <MethodDialog />
-        </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        {!!data?.length && (
+          <div className="grid gap-2 sm:flex sm:flex-wrap">
+            <AddTransferButton />
+            <MethodDialog />
+          </div>
+        )}
         <DataTable
           columns={columns(installations)}
           data={data}
@@ -100,7 +106,8 @@ export function PaymentMethodsCard() {
               title="Add a way to get paid"
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  <MethodDialog size="default" />
+                  <AddTransferButton />
+                  <MethodDialog />
                   <AddSample />
                 </div>
               }
@@ -110,7 +117,15 @@ export function PaymentMethodsCard() {
             </EmptyState>
           }
         />
-        {editing && <MethodDialog key={editing.id} method={editing} onClose={() => setEditing(null)} />}
+        {editing?.transfer ? (
+          <TransferDialog
+            key={editing.id}
+            method={{ ...editing, transfer: editing.transfer }}
+            onClose={() => setEditing(null)}
+          />
+        ) : (
+          editing && <MethodDialog key={editing.id} method={editing} onClose={() => setEditing(null)} />
+        )}
       </CardContent>
     </Card>
   )
@@ -133,15 +148,7 @@ function AddSample() {
 const empty = { name: '', additionalDetails: null, instructions: null, active: true }
 
 // Create when `method` is omitted, otherwise edit (or delete) it
-function MethodDialog({
-  method,
-  size = 'sm',
-  onClose,
-}: {
-  method?: Method
-  size?: 'sm' | 'default'
-  onClose?: () => void
-}) {
+function MethodDialog({ method, onClose }: { method?: Method; onClose?: () => void }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   // Editing: the list opens it from a row and closes it. Creating: it has its own button
@@ -200,23 +207,29 @@ function MethodDialog({
       }}
     >
       {!method && (
-        <DialogTrigger render={<Button variant="outline" size={size} />}>
+        <DialogTrigger render={<Button variant="outline" className="min-h-11" />}>
           <PlusIcon />
-          Add manual method
+          Add another way
         </DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{method ? 'Edit payment method' : 'Add manual payment method'}</DialogTitle>
+          <DialogTitle>{method ? 'Edit payment method' : 'Add a way to pay'}</DialogTitle>
           <DialogDescription>
             {appMethod
               ? 'Taken by a payments app. Its settings (keys, accounts) are in the app: Manage.'
-              : 'For payments that happen outside Shopyo.'}
+              : 'Like cash on delivery. For JazzCash, Easypaisa or a bank, use the other button: customers get your account to copy.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
-            <TextField control={form.control} name="name" label="Name" placeholder="Bank transfer" autoComplete="off" />
+            <TextField
+              control={form.control}
+              name="name"
+              label="Name"
+              placeholder="Cash on delivery"
+              autoComplete="off"
+            />
             <TextareaField
               control={form.control}
               name="additionalDetails"
@@ -232,7 +245,7 @@ function MethodDialog({
                 label="Payment instructions"
                 nullable
                 rows={4}
-                placeholder={'IBAN: …\nUse your order number as the reference.'}
+                placeholder="Please keep the exact amount ready for the rider."
                 description="Shown after the order is placed, so the buyer knows how to pay."
               />
             )}
