@@ -1,6 +1,7 @@
 import { PlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { useController, useWatch } from 'react-hook-form'
+import { methodName } from './i18n'
 import { FormError, REQUIRED_MARK, TextareaField, TextField, useZodForm } from '@/components/admin/form'
 import { Button } from '@/components/ui/button'
 import {
@@ -359,7 +360,7 @@ export function CheckoutForm({
                   <li key={item.id} role="option" aria-selected={false}>
                     <button
                       type="button"
-                      className="w-full px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                      className="w-full px-3 py-2 text-start text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => void pickSuggestion(item)}
                     >
@@ -443,7 +444,7 @@ export function CheckoutForm({
           name="paymentMethodId"
           value={methodId}
           onChange={setMethodId}
-          choices={options.paymentMethods.map((m) => ({ id: m.id, label: m.name }))}
+          choices={options.paymentMethods.map((m) => ({ id: m.id, label: methodName(say, m.name) }))}
         />
         {method?.additionalDetails && (
           <p className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm text-muted-foreground">
@@ -634,7 +635,7 @@ function PickupPointRow({
         {distance && <span className="whitespace-nowrap text-xs text-muted-foreground">{distance}</span>}
       </div>
       {hasDetails && (
-        <div className="pl-7">
+        <div className="ps-7">
           <button
             type="button"
             aria-expanded={open}

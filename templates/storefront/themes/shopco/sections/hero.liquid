@@ -23,7 +23,7 @@
         {%- endfor -%}
       {%- endcapture -%}
       {%- if stats != blank %}
-        <div class="flex w-full flex-wrap justify-center gap-x-8 gap-y-3 pt-1 md:justify-start md:gap-x-0 lg:flex-nowrap md:[&>*+*]:ml-6 md:[&>*+*]:border-l md:[&>*+*]:border-line md:[&>*+*]:pl-6">
+        <div class="flex w-full flex-wrap justify-center gap-x-8 gap-y-3 pt-1 md:justify-start md:gap-x-0 lg:flex-nowrap md:[&>*+*]:ms-6 md:[&>*+*]:border-s md:[&>*+*]:border-line md:[&>*+*]:ps-6">
           {{ stats }}
         </div>
       {%- endif %}
@@ -33,10 +33,10 @@
       {%- if s.image != blank %}
         <img src="{{ s.image }}" alt="" class="relative max-h-[448px] w-full object-contain object-bottom md:max-h-[640px]" />
       {%- endif %}
-      <span class="absolute top-6 right-6 text-ink md:top-[86px] md:right-2">
+      <span class="absolute top-6 end-6 text-ink md:top-[86px] md:end-2">
         {% render 'icon', name: 'sparkle', class: 'h-[76px] w-[76px] md:h-[104px] md:w-[104px]' %}
       </span>
-      <span class="absolute top-[38%] left-6 text-ink md:left-10">
+      <span class="absolute top-[38%] start-6 text-ink md:start-10">
         {% render 'icon', name: 'sparkle', class: 'h-[44px] w-[44px] md:h-[56px] md:w-[56px]' %}
       </span>
     </div>

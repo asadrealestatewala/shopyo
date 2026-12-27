@@ -39,12 +39,18 @@
     "sort_featured": "En vedette",
     "sort_latest_arrivals": "Nouveautés",
     "sort_price_high_low": "Prix : décroissant",
-    "sort_price_low_high": "Prix : croissant"
+    "sort_price_low_high": "Prix : croissant",
+    "search_results": "Résultats de recherche pour « {{ terms }} »",
+    "count": {
+      "one": "{{ count }} produit",
+      "other": "{{ count }} produits"
+    }
   },
   "error": {
     "keep_shopping": "Continuer vos achats",
     "the_page_youre_looking_for_doesnt": "La page que vous cherchez n’existe pas ou a été déplacée.",
-    "this_page_isnt_here": "Cette page n’est pas là"
+    "this_page_isnt_here": "Cette page n’est pas là",
+    "not_found": "Introuvable"
   },
   "general": {
     "account": "Compte",
@@ -64,7 +70,8 @@
     "search": "Rechercher",
     "shop": "Boutique",
     "subscribe_to_newsletter": "S’abonner à la newsletter",
-    "yes": "Oui"
+    "yes": "Oui",
+    "previous": "Précédent"
   },
   "js": {
     "cart": {

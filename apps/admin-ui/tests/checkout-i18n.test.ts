@@ -3,11 +3,18 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { flattenMessages } from '@shopnex/storefront-sdk/i18n'
 import { buyerIn } from '../src/screens/checkout/buyer-schema'
-import { bundledCheckoutText, checkoutKeys, checkoutLanguage, checkoutText } from '../src/screens/checkout/i18n'
+import {
+  bundledCheckoutText,
+  checkoutKeys,
+  checkoutLanguage,
+  checkoutText,
+  methodName,
+} from '../src/screens/checkout/i18n'
 import de from '../src/screens/checkout/locales/de.json'
 import en from '../src/screens/checkout/locales/en.json'
 import es from '../src/screens/checkout/locales/es.json'
 import fr from '../src/screens/checkout/locales/fr.json'
+import ur from '../src/screens/checkout/locales/ur.json'
 
 const shop = { shopLanguage: 'en', published: ['fr', 'pt-BR'] }
 
@@ -31,7 +38,7 @@ describe('the checkout language', () => {
 describe('the checkout text', () => {
   test('every translation has exactly the English keys', () => {
     const keys = Object.keys(flattenMessages(en)).sort()
-    for (const [name, locale] of Object.entries({ fr, de, es }))
+    for (const [name, locale] of Object.entries({ fr, de, es, ur }))
       assert.deepEqual(Object.keys(flattenMessages(locale)).sort(), keys, name)
   })
 
@@ -41,7 +48,7 @@ describe('the checkout text', () => {
         .match(/\{\{\s*\w+\s*\}\}/g)
         ?.sort() ?? []
     const source = flattenMessages(en)
-    for (const [name, locale] of Object.entries({ fr, de, es }))
+    for (const [name, locale] of Object.entries({ fr, de, es, ur }))
       for (const [key, text] of Object.entries(flattenMessages(locale)))
         assert.deepEqual(names(text), names(source[key]), `${name}: ${key}`)
   })
@@ -98,4 +105,10 @@ describe('the checkout text', () => {
     assert.deepEqual(zip.success ? [] : zip.error.issues.map((i) => i.message), ['Saisissez un code postal valide'])
     assert.ok(messages('en').includes('Enter a last name'))
   })
+})
+
+test('the payment names Shopyo suggests are said in the buyer’s language, a seller’s own name stays as written', () => {
+  assert.equal(methodName(checkoutText('ur'), 'Cash on delivery'), 'کیش آن ڈیلیوری')
+  assert.equal(methodName(checkoutText('en'), 'Bank transfer'), 'Bank transfer')
+  assert.equal(methodName(checkoutText('ur'), 'JazzCash'), 'JazzCash')
 })

@@ -66,6 +66,9 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
   MRR and ARR as 0 until paid plans exist. What can't be measured says so, never a guess. `backup.sh` records the last backup.
 - The setup steps on the seller's Home tick themselves off from the shop's own data. A new shop never starts with a payment
   method or delivery charge the seller didn't choose.
+- Urdu is built in stages: the customers' shop, checkout and account pages have it; the seller's screens and emails don't yet. A
+  seller adds it under Settings, Languages, and customers switch with one tap. Themes and checkout read right to left, so use
+  logical classes (`ms-`, `pe-`, `start-`, `text-end`), never left/right, and put every new customer text in all five languages.
 - Checkout starts on the country of the shop's currency (PKR opens on Pakistan).
 - Shopyo's emails carry its logo. Order emails put the shop's name first and end with "Shop made with Shopyo".
 - The website shows no made-up reviews, seller counts or prices. It says Shopyo costs nothing today, takes no cut, and

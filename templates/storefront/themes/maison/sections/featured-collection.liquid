@@ -8,7 +8,7 @@
         <h2 class="font-sf m-0 text-[clamp(22px,3vw,30px)] leading-[1.2]">{{ section.settings.heading }}</h2>
       {%- endif %}
       <span class="flex-1"></span>
-      <a href="{{ source.url }}" class="link-rule text-acc">See all →</a>
+      <a href="{{ source.url }}" class="link-rule text-acc">{{ 'collection.see_all' | t }} {% if localization.language.direction == 'rtl' %}←{% else %}→{% endif %}</a>
     </div>
     {% render 'pieces', products: products, grid_only: true %}
   </section>

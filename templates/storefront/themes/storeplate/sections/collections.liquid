@@ -34,16 +34,16 @@
           <button
             type="button"
             data-slider-prev
-            aria-label="Previous collections"
-            class="absolute left-4 rounded-md bg-body p-2 shadow-sm lg:p-3"
+            aria-label="{{ 'collection.previous_collections' | t }}"
+            class="absolute start-4 rounded-md bg-body p-2 shadow-sm lg:p-3"
           >
             {% render 'icon-arrow-left' %}
           </button>
           <button
             type="button"
             data-slider-next
-            aria-label="Next collections"
-            class="absolute right-4 rounded-md bg-body p-2 shadow-sm lg:p-3"
+            aria-label="{{ 'collection.next_collections' | t }}"
+            class="absolute end-4 rounded-md bg-body p-2 shadow-sm lg:p-3"
           >
             {% render 'icon-arrow-right' %}
           </button>

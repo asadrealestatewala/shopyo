@@ -24,7 +24,7 @@
       {%- endif -%}
     {%- endcapture -%}
     {%- if shown != blank -%}
-      <div class="flex justify-between gap-6 border-b border-border py-2"><dt class="font-bold">{{ field[0] | replace: '_', ' ' | capitalize }}</dt><dd class="m-0 text-right">{{ shown }}</dd></div>
+      <div class="flex justify-between gap-6 border-b border-border py-2"><dt class="font-bold">{{ field[0] | replace: '_', ' ' | capitalize }}</dt><dd class="m-0 text-end">{{ shown }}</dd></div>
     {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}

@@ -2,10 +2,22 @@
   The language picker (Settings → Languages, switched on by the theme's "Show language selector"). Only drawn when the shop
   publishes a language besides its own. A plain form, so it works without scripts. Each language is named in itself; the
   choice is remembered and products, collections and pages are shown translated where the merchant translated them.
+  With two languages it is one button, naming the other one.
 {%- endcomment -%}
-{%- if settings.show_language_selector and localization.available_languages.size > 0 -%}
+{%- if settings.show_language_selector and localization.available_languages.size == 2 -%}
+  <form method="post" action="/localization" class="text-sm">
+    <input type="hidden" name="return_to" value="{{ request.path }}">
+    {%- for language in localization.available_languages %}
+      {%- unless language.iso_code == localization.language.iso_code %}
+        <button type="submit" name="language_code" value="{{ language.iso_code }}" lang="{{ language.iso_code }}" class="flex min-h-14 min-w-11 xl:min-h-11 cursor-pointer items-center justify-center text-text-dark transition hover:opacity-70"{% if language.direction == 'rtl' %} style="font-size: 1.3em"{% endif %}>
+          {{ language.name }}
+        </button>
+      {%- endunless %}
+    {%- endfor %}
+  </form>
+{%- elsif settings.show_language_selector and localization.available_languages.size > 0 -%}
   <details class="group relative text-sm">
-    <summary class="flex cursor-pointer list-none items-center gap-1 text-text-dark transition hover:opacity-70">
+    <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 text-text-dark transition hover:opacity-70">
       {{ localization.language.name }}
       <svg class="h-3 w-3 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -14,7 +26,7 @@
     <form
       method="post"
       action="/localization"
-      class="absolute right-0 top-full z-40 mt-2 max-h-72 w-48 overflow-y-auto rounded-md border border-border bg-body p-2 shadow"
+      class="absolute end-0 top-full z-40 mt-2 max-h-72 w-48 overflow-y-auto rounded-md border border-border bg-body p-2 shadow"
     >
       <input type="hidden" name="return_to" value="{{ request.path }}">
       {%- for language in localization.available_languages %}
@@ -23,7 +35,7 @@
           name="language_code"
           value="{{ language.iso_code }}"
           lang="{{ language.iso_code }}"
-          class="flex w-full items-center justify-between rounded px-2 py-1 text-left hover:bg-border {% if language.iso_code == localization.language.iso_code %}font-medium text-text-dark{% else %}text-text-light{% endif %}"
+          class="flex w-full items-center justify-between rounded px-2 py-1 text-start hover:bg-border {% if language.iso_code == localization.language.iso_code %}font-medium text-text-dark{% else %}text-text-light{% endif %}"
         >
           {{ language.name }}
           {%- if language.iso_code == localization.language.iso_code %}<span aria-hidden="true">✓</span>{% endif -%}

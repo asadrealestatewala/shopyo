@@ -24,7 +24,7 @@
                 {{- link.title -}}
               </a>
               {%- if link.links.size > 0 %}
-                <ul class="invisible absolute top-full left-0 z-40 min-w-48 rounded-md bg-body p-4 opacity-0 shadow transition group-hover:visible group-hover:opacity-100">
+                <ul class="invisible absolute top-full start-0 z-40 min-w-48 rounded-md bg-body p-4 opacity-0 shadow transition group-hover:visible group-hover:opacity-100">
                   {%- for child in link.links %}
                     <li>
                       <a href="{{ child.url }}" class="block py-1 text-text-light hover:text-text-dark">{{ child.title }}</a>
@@ -87,7 +87,7 @@
 
   <div class="fixed inset-0 z-40 hidden bg-black opacity-50" data-menu-overlay></div>
   <div
-    class="fixed top-0 left-0 z-50 h-full w-full -translate-x-full transform overflow-y-auto bg-body p-9 transition-transform md:w-96"
+    class="fixed top-0 start-0 z-50 h-full w-full -translate-x-full transform rtl:translate-x-full overflow-y-auto bg-body p-9 transition-transform md:w-96"
     data-menu-drawer
   >
     <div class="mb-14 flex items-center justify-between">
@@ -112,7 +112,7 @@
                   <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                 </svg>
               </button>
-              <ul class="mt-2 hidden space-y-2 py-2 pl-4">
+              <ul class="mt-2 hidden space-y-2 py-2 ps-4">
                 <li><a href="{{ link.url }}" class="nav-dropdown-link">{{ 'general.all_of' | t: title: link.title }}</a></li>
                 {%- for child in link.links %}
                   <li><a href="{{ child.url }}" class="nav-dropdown-link">{{ child.title }}</a></li>

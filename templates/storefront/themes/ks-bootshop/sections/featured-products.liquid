@@ -10,7 +10,7 @@
           {% render 'product-card', product: product %}
         {%- endfor %}
       </div>
-      <p class="text-center mt-4 mb-0"><a href="{{ source.url }}" class="btn btn-outline-primary">View all</a></p>
+      <p class="text-center mt-4 mb-0"><a href="{{ source.url }}" class="btn btn-outline-primary">{{ 'collection.view_all' | t }}</a></p>
     </div>
   </section>
 {%- endif -%}

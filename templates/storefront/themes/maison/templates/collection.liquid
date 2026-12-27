@@ -1,13 +1,16 @@
 {%- comment -%} /products and /collections/{handle}: the archive with sort options and paging {%- endcomment -%}
 {%- if collection.handle == 'all' -%}
-  {%- assign page_title = 'The archive' -%}
+  {%- assign page_title = 'collection.the_archive' | t -%}
 {%- endif -%}
 {%- assign heading = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign heading = 'collection.all_products' | t -%}
+{%- endif -%}
 {%- if search.performed -%}
   {%- if search.terms == blank -%}
-    {%- assign heading = 'Search' -%}
+    {%- assign heading = 'general.search' | t -%}
   {%- else -%}
-    {%- assign heading = 'Search results for “' | append: search.terms | append: '”' -%}
+    {%- assign heading = 'collection.search_results' | t: terms: search.terms -%}
   {%- endif -%}
 {%- endif -%}
 {%- assign description = collection.description | strip_html | strip -%}
@@ -20,7 +23,7 @@
       {%- if search.performed %}{{ heading }}{% elsif collection.handle == 'all' %}{{ 'collection.the_archive' | t }}{% else %}{{ collection.title }}{% endif -%}
     </h1>
     {%- if description != blank %}
-      <p class="m-0 mt-5 max-w-[62ch] text-[14.5px] leading-[1.7] text-soft">{{ description }}</p>
+      <p class="m-0 mt-5 max-w-[62ch] text-[14.5px] leading-[1.7] text-soft"><bdi>{{ description }}</bdi></p>
     {%- endif %}
   </section>
   {% render 'archive',

@@ -20,13 +20,13 @@
             {%- for link in menu.links %}
               <a href="{{ link.url }}" class="py-2 text-lead {% if link.active or link.child_active %}font-bold{% endif %}">{{ link.title }}</a>
               {%- for child in link.links %}
-                <a href="{{ child.url }}" class="py-1.5 pl-4 text-copy text-primary/60">{{ child.title }}</a>
+                <a href="{{ child.url }}" class="py-1.5 ps-4 text-copy text-primary/60">{{ child.title }}</a>
               {%- endfor %}
             {%- endfor %}
           {%- else -%}
             <a href="/products" class="py-2 text-lead">{{ 'general.shop' | t }}</a>
             {%- for c in collections limit: 6 %}
-              <a href="{{ c.url }}" class="py-1.5 pl-4 text-copy text-primary/60">{{ c.title }}</a>
+              <a href="{{ c.url }}" class="py-1.5 ps-4 text-copy text-primary/60">{{ c.title }}</a>
             {%- endfor %}
           {%- endif %}
         </nav>
@@ -39,7 +39,7 @@
         {%- if settings.logo != blank -%}
           <img src="{{ settings.logo }}" alt="{{ shop.name }}" style="width: {{ settings.logo_width }}px" class="mx-auto block h-auto max-w-full lg:mx-0" />
         {%- else -%}
-          <span class="line-clamp-2 text-center leading-tight lg:text-left">{{ shop.name }}</span>
+          <span class="tight-line line-clamp-2 text-center leading-tight lg:text-start">{{ shop.name }}</span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' %}</h1>{% endif %}
@@ -75,7 +75,7 @@
         <span class="sr-only">{{ 'general.cart' | t }}</span>
         <span
           data-cart-count
-          class="absolute right-0 bottom-0 hidden h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none text-contrast [&.show]:flex"
+          class="absolute end-0 bottom-0 hidden h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none text-contrast [&.show]:flex"
         ></span>
       </button>
     </div>

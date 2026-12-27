@@ -3,14 +3,17 @@
   products three across with sort options and paging
 {%- endcomment -%}
 {%- if collection.handle == 'all' -%}
-  {%- assign page_title = 'Shop' -%}
+  {%- assign page_title = 'general.shop' | t -%}
 {%- endif -%}
 {%- assign heading = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign heading = 'collection.all_products' | t -%}
+{%- endif -%}
 {%- if search.performed -%}
   {%- if search.terms == blank -%}
-    {%- assign heading = 'Search' -%}
+    {%- assign heading = 'general.search' | t -%}
   {%- else -%}
-    {%- assign heading = 'Search results for “' | append: search.terms | append: '”' -%}
+    {%- assign heading = 'collection.search_results' | t: terms: search.terms -%}
   {%- endif -%}
 {%- endif -%}
 {%- assign description = collection.description | strip_html | strip -%}
@@ -48,7 +51,7 @@
         <h1 class="m-0 text-[24px] font-bold md:text-[32px]">{{ heading }}</h1>
         <span class="flex-1"></span>
         <span class="text-[14px] text-soft md:text-[16px]">
-          {{- collection.products.size }} {{ collection.products.size | pluralize: 'product', 'products' }}
+          {{- 'collection.count' | t: count: collection.products.size }}
           {%- if paginate.next %} {{ 'collection.on_this_page' | t }}{% endif -%}
         </span>
         {%- if collection.sort_options.size > 0 %}
@@ -69,7 +72,7 @@
         </details>
       </div>
       {%- if description != blank %}
-        <p class="m-0 max-w-[70ch] text-[14px] leading-[22px] text-soft md:text-[16px]">{{ description }}</p>
+        <p class="m-0 max-w-[70ch] text-[14px] leading-[22px] text-soft md:text-[16px]"><bdi>{{ description }}</bdi></p>
       {%- endif %}
 
       {% render 'filters', collection: collection, search: search %}

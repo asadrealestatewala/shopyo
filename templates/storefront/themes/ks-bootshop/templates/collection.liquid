@@ -1,10 +1,13 @@
 {%- comment -%} /products and /collections/{handle}: header, sort options, product grid and paging {%- endcomment -%}
 {%- assign heading = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign heading = 'collection.all_products' | t -%}
+{%- endif -%}
 {%- if search.performed -%}
   {%- if search.terms == blank -%}
-    {%- assign heading = 'Search' -%}
+    {%- assign heading = 'general.search' | t -%}
   {%- else -%}
-    {%- assign heading = 'Search results for “' | append: search.terms | append: '”' -%}
+    {%- assign heading = 'collection.search_results' | t: terms: search.terms -%}
   {%- endif -%}
 {%- endif -%}
 {%- assign description = collection.description | strip_html | strip -%}
@@ -16,7 +19,7 @@
     </nav>
     <h1 class="mb-0">{% if search.performed %}{{ heading }}{% elsif collection.handle == 'all' %}{{ 'collection.all_products' | t }}{% else %}{{ collection.title }}{% endif %}</h1>
     {%- if description != blank %}
-      <p class="lead mt-2 mb-0 ks-narrow-left">{{ description }}</p>
+      <p class="lead mt-2 mb-0 ks-narrow-left"><bdi>{{ description }}</bdi></p>
     {%- endif %}
   </div>
 </section>
@@ -24,7 +27,7 @@
   <div class="container">
     {% render 'filters', collection: collection, search: search %}
     <div class="ks-toolbar">
-      <span class="text-body-secondary">{{ collection.products.size }} {{ collection.products.size | pluralize: 'product', 'products' }}</span>
+      <span class="text-body-secondary">{{ 'collection.count' | t: count: collection.products.size }}</span>
       {%- if collection.sort_options.size > 0 %}
         <div class="dropdown">
           <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">

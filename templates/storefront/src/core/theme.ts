@@ -49,6 +49,7 @@ import {
 } from './drops'
 import { RENDER, assetPath, createLiquid, type RenderData, type SectionObject } from './liquid'
 import { consentScriptUrl } from './consent-script'
+import { rtlStyles } from './rtl-styles'
 import { previewScriptUrl } from './preview-script'
 import { seoTags } from './seo'
 import { appHeaderTags } from './app-scripts'
@@ -273,9 +274,9 @@ function templateObjects(
           title:
             page.search !== null
               ? page.search
-                ? `Search: ${page.search}`
-                : 'Search'
-              : (collection?.seo.title ?? collection?.title ?? 'All products'),
+                ? `${say('general.search') ?? 'Search'}: ${page.search}`
+                : (say('general.search') ?? 'Search')
+              : (collection?.seo.title ?? collection?.title ?? say('collection.all_products') ?? 'All products'),
           description: collection ? (collection.seo.description ?? collection.description) || null : null,
           image: collection?.image?.url ?? null,
         },
@@ -333,6 +334,7 @@ function contentForHeader(
   cookieBanner = false,
   apps: string[] = [],
   messages: Messages = {},
+  language = 'en',
 ) {
   const attr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
   return [
@@ -348,6 +350,7 @@ function contentForHeader(
     // The theme's text its scripts show (the cart drawer…), in the visitor's language; read there with `t` from @shopnex/storefront-sdk/i18n
     Object.keys(messages).length > 0 &&
       `<script type="application/json" id="shopnex-i18n">${JSON.stringify(messages).replace(/[<>&]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}</script>`,
+    rtlStyles(language),
     ...seo,
     // The scripts of installed apps (a reviews widget…) and the page they are on (core/app-scripts)
     ...apps,
@@ -482,6 +485,7 @@ async function renderPage(loaded: LoadedTheme, url: URL, page: ThemePage): Promi
         Boolean(shop?.cookieBanner),
         appHeaderTags(page, shop?.scripts ?? [], loaded.preview),
         scriptMessages(theme.dir, localization.language.iso_code),
+        localization.language.iso_code,
       ),
     ),
     [RENDER]: renderData,

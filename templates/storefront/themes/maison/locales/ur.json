@@ -1,0 +1,103 @@
+{
+  "cart": {
+    "acquisition_bag": "خریداری کا بیگ",
+    "proceed_to_checkout": "آرڈر مکمل کریں",
+    "shipping_and_taxes_are_calculated_at": "ڈیلیوری کا خرچ اور ٹیکس آرڈر مکمل کرتے وقت لگے گا۔",
+    "title_bag": "آپ کا بیگ",
+    "total": "کل رقم"
+  },
+  "collection": {
+    "all_products": "تمام اشیاء",
+    "apply": "لگائیں",
+    "clear_all": "سب ہٹائیں",
+    "clear_filters": "فلٹر ہٹائیں",
+    "collection": "کلیکشن",
+    "collections": "کلیکشنز",
+    "filter_availability": "دستیابی",
+    "filter_price": "قیمت",
+    "filter_product_type": "چیز کی قسم",
+    "filter_tag": "ٹیگ",
+    "filter_vendor": "برانڈ",
+    "filters": "فلٹر",
+    "first_page": "پہلا صفحہ",
+    "grid": "خانوں میں",
+    "highest_price": "زیادہ سے زیادہ قیمت",
+    "in_stock": "اسٹاک میں ہے",
+    "list": "فہرست میں",
+    "lowest_price": "کم سے کم قیمت",
+    "next_page": "اگلا صفحہ",
+    "no_products_found": "کوئی چیز نہیں ملی",
+    "no_products_match_these_filters": "ان فلٹرز کے مطابق کوئی چیز نہیں ملی",
+    "nothing_in_the_archive_yet": "ابھی کوئی چیز نہیں ہے",
+    "on_this_page": "اس صفحے پر",
+    "price_from": "{{ amount }} سے",
+    "price_up_to": "{{ amount }} تک",
+    "remove": "ہٹائیں",
+    "search_for_something": "کچھ تلاش کریں",
+    "search_the_archive": "اشیاء تلاش کریں",
+    "see_all_products": "تمام اشیاء دیکھیں",
+    "sort": "ترتیب",
+    "sort_alphabetical": "نام کے لحاظ سے",
+    "sort_featured": "نمایاں",
+    "sort_latest_arrivals": "نئی اشیاء",
+    "sort_price_high_low": "قیمت: زیادہ سے کم",
+    "sort_price_low_high": "قیمت: کم سے زیادہ",
+    "the_archive": "تمام اشیاء",
+    "the_whole_archive": "تمام اشیاء دیکھیں ←",
+    "search_results": "“{{ terms }}” کے لیے تلاش کے نتائج",
+    "count": {
+      "one": "{{ count }} چیز",
+      "other": "{{ count }} چیزیں"
+    },
+    "see_all": "سب دیکھیں"
+  },
+  "error": {
+    "back_to_the_house": "دکان پر واپس جائیں",
+    "error_404": "خرابی 404",
+    "not_in_the_archive": "یہ صفحہ نہیں ملا",
+    "the_page_youre_looking_for_doesnt": "جو صفحہ آپ ڈھونڈ رہے ہیں وہ موجود نہیں یا کہیں اور منتقل ہو گیا ہے۔",
+    "not_found": "صفحہ نہیں ملا"
+  },
+  "general": {
+    "account": "اکاؤنٹ",
+    "archive": "تمام اشیاء",
+    "bag": "بیگ",
+    "breadcrumb": "آپ یہاں ہیں",
+    "home": "ہوم",
+    "main_navigation": "مرکزی مینو",
+    "no": "نہیں",
+    "search": "تلاش",
+    "yes": "ہاں",
+    "close": "بند کریں"
+  },
+  "js": {
+    "cart": {
+      "adding": "شامل ہو رہا ہے…",
+      "empty": "بیگ خالی ہے۔ کوئی چیز شامل کریں، وہ یہاں نظر آئے گی۔",
+      "not_enough_stock": "اسٹاک میں اتنی تعداد نہیں ہے",
+      "one_fewer": "ایک کم کریں",
+      "one_more": "ایک اور شامل کریں",
+      "remove": "ہٹائیں"
+    },
+    "product": {
+      "add_to_bag": "بیگ میں ڈالیں",
+      "available": "دستیاب ہے",
+      "sold_out": "ختم ہو گیا",
+      "unavailable": "دستیاب نہیں"
+    }
+  },
+  "product": {
+    "add_to_bag": "بیگ میں ڈالیں",
+    "also_in_the_archive": "یہ بھی دیکھیں",
+    "availability": "دستیابی",
+    "available": "دستیاب ہے",
+    "choose_options": "سائز یا رنگ چنیں",
+    "from": "شروع قیمت",
+    "reference": "حوالہ",
+    "sold_out": "ختم ہو گیا",
+    "specifications": "خصوصیات",
+    "the_record": "تفصیل",
+    "type": "قسم",
+    "view_file": "فائل دیکھیں"
+  }
+}

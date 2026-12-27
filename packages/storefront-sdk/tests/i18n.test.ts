@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { describe, test } from 'node:test'
-import { flattenMessages, formatMessage, languageChain } from '../src/i18n'
+import { languageDirection, describe, test } from 'node:test'
+import { languageDirection, flattenMessages, formatMessage, languageChain } from '../src/i18n'
 
 describe('flattenMessages', () => {
   test('nested JSON becomes dotted keys', () => {
@@ -70,4 +70,8 @@ describe('formatMessage', () => {
   test('an unknown language still counts (English rules)', () => {
     assert.equal(formatMessage({ one: 'a', other: 'b' }, { count: 1 }, 'not a language'), 'a')
   })
+})
+
+test('languageDirection: right to left for Urdu and Arabic, with or without a region', () => {
+  assert.deepEqual(['ur', 'ur-PK', 'ar', 'en', 'de-AT'].map(languageDirection), ['rtl', 'rtl', 'rtl', 'ltr', 'ltr'])
 })

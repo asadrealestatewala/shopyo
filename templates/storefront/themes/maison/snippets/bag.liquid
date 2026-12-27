@@ -7,12 +7,12 @@
     role="dialog"
     aria-modal="true"
     aria-label="{{ 'cart.title_bag' | t }}"
-    class="anim-slide flex w-[min(480px,100%)] flex-col gap-[22px] overflow-y-auto border-l border-rule bg-paper p-[clamp(20px,4vw,36px)]"
+    class="anim-slide flex w-[min(480px,100%)] flex-col gap-[22px] overflow-y-auto border-s border-rule bg-paper p-[clamp(20px,4vw,36px)]"
   >
     <div class="flex items-baseline gap-4">
       <span class="eti text-faint">{{ 'cart.acquisition_bag' | t }}</span>
       <span class="flex-1"></span>
-      <button type="button" data-bag-close class="cursor-pointer font-mono text-[12px] text-soft">Close ✕</button>
+      <button type="button" data-bag-close class="cursor-pointer font-mono text-[12px] text-soft">{{ 'general.close' | t }} ✕</button>
     </div>
     <h2 class="font-sf m-0 text-[26px]">{{ 'cart.title_bag' | t }}</h2>
     <div data-bag-lines class="flex flex-col"></div>

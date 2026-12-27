@@ -57,11 +57,11 @@ export default function CartDrawer({ placeholder }: { placeholder: string }) {
         aria-modal="true"
         aria-label={t('js.cart.label')}
         aria-hidden={!open}
-        className={`fixed inset-y-0 right-0 z-50 w-full transform transition-transform duration-300 ease-in-out md:w-[390px] ${
-          open ? 'translate-x-0' : 'translate-x-full'
+        className={`fixed inset-y-0 end-0 z-50 w-full transform transition-transform duration-300 ease-in-out md:w-[390px] ${
+          open ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full'
         }`}
       >
-        <div className="flex h-full flex-col border-l border-neutral-200 bg-body p-6 text-black drop-shadow-lg">
+        <div className="flex h-full flex-col border-s border-neutral-200 bg-body p-6 text-black drop-shadow-lg">
           <div className="flex items-center justify-between border-b border-dark pb-4">
             <p className="text-lg font-semibold">{t('js.cart.title')}</p>
             <button type="button" aria-label={t('js.cart.close')} onClick={close} className="text-2xl">
@@ -88,16 +88,16 @@ export default function CartDrawer({ placeholder }: { placeholder: string }) {
                 {cart!.discountAllocations.map((d) => (
                   <div key={d.code} className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1">
                     <p>{t('js.cart.discount', { code: d.code })}</p>
-                    <p className="text-right text-base text-black">−{formatMoney(d.discountedAmount)}</p>
+                    <p className="text-end text-base text-black">−{formatMoney(d.discountedAmount)}</p>
                   </div>
                 ))}
                 <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pt-1 pb-1">
                   <p>{t('js.cart.shipping_taxes')}</p>
-                  <p className="text-right">{t('js.cart.calculated_at_checkout')}</p>
+                  <p className="text-end">{t('js.cart.calculated_at_checkout')}</p>
                 </div>
                 <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pt-1 pb-1">
                   <p>{t('js.cart.total')}</p>
-                  <p className="text-right text-base text-black">{formatMoney(cart!.cost.totalAmount)}</p>
+                  <p className="text-end text-base text-black">{formatMoney(cart!.cost.totalAmount)}</p>
                 </div>
               </div>
               <a

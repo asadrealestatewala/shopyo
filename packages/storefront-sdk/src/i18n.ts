@@ -41,6 +41,16 @@ export function languageChain(language: string) {
   return chain
 }
 
+const RTL_LANGUAGES = new Set(['ar', 'ckb', 'dv', 'fa', 'he', 'ks', 'ps', 'sd', 'ug', 'ur', 'yi'])
+const RTL_SCRIPTS = new Set(['arab', 'hebr', 'nkoo', 'syrc', 'thaa'])
+
+/** Which way a language is read: Urdu and Arabic from right to left. A script in the tag decides (`pa-Arab`, `ur-Latn`). */
+export function languageDirection(language: string): 'ltr' | 'rtl' {
+  const [base = '', ...rest] = language.toLowerCase().split('-')
+  const script = rest.find((part) => part.length === 4 && !/^\d/.test(part))
+  return (script ? RTL_SCRIPTS.has(script) : RTL_LANGUAGES.has(base)) ? 'rtl' : 'ltr'
+}
+
 function pluralCategory(count: number, language: string): PluralCategory {
   try {
     return new Intl.PluralRules(language).select(count)

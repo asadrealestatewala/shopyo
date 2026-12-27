@@ -20,6 +20,7 @@ const BUTTON_STYLE = `<style>
 #shop-whatsapp{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:15;
 display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:56px;min-width:56px;padding:0 13px;border-radius:28px;
 background:#0b7f4f;color:#fff;box-shadow:0 0 0 2px #fff,0 6px 20px rgb(0 0 0/.25);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}
+[dir=rtl] #shop-whatsapp{right:auto;left:max(16px,env(safe-area-inset-left))}
 #shop-whatsapp:hover{background:#075c39;color:#fff}
 #shop-whatsapp:focus-visible{outline:3px solid #ffb81c;outline-offset:3px}
 #shop-whatsapp span{display:none}

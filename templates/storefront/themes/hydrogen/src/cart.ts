@@ -44,7 +44,8 @@ function renderCart(cart: Cart | null) {
           const options = m.selectedOptions
             .filter((o) => o.value !== 'Default Title')
             .map(
-              (o) => `<div class="flex text-primary/50"><dt>${esc(o.name)}:&nbsp;</dt><dd>${esc(o.value)}</dd></div>`,
+              (o) =>
+                `<div class="flex text-primary/50"><dt><bdi>${esc(o.name)}</bdi>:&nbsp;</dt><dd><bdi>${esc(o.value)}</bdi></dd></div>`,
             )
             .join('')
           return `

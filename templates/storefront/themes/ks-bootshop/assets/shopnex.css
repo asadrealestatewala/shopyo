@@ -50,64 +50,64 @@
   margin-bottom: 3rem !important;
 }
 .ms-0 {
-  margin-left: 0 !important;
+  margin-inline-start: 0 !important;
 }
 .ms-1 {
-  margin-left: 0.25rem !important;
+  margin-inline-start: 0.25rem !important;
 }
 .ms-2 {
-  margin-left: 0.5rem !important;
+  margin-inline-start: 0.5rem !important;
 }
 .ms-3 {
-  margin-left: 1rem !important;
+  margin-inline-start: 1rem !important;
 }
 .ms-4 {
-  margin-left: 1.5rem !important;
+  margin-inline-start: 1.5rem !important;
 }
 .ms-5 {
-  margin-left: 3rem !important;
+  margin-inline-start: 3rem !important;
 }
 .me-0 {
-  margin-right: 0 !important;
+  margin-inline-end: 0 !important;
 }
 .me-1 {
-  margin-right: 0.25rem !important;
+  margin-inline-end: 0.25rem !important;
 }
 .me-2 {
-  margin-right: 0.5rem !important;
+  margin-inline-end: 0.5rem !important;
 }
 .me-3 {
-  margin-right: 1rem !important;
+  margin-inline-end: 1rem !important;
 }
 .me-4 {
-  margin-right: 1.5rem !important;
+  margin-inline-end: 1.5rem !important;
 }
 .me-5 {
-  margin-right: 3rem !important;
+  margin-inline-end: 3rem !important;
 }
 .mx-0 {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin-inline-start: 0 !important;
+  margin-inline-end: 0 !important;
 }
 .mx-1 {
-  margin-left: 0.25rem !important;
-  margin-right: 0.25rem !important;
+  margin-inline-start: 0.25rem !important;
+  margin-inline-end: 0.25rem !important;
 }
 .mx-2 {
-  margin-left: 0.5rem !important;
-  margin-right: 0.5rem !important;
+  margin-inline-start: 0.5rem !important;
+  margin-inline-end: 0.5rem !important;
 }
 .mx-3 {
-  margin-left: 1rem !important;
-  margin-right: 1rem !important;
+  margin-inline-start: 1rem !important;
+  margin-inline-end: 1rem !important;
 }
 .mx-4 {
-  margin-left: 1.5rem !important;
-  margin-right: 1.5rem !important;
+  margin-inline-start: 1.5rem !important;
+  margin-inline-end: 1.5rem !important;
 }
 .mx-5 {
-  margin-left: 3rem !important;
-  margin-right: 3rem !important;
+  margin-inline-start: 3rem !important;
+  margin-inline-end: 3rem !important;
 }
 .my-0 {
   margin-top: 0 !important;
@@ -188,64 +188,64 @@
   padding-bottom: 3rem !important;
 }
 .ps-0 {
-  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
 }
 .ps-1 {
-  padding-left: 0.25rem !important;
+  padding-inline-start: 0.25rem !important;
 }
 .ps-2 {
-  padding-left: 0.5rem !important;
+  padding-inline-start: 0.5rem !important;
 }
 .ps-3 {
-  padding-left: 1rem !important;
+  padding-inline-start: 1rem !important;
 }
 .ps-4 {
-  padding-left: 1.5rem !important;
+  padding-inline-start: 1.5rem !important;
 }
 .ps-5 {
-  padding-left: 3rem !important;
+  padding-inline-start: 3rem !important;
 }
 .pe-0 {
-  padding-right: 0 !important;
+  padding-inline-end: 0 !important;
 }
 .pe-1 {
-  padding-right: 0.25rem !important;
+  padding-inline-end: 0.25rem !important;
 }
 .pe-2 {
-  padding-right: 0.5rem !important;
+  padding-inline-end: 0.5rem !important;
 }
 .pe-3 {
-  padding-right: 1rem !important;
+  padding-inline-end: 1rem !important;
 }
 .pe-4 {
-  padding-right: 1.5rem !important;
+  padding-inline-end: 1.5rem !important;
 }
 .pe-5 {
-  padding-right: 3rem !important;
+  padding-inline-end: 3rem !important;
 }
 .px-0 {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 0 !important;
 }
 .px-1 {
-  padding-left: 0.25rem !important;
-  padding-right: 0.25rem !important;
+  padding-inline-start: 0.25rem !important;
+  padding-inline-end: 0.25rem !important;
 }
 .px-2 {
-  padding-left: 0.5rem !important;
-  padding-right: 0.5rem !important;
+  padding-inline-start: 0.5rem !important;
+  padding-inline-end: 0.5rem !important;
 }
 .px-3 {
-  padding-left: 1rem !important;
-  padding-right: 1rem !important;
+  padding-inline-start: 1rem !important;
+  padding-inline-end: 1rem !important;
 }
 .px-4 {
-  padding-left: 1.5rem !important;
-  padding-right: 1.5rem !important;
+  padding-inline-start: 1.5rem !important;
+  padding-inline-end: 1.5rem !important;
 }
 .px-5 {
-  padding-left: 3rem !important;
-  padding-right: 3rem !important;
+  padding-inline-start: 3rem !important;
+  padding-inline-end: 3rem !important;
 }
 .py-0 {
   padding-top: 0 !important;
@@ -511,7 +511,7 @@ main {
   color: var(--bs-primary);
 }
 .ks-submenu {
-  padding-left: 1rem;
+  padding-inline-start: 1rem;
 }
 .ks-icon-button {
   position: relative;
@@ -524,9 +524,15 @@ main {
 .ks-cart-count {
   position: absolute;
   top: -2px;
-  right: -4px;
+  inset-inline-end: -4px;
   padding: 0.25em 0.45em;
   font-size: 0.65rem;
+}
+/* On a phone the name, the icons and the language fit on one line */
+@media (max-width: 991.98px) {
+  .ks-navbar {
+    column-gap: 0.15rem;
+  }
 }
 @media (min-width: 992px) {
   .ks-menu-toggle {
@@ -548,7 +554,7 @@ main {
   .ks-submenu {
     position: absolute;
     top: 100%;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 5;
     display: none;
     min-width: 200px;
@@ -693,7 +699,7 @@ main {
 .ks-badge {
   position: absolute;
   top: 0.6rem;
-  left: 0.6rem;
+  inset-inline-start: 0.6rem;
 }
 .ks-badge-soldout {
   background: #6c757d;

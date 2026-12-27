@@ -33,11 +33,14 @@
     "sort_featured": "Destacados",
     "sort_latest_arrivals": "Novedades",
     "sort_price_high_low": "Precio: de mayor a menor",
-    "sort_price_low_high": "Precio: de menor a mayor"
+    "sort_price_low_high": "Precio: de menor a mayor",
+    "search_results": "Resultados de búsqueda de “{{ terms }}”"
   },
   "error": {
     "continue_shopping": "Seguir comprando",
-    "the_page_you_requested_does_not": "La página que pediste no existe."
+    "the_page_you_requested_does_not": "La página que pediste no existe.",
+    "not_found": "No encontrado",
+    "page_not_found_404": "404 Página no encontrada"
   },
   "general": {
     "account": "Cuenta",
@@ -50,7 +53,8 @@
     "search": "Buscar",
     "shop": "Tienda",
     "skip_to_content": "Saltar al contenido",
-    "yes": "Sí"
+    "yes": "Sí",
+    "quick_links": "Enlaces rápidos"
   },
   "js": {
     "cart": {

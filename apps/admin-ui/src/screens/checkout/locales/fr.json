@@ -140,5 +140,9 @@
     "change": "Modifier",
     "whatsapp": "Envoyer une capture d'écran sur WhatsApp",
     "whatsappMessage": "Bonjour {{ shop }}, j'ai payé la commande {{ name }}. Identifiant de transaction : {{ reference }}"
+  },
+  "method": {
+    "cashOnDelivery": "Paiement à la livraison",
+    "bankTransfer": "Virement bancaire"
   }
 }

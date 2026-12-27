@@ -2,7 +2,7 @@
 // small; no zod/oRPC) and nanostores a theme's scripts and islands can subscribe to. The cart id stays in
 // localStorage; checkout is ShopNex's hosted page (`cart.checkoutUrl`).
 import { atom } from 'nanostores'
-import { API_BASE_PATH, PUBLISHABLE_KEY_HEADER } from './constants'
+import { API_BASE_PATH, LANGUAGE_HEADER, PUBLISHABLE_KEY_HEADER } from './constants'
 import type { StorefrontOutputs } from './contract'
 
 export type Cart = StorefrontOutputs['cart']['get']
@@ -38,11 +38,14 @@ class CartError extends Error {
 
 async function call(method: string, path: string, body?: unknown): Promise<Cart> {
   const { baseUrl, publishableKey } = config()
+  // The page's language, so the checkout opens in it too
+  const language = document.documentElement.lang
   const res = await fetch(`${baseUrl.replace(/\/$/, '')}${API_BASE_PATH}${path}`, {
     method,
     headers: {
       ...(body ? { 'content-type': 'application/json' } : {}),
       ...(publishableKey ? { [PUBLISHABLE_KEY_HEADER]: publishableKey } : {}),
+      ...(language ? { [LANGUAGE_HEADER]: language } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   })

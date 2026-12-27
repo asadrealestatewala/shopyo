@@ -140,5 +140,9 @@
     "change": "Ändern",
     "whatsapp": "Screenshot per WhatsApp senden",
     "whatsappMessage": "Hallo {{ shop }}, ich habe die Bestellung {{ name }} bezahlt. Transaktions-ID: {{ reference }}"
+  },
+  "method": {
+    "cashOnDelivery": "Barzahlung bei Lieferung",
+    "bankTransfer": "Banküberweisung"
   }
 }

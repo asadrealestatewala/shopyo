@@ -140,5 +140,9 @@
     "change": "Change it",
     "whatsapp": "Send a screenshot on WhatsApp",
     "whatsappMessage": "Hello {{ shop }}, I have paid for order {{ name }}. Transaction ID: {{ reference }}"
+  },
+  "method": {
+    "cashOnDelivery": "Cash on delivery",
+    "bankTransfer": "Bank transfer"
   }
 }

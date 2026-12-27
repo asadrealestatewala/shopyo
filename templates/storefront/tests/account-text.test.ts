@@ -6,6 +6,7 @@ import de from '../src/core/account-locales/de.json'
 import en from '../src/core/account-locales/en.json'
 import es from '../src/core/account-locales/es.json'
 import fr from '../src/core/account-locales/fr.json'
+import ur from '../src/core/account-locales/ur.json'
 import { accountPage, loginCodeForm, loginEmailForm, orderPage } from '../src/core/account-pages'
 import { accountText } from '../src/core/account-text'
 
@@ -16,7 +17,7 @@ describe('the account texts', () => {
       String(text)
         .match(/\{\{\s*\w+\s*\}\}/g)
         ?.sort() ?? []
-    for (const [name, locale] of Object.entries({ fr, de, es })) {
+    for (const [name, locale] of Object.entries({ fr, de, es, ur })) {
       const own = flattenMessages(locale)
       assert.deepEqual(Object.keys(own).sort(), Object.keys(source).sort(), name)
       for (const [key, text] of Object.entries(own))

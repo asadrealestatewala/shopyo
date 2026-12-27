@@ -140,5 +140,9 @@
     "change": "Cambiar",
     "whatsapp": "Enviar una captura por WhatsApp",
     "whatsappMessage": "Hola {{ shop }}, he pagado el pedido {{ name }}. ID de transacción: {{ reference }}"
+  },
+  "method": {
+    "cashOnDelivery": "Pago contra reembolso",
+    "bankTransfer": "Transferencia bancaria"
   }
 }

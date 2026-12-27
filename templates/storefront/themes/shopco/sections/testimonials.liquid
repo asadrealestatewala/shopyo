@@ -29,10 +29,10 @@
         <h2 class="font-display m-0 text-[32px] md:text-[48px]">{{ section.settings.heading }}</h2>
       {%- endif %}
       <span class="flex-1"></span>
-      <button type="button" data-carousel-prev aria-label="Previous" class="cursor-pointer p-1 transition hover:opacity-60">
+      <button type="button" data-carousel-prev aria-label="{{ 'general.previous' | t }}" class="cursor-pointer p-1 transition hover:opacity-60">
         {% render 'icon', name: 'arrow-left', class: 'ico' %}
       </button>
-      <button type="button" data-carousel-next aria-label="Next" class="cursor-pointer p-1 transition hover:opacity-60">
+      <button type="button" data-carousel-next aria-label="{{ 'general.next' | t }}" class="cursor-pointer p-1 transition hover:opacity-60">
         {% render 'icon', name: 'arrow-right', class: 'ico' %}
       </button>
     </div>

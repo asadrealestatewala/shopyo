@@ -18,7 +18,9 @@ const GROUPS: [id: string, title: string][] = [
   ['form', 'The form'],
   ['validation', 'Messages under a field'],
   ['code', 'Discount code and gift card'],
+  ['method', 'Payment names'],
   ['confirmation', 'After the order'],
+  ['transfer', 'Paying by transfer'],
   ['offsite', 'Paying on the next page'],
 ]
 const groupOf = (key: string) => {

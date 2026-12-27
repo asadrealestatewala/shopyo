@@ -43,13 +43,20 @@
     "sort_price_high_low": "Price: High to low",
     "sort_price_low_high": "Price: Low to high",
     "the_archive": "The archive",
-    "the_whole_archive": "The whole archive →"
+    "the_whole_archive": "The whole archive →",
+    "search_results": "Search results for “{{ terms }}”",
+    "count": {
+      "one": "{{ count }} piece",
+      "other": "{{ count }} pieces"
+    },
+    "see_all": "See all"
   },
   "error": {
     "back_to_the_house": "Back to the house",
     "error_404": "Error 404",
     "not_in_the_archive": "Not in the archive",
-    "the_page_youre_looking_for_doesnt": "The page you’re looking for doesn’t exist or was moved."
+    "the_page_youre_looking_for_doesnt": "The page you’re looking for doesn’t exist or was moved.",
+    "not_found": "Not found"
   },
   "general": {
     "account": "Account",
@@ -60,7 +67,8 @@
     "main_navigation": "Main",
     "no": "No",
     "search": "Search",
-    "yes": "Yes"
+    "yes": "Yes",
+    "close": "Close"
   },
   "js": {
     "cart": {

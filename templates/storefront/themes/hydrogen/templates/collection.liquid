@@ -3,14 +3,17 @@
   sort options and paging
 {%- endcomment -%}
 {%- if collection.handle == 'all' -%}
-  {%- assign page_title = 'Shop' -%}
+  {%- assign page_title = 'general.shop' | t -%}
 {%- endif -%}
 {%- assign heading = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign heading = 'collection.all_products' | t -%}
+{%- endif -%}
 {%- if search.performed -%}
   {%- if search.terms == blank -%}
-    {%- assign heading = 'Search' -%}
+    {%- assign heading = 'general.search' | t -%}
   {%- else -%}
-    {%- assign heading = 'Search results for “' | append: search.terms | append: '”' -%}
+    {%- assign heading = 'collection.search_results' | t: terms: search.terms -%}
   {%- endif -%}
 {%- endif -%}
 {%- assign description = collection.description | strip_html | strip -%}
@@ -18,7 +21,7 @@
   <div class="grid w-full justify-items-start gap-8 px-6 py-12 md:px-8 lg:px-12">
     <h1 class="font-heading text-heading">{{ heading }}</h1>
     {%- if description != blank %}
-      <p class="m-0 max-w-prose-narrow text-copy">{{ description }}</p>
+      <p class="m-0 max-w-prose-narrow text-copy"><bdi>{{ description }}</bdi></p>
     {%- endif %}
   </div>
 
@@ -28,7 +31,7 @@
     {%- if collection.sort_options.size > 0 and collection.products.size > 0 %}
       <label class="flex items-center justify-end gap-2 text-copy">
         {{ 'collection.sort_by' | t }}
-        <select data-sort aria-label="{{ 'collection.sort' | t }}" class="cursor-pointer border-0 bg-transparent py-1 pr-8 pl-0 font-bold focus:ring-0 focus:outline-none">
+        <select data-sort aria-label="{{ 'collection.sort' | t }}" class="cursor-pointer border-0 bg-transparent py-1 pe-8 ps-0 font-bold focus:ring-0 focus:outline-none">
           {%- for option in collection.sort_options %}
             <option value="{{ option.url }}" {% if option.selected %}selected{% endif %}>{{ option.name }}</option>
           {%- endfor %}

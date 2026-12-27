@@ -8,6 +8,15 @@ const names = new Intl.DisplayNames(['en'], { type: 'region' })
 
 export const countryName = (code: string) => names.of(code) ?? code
 
+/** The name in a language, English where Intl has none */
+export function countryNameIn(language: string, code: string) {
+  try {
+    return new Intl.DisplayNames([language, 'en'], { type: 'region' }).of(code) ?? code
+  } catch {
+    return countryName(code)
+  }
+}
+
 /** For country pickers, sorted by name */
 export const countryOptions = CODES.map((code) => ({ value: code, label: countryName(code) })).sort((a, b) =>
   a.label.localeCompare(b.label),

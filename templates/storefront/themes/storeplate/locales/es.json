@@ -30,7 +30,11 @@
     "sort_featured": "Destacados",
     "sort_latest_arrivals": "Novedades",
     "sort_price_high_low": "Precio: de mayor a menor",
-    "sort_price_low_high": "Precio: de menor a mayor"
+    "sort_price_low_high": "Precio: de menor a mayor",
+    "search_results": "Resultados de búsqueda de “{{ terms }}”",
+    "see_all_products_button": "Ver todos los productos",
+    "previous_collections": "Colecciones anteriores",
+    "next_collections": "Colecciones siguientes"
   },
   "error": {
     "back_to_home": "Volver al inicio",
@@ -51,7 +55,9 @@
     "previous_announcement": "Anuncio anterior",
     "products": "Productos",
     "search": "Buscar",
-    "yes": "Sí"
+    "yes": "Sí",
+    "ship_to": "Enviar a",
+    "prices_in": "Precios en {{ currency }}"
   },
   "js": {
     "cart": {

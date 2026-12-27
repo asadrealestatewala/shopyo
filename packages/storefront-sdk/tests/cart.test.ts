@@ -58,6 +58,7 @@ function setupGlobalMocks() {
 
   // Mock document.querySelector for meta tags
   globalThis.document = {
+    documentElement: { lang: 'ur' },
     querySelector: (selector: string) => {
       const match = selector.match(/meta\[name="([^"]+)"\]/)
       if (match && match[1] in metaStore) {
@@ -175,6 +176,8 @@ describe('Storefront SDK Cart Helpers', () => {
 
       assert.equal(fetchCalls.length, 1)
       assert.equal(fetchCalls[0].url, 'https://myshop.com/store/api/v1/storefront/carts')
+      // The page's language goes along, so the checkout opens in it
+      assert.equal(fetchCalls[0].headers['x-shopnex-language'], 'ur')
       assert.equal(fetchCalls[0].headers['x-shopnex-key'], 'pk_live_999')
       assert.equal(fetchCalls[0].headers['content-type'], 'application/json')
     })

@@ -82,7 +82,7 @@ function ShopForm({ shop }: { shop: Shop }) {
           control={form.control}
           name="language"
           label="Language"
-          description="The language of your storefront: prices and dates are written the way it writes them, and pages carry it as their language. Theme text stays English until a theme has a translation for it."
+          description="The language of your storefront: prices and dates are written the way it writes them, and pages carry it as their language. Buttons, the cart and the checkout are translated into Urdu, French, German and Spanish; other languages show them in English."
           options={languageOptions(shop.language)}
         />
         <TextField

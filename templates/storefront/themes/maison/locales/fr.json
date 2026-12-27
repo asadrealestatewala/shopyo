@@ -43,13 +43,20 @@
     "sort_price_high_low": "Prix : décroissant",
     "sort_price_low_high": "Prix : croissant",
     "the_archive": "Les archives",
-    "the_whole_archive": "Toutes les archives →"
+    "the_whole_archive": "Toutes les archives →",
+    "search_results": "Résultats de recherche pour « {{ terms }} »",
+    "count": {
+      "one": "{{ count }} pièce",
+      "other": "{{ count }} pièces"
+    },
+    "see_all": "Tout voir"
   },
   "error": {
     "back_to_the_house": "Retour à la maison",
     "error_404": "Erreur 404",
     "not_in_the_archive": "Absent des archives",
-    "the_page_youre_looking_for_doesnt": "La page que vous cherchez n’existe pas ou a été déplacée."
+    "the_page_youre_looking_for_doesnt": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "not_found": "Introuvable"
   },
   "general": {
     "account": "Compte",
@@ -60,7 +67,8 @@
     "main_navigation": "Principal",
     "no": "Non",
     "search": "Rechercher",
-    "yes": "Oui"
+    "yes": "Oui",
+    "close": "Fermer"
   },
   "js": {
     "cart": {

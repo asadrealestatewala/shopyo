@@ -23,7 +23,7 @@
     {%- endif %}
     {%- if section.settings.show_all and products.size > 0 %}
       <div class="flex justify-center">
-        <a class="btn btn-primary btn-sm font-medium md:btn-lg" href="{{ source.url }}">+ See All Products</a>
+        <a class="btn btn-primary btn-sm font-medium md:btn-lg" href="{{ source.url }}">+ {{ 'collection.see_all_products_button' | t }}</a>
       </div>
     {%- endif %}
   </div>
