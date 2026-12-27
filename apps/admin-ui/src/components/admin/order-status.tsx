@@ -1,9 +1,9 @@
 import type { FinancialStatus, FulfillmentStatus } from '@shopnex/orders/schema'
 import { Badge } from '@/components/ui/badge'
 
-// Shopify's labels: payment and fulfillment are shown separately
+// Payment and delivery are shown separately, in the words the order page's buttons use
 const financial: Record<FinancialStatus, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
-  pending: { label: 'Payment pending', variant: 'secondary' },
+  pending: { label: 'Unpaid', variant: 'secondary' },
   authorized: { label: 'Authorized', variant: 'secondary' },
   partially_paid: { label: 'Partially paid', variant: 'secondary' },
   paid: { label: 'Paid', variant: 'default' },
@@ -13,9 +13,9 @@ const financial: Record<FinancialStatus, { label: string; variant: 'default' | '
 }
 
 const fulfillment: Record<FulfillmentStatus, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
-  unfulfilled: { label: 'Unfulfilled', variant: 'secondary' },
-  partially_fulfilled: { label: 'Partially fulfilled', variant: 'secondary' },
-  fulfilled: { label: 'Fulfilled', variant: 'outline' },
+  unfulfilled: { label: 'Not sent', variant: 'secondary' },
+  partially_fulfilled: { label: 'Partly sent', variant: 'secondary' },
+  fulfilled: { label: 'Sent', variant: 'outline' },
 }
 
 export function FinancialStatusBadge({ status }: { status: FinancialStatus }) {
@@ -28,17 +28,31 @@ export function FulfillmentStatusBadge({ status }: { status: FulfillmentStatus }
   return <Badge variant={variant}>{label}</Badge>
 }
 
+type Delivery = {
+  fulfillmentStatus: FulfillmentStatus
+  cancelledAt: Date | string | null
+  confirmedAt?: Date | string | null
+  deliveredAt?: Date | string | null
+  returnedAt?: Date | string | null
+}
+
+/** How far the parcel is: the last step recorded for it */
+export function DeliveryBadge({ order }: { order: Delivery }) {
+  if (order.cancelledAt) return <Badge variant="destructive">Cancelled</Badge>
+  if (order.returnedAt) return <Badge variant="destructive">Returned</Badge>
+  if (order.deliveredAt) return <Badge className="bg-growth/12 text-growth">Delivered</Badge>
+  if (order.fulfillmentStatus === 'unfulfilled' && order.confirmedAt)
+    return <Badge variant="secondary">Confirmed</Badge>
+  return <FulfillmentStatusBadge status={order.fulfillmentStatus} />
+}
+
 /** Payment + fulfillment, or just "Cancelled" */
-export function OrderStatusBadges({
-  order,
-}: {
-  order: { financialStatus: FinancialStatus; fulfillmentStatus: FulfillmentStatus; cancelledAt: Date | string | null }
-}) {
+export function OrderStatusBadges({ order }: { order: Delivery & { financialStatus: FinancialStatus } }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
       {order.cancelledAt && <Badge variant="destructive">Cancelled</Badge>}
       <FinancialStatusBadge status={order.financialStatus} />
-      {!order.cancelledAt && <FulfillmentStatusBadge status={order.fulfillmentStatus} />}
+      {!order.cancelledAt && <DeliveryBadge order={order} />}
     </span>
   )
 }

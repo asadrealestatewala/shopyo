@@ -2,9 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { PlusIcon, ShoppingCartIcon } from 'lucide-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { cn } from 'cn'
 import { DataTable, columnHelper } from '@/components/admin/data-table'
 import { useListParams } from '@/components/admin/list-params'
-import { FinancialStatusBadge, FulfillmentStatusBadge } from '@/components/admin/order-status'
+import { DeliveryBadge, FinancialStatusBadge } from '@/components/admin/order-status'
 import { EmptyState } from '@/components/admin/empty-state'
 import { PageHeader } from '@/components/admin/page-header'
 import { SearchInput } from '@/components/admin/search-input'
@@ -18,6 +19,17 @@ import { ImportOrdersDialog } from './import-orders'
 
 type Order = Outputs['admin']['orders']['list']['items'][number]
 
+/** How far the parcel is, and what to know about the customer before sending it */
+function DeliveryBadges({ order, className }: { order: Order; className: string }) {
+  return (
+    <span className={cn('flex gap-1', className)}>
+      <DeliveryBadge order={order} />
+      {!!order.checks?.refused && <Badge className="bg-loss/10 text-loss">Refused before</Badge>}
+      {!!order.checks?.duplicates.length && <Badge className="bg-marigold/25 text-foreground">Ordered twice?</Badge>}
+    </span>
+  )
+}
+
 const col = columnHelper<Order>()
 // The channel column only appears once the shop has more than one
 const columnsFor = (channels: { id: string; name: string }[] | undefined) => [
@@ -29,7 +41,13 @@ const columnsFor = (channels: { id: string; name: string }[] | undefined) => [
   }),
   col.accessor('email', {
     header: 'Customer',
-    cell: ({ row: { original: o } }) => o.customerName ?? o.email,
+    cell: ({ row: { original: o } }) => (
+      <>
+        {o.customerName ?? o.email}
+        {/* On phones the delivery column is out of sight to the right */}
+        <DeliveryBadges order={o} className="mt-1 flex-col items-start md:hidden" />
+      </>
+    ),
   }),
   ...(channels && channels.length > 1
     ? [
@@ -44,13 +62,8 @@ const columnsFor = (channels: { id: string; name: string }[] | undefined) => [
     cell: ({ row: { original: o } }) => <FinancialStatusBadge status={o.financialStatus} />,
   }),
   col.accessor('fulfillmentStatus', {
-    header: 'Fulfillment',
-    cell: ({ row: { original: o } }) =>
-      o.cancelledAt ? (
-        <Badge variant="destructive">Cancelled</Badge>
-      ) : (
-        <FulfillmentStatusBadge status={o.fulfillmentStatus} />
-      ),
+    header: 'Delivery',
+    cell: ({ row: { original: o } }) => <DeliveryBadges order={o} className="flex-wrap" />,
   }),
   col.accessor('totalCents', {
     header: 'Total',
@@ -65,6 +78,12 @@ type ListFilters = Omit<Inputs['admin']['orders']['list'], 'limit' | 'offset' | 
 const VIEWS: { key: string; label: string; filters: ListFilters; empty: string }[] = [
   { key: '', label: 'All', filters: {}, empty: 'No orders yet. Orders placed at checkout show up here.' },
   {
+    key: 'confirm',
+    label: 'To confirm',
+    filters: { confirmed: false, fulfillmentStatus: 'unfulfilled', financialStatus: 'pending', cancelled: false },
+    empty: 'No orders waiting for the customer’s yes.',
+  },
+  {
     key: 'unpaid',
     label: 'Unpaid',
     filters: { financialStatus: 'pending', cancelled: false },
@@ -72,10 +91,13 @@ const VIEWS: { key: string; label: string; filters: ListFilters; empty: string }
   },
   {
     key: 'unfulfilled',
-    label: 'Unfulfilled',
+    label: 'To send',
     filters: { fulfillmentStatus: 'unfulfilled', cancelled: false },
-    empty: 'Nothing to ship.',
+    empty: 'Nothing to send.',
   },
+  { key: 'sent', label: 'On the way', filters: { delivery: 'sent' }, empty: 'No parcels on the way.' },
+  { key: 'delivered', label: 'Delivered', filters: { delivery: 'delivered' }, empty: 'No orders marked as delivered.' },
+  { key: 'returned', label: 'Returned', filters: { delivery: 'returned' }, empty: 'No parcels came back.' },
   { key: 'cancelled', label: 'Cancelled', filters: { cancelled: true }, empty: 'No cancelled orders.' },
 ]
 
@@ -112,6 +134,7 @@ export function OrderList() {
           <Button
             key={v.key || 'all'}
             size="sm"
+            className="max-md:min-h-11"
             variant={v === view ? 'secondary' : 'ghost'}
             aria-pressed={v === view}
             onClick={() => setFilter('view', v.key)}

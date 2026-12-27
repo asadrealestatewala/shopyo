@@ -13,12 +13,14 @@ import {
   orderShippingLines,
   orderTransactions,
   orders,
+  RETURN_REASONS,
 } from './orders.schema'
 
 export const orderOutput = createSelectSchema(orders, {
   financialStatus: z.enum(FINANCIAL_STATUSES),
   fulfillmentStatus: z.enum(FULFILLMENT_STATUSES),
   cancelReason: z.enum(CANCEL_REASONS).nullable(),
+  returnReason: z.enum(RETURN_REASONS).nullable(),
   customFields: customFieldValues,
 })
 
@@ -48,8 +50,35 @@ export const orderDetailOutput = orderOutput.extend({
   customer: customerOutput.nullable(),
 })
 
+/** What to know before sending an order (null once it is sent or cancelled). Read from this shop's own orders. */
+export const orderChecksOutput = z
+  .object({
+    /** The buyer's other orders that arrived */
+    delivered: z.number().int(),
+    /** …and that came back because they refused the parcel or couldn't be reached */
+    refused: z.number().int(),
+    /** Other orders waiting to be sent to them, with an item in common, placed within three days */
+    duplicates: z.array(z.object({ id: z.string(), orderNumber: z.number().int() })),
+  })
+  .nullable()
+
+export const setDeliveredInput = z.object({
+  /** false takes it back */
+  delivered: z.boolean().default(true),
+  /** The money arrived too: marks an unpaid order as paid */
+  paid: z.boolean().default(false),
+})
+export const returnOrderInput = z.object({
+  reason: z.enum(RETURN_REASONS),
+  /** Puts the items back in stock */
+  restock: z.boolean().default(true),
+})
+
 // Orders
-export const orderListItemOutput = orderOutput.extend({ customerName: z.string().nullable() })
+export const orderListItemOutput = orderOutput.extend({
+  customerName: z.string().nullable(),
+  checks: orderChecksOutput,
+})
 export const orderCreatedOutput = orderOutput.extend({
   items: z.array(createSelectSchema(orderItems)),
   shippingLines: z.array(shippingLineOutput),
@@ -84,7 +113,13 @@ export const analyticsOverviewOutput = z.object({
       units: z.number().int(),
     }),
   ),
-  attention: z.object({ unfulfilled: z.number().int(), unpaid: z.number().int() }),
+  attention: z.object({ unconfirmed: z.number().int(), unfulfilled: z.number().int(), unpaid: z.number().int() }),
+  /** Parcels recorded as delivered or returned in the period, and those of the period's orders sent without a result yet */
+  delivery: z.object({
+    delivered: z.number().int(),
+    returned: z.number().int(),
+    waiting: z.number().int(),
+  }),
 })
 
 export const fulfillOrderInput = z.object({

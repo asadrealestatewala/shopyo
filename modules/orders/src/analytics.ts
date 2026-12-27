@@ -1,6 +1,6 @@
 // Home dashboard numbers, computed from orders (there is no visitor tracking yet, so no sessions or conversion).
 // Like Shopify, a period is a run of whole days in the viewer's timezone, compared with the run just before it.
-// Sales count every order that isn't cancelled, voided or fully refunded; partial refunds aren't subtracted.
+// Sales count every order that isn't cancelled, returned, voided or fully refunded; partial refunds aren't subtracted.
 import { sql } from 'drizzle-orm'
 import { all, type Conn } from '@shopnex/db'
 
@@ -22,7 +22,7 @@ export type OverviewTotals = {
 // created_at is a timestamp without time zone filled by now(), i.e. wall time in the database session's
 // timezone; casting to timestamptz reads it back in that same timezone
 const localDate = (timezone: string) => sql`(o.created_at::timestamptz at time zone ${timezone})::date`
-const counted = sql`o.cancelled_at is null and o.financial_status not in ('voided', 'refunded')`
+const counted = sql`o.cancelled_at is null and o.returned_at is null and o.financial_status not in ('voided', 'refunded')`
 
 // Browsers report some zones under their old names ("Asia/Saigon"), which Node knows but a Postgres built without
 // the legacy aliases rejects ("time zone not recognized"). Ask Postgres, try the current name, else use UTC.
@@ -57,7 +57,7 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
   // Coarse bound so the (shop_id, created_at) index is used; the exact cut is on the local date
   const recent = sql`o.created_at >= localtimestamp - make_interval(days => ${days * 2 + 2})`
 
-  const [daily, customers, topProducts, attention] = await all(conn, [
+  const [daily, customers, topProducts, attention, delivery] = await all(conn, [
     () =>
       conn.execute<{ day: string; sales: string; orders: number }>(sql`
       select to_char(${localDate(timezone)}, 'YYYY-MM-DD') as day,
@@ -73,7 +73,7 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
              count(*) filter (where exists (
                select 1 from orders prior
                where prior.shop_id = ${shopId} and prior.customer_id = p.customer_id
-                 and prior.cancelled_at is null and prior.financial_status not in ('voided', 'refunded')
+                 and prior.cancelled_at is null and prior.returned_at is null and prior.financial_status not in ('voided', 'refunded')
                  and (prior.created_at::timestamptz at time zone ${timezone})::date
                      < case when p.current then ${start} else ${previousStart} end
              ))::int as returning
@@ -113,11 +113,25 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
       ),
     // Work waiting on staff, regardless of the period (same filters as the Unfulfilled and Unpaid order views)
     () =>
-      conn.execute<{ unfulfilled: number; unpaid: number }>(sql`
-      select count(*) filter (where o.fulfillment_status = 'unfulfilled')::int as unfulfilled,
+      conn.execute<{ unconfirmed: number; unfulfilled: number; unpaid: number }>(sql`
+      select count(*) filter (where o.fulfillment_status = 'unfulfilled' and o.financial_status = 'pending'
+                              and o.confirmed_at is null)::int as unconfirmed,
+             count(*) filter (where o.fulfillment_status = 'unfulfilled')::int as unfulfilled,
              count(*) filter (where o.financial_status = 'pending')::int as unpaid
       from orders o
       where o.shop_id = ${shopId} and o.cancelled_at is null`),
+    // By the day the result was recorded, not the day of the order: a parcel takes days to arrive or come back
+    () =>
+      conn.execute<{ delivered: number; returned: number; waiting: number }>(sql`
+      select count(*) filter (where o.returned_at is null
+                              and (o.delivered_at at time zone ${timezone})::date >= ${start})::int as delivered,
+             count(*) filter (where (o.returned_at at time zone ${timezone})::date >= ${start})::int as returned,
+             count(*) filter (where o.fulfillment_status = 'fulfilled' and o.cancelled_at is null
+                              and o.delivered_at is null and o.returned_at is null
+                              and o.payment_gateway is distinct from 'imported'
+                              and ${localDate(timezone)} >= ${start})::int as waiting
+      from orders o
+      where o.shop_id = ${shopId}`),
   ])
 
   // One entry per day, zero-filled, with the matching day of the previous period alongside
@@ -167,6 +181,7 @@ export async function overview(shopId: string, input: OverviewInput, conn: Conn)
       salesCents: Number(r.sales),
       units: Number(r.units),
     })),
-    attention: attention.rows[0] ?? { unfulfilled: 0, unpaid: 0 },
+    attention: attention.rows[0] ?? { unconfirmed: 0, unfulfilled: 0, unpaid: 0 },
+    delivery: delivery.rows[0] ?? { delivered: 0, returned: 0, waiting: 0 },
   }
 }

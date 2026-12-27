@@ -30,6 +30,11 @@ export type FulfillmentStatus = (typeof FULFILLMENT_STATUSES)[number]
 export const CANCEL_REASONS = ['customer', 'declined', 'fraud', 'inventory', 'staff', 'other'] as const
 export type CancelReason = (typeof CANCEL_REASONS)[number]
 
+// Why a sent parcel came back. The first two are the customer's doing, and count when they order again
+export const RETURN_REASONS = ['refused', 'unreachable', 'address', 'damaged', 'other'] as const
+export type ReturnReason = (typeof RETURN_REASONS)[number]
+export const REFUSED_REASONS: readonly ReturnReason[] = ['refused', 'unreachable']
+
 // Shopify MailingAddress. Stored as a snapshot on the order: later edits elsewhere never rewrite it.
 export type MailingAddress = {
   firstName: string | null
@@ -70,6 +75,13 @@ export const orders = pgTable(
     fulfillmentStatus: text('fulfillment_status').$type<FulfillmentStatus>().notNull().default('unfulfilled'),
     cancelledAt: timestamp('cancelled_at'),
     cancelReason: text('cancel_reason').$type<CancelReason>(),
+    // Cash on delivery steps, recorded by staff (delivery.ts). All null on an order nobody recorded them for, older ones included.
+    // The customer said yes to the order
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    // The parcel arrived. Kept when it comes back later; `returnedAt` then decides
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    returnedAt: timestamp('returned_at', { withTimezone: true }),
+    returnReason: text('return_reason').$type<ReturnReason>(),
     currency: text('currency').notNull().default('USD'),
     // totalCents = subtotal + shipping - discounts + tax (tax only when not already included in prices).
     // discountCents covers line discounts and shipping discounts; shippingCents is before discounts.

@@ -52,6 +52,10 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 - New shops ask customers for a phone number, so sellers can confirm cash on delivery orders.
 - The WhatsApp button is off until the seller enters a number, because it becomes public. Order messages open WhatsApp
   already written; the seller presses send. Nothing is sent automatically.
+- Cash on delivery warnings (refused parcels, same order twice) read only that shop's own orders and never block an order:
+  families share phones. Only "refused" and "couldn't be reached" count against a customer.
+- A returned order can't be undone, stops counting as a sale, and is voided if unpaid. Sellers record each step by hand.
+- The admin says "sent", not "fulfilled". The API keeps ShopNex's names.
 - Checkout starts on the country of the shop's currency (PKR opens on Pakistan).
 - Shopyo's emails carry its logo. Order emails put the shop's name first and end with "Shop made with Shopyo".
 - The website shows no made-up reviews, seller counts or prices. It says Shopyo costs nothing today, takes no cut, and

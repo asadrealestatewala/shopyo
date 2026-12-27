@@ -98,6 +98,9 @@ export type ImportedOrderInput = {
   }[]
 }
 
+export const DELIVERY_STATUSES = ['sent', 'delivered', 'returned'] as const
+export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number]
+
 export type ListOrdersInput = {
   limit: number
   offset: number
@@ -106,6 +109,10 @@ export type ListOrdersInput = {
   fulfillmentStatus?: FulfillmentStatus
   /** true: only cancelled; false: only open (not cancelled) */
   cancelled?: boolean
+  /** Whether the customer said yes to it */
+  confirmed?: boolean
+  /** Of the orders that were sent: no result yet, delivered, or came back */
+  delivery?: DeliveryStatus
   search?: string
 }
 
@@ -129,6 +136,19 @@ export async function list(shopId: string, opts: ListOrdersInput, conn: Conn) {
   if (opts.fulfillmentStatus) filters.push(eq(orders.fulfillmentStatus, opts.fulfillmentStatus))
   if (opts.cancelled !== undefined) {
     filters.push(opts.cancelled ? isNotNull(orders.cancelledAt) : isNull(orders.cancelledAt))
+  }
+  if (opts.confirmed !== undefined) {
+    filters.push(opts.confirmed ? isNotNull(orders.confirmedAt) : isNull(orders.confirmedAt))
+  }
+  if (opts.delivery === 'returned') filters.push(isNotNull(orders.returnedAt))
+  else if (opts.delivery) {
+    filters.push(
+      eq(orders.fulfillmentStatus, 'fulfilled'),
+      isNull(orders.returnedAt),
+      // Orders brought in from another store were finished there: nobody is waiting for them
+      opts.delivery === 'sent' ? sql`${orders.paymentGateway} is distinct from 'imported'` : undefined,
+      opts.delivery === 'delivered' ? isNotNull(orders.deliveredAt) : isNull(orders.deliveredAt),
+    )
   }
   if (opts.search) {
     const pattern = `%${opts.search.replace(/[\\%_]/g, '\\$&')}%`
@@ -472,7 +492,7 @@ export async function create(shopId: string, input: CreateOrderInput, conn: Conn
 }
 
 // Locks the order row for a state change. Throws NOT_FOUND when it isn't in this shop.
-async function lockOrder(tx: Conn, shopId: string, id: string) {
+export async function lockOrder(tx: Conn, shopId: string, id: string) {
   const [order] = await tx
     .select()
     .from(orders)
@@ -482,7 +502,7 @@ async function lockOrder(tx: Conn, shopId: string, id: string) {
   return order
 }
 
-const touch = (tx: Conn, id: string, patch: Partial<typeof orders.$inferInsert>) =>
+export const touch = (tx: Conn, id: string, patch: Partial<typeof orders.$inferInsert>) =>
   tx
     .update(orders)
     .set({ ...patch, updatedAt: new Date() })

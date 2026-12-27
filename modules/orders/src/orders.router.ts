@@ -6,13 +6,17 @@ import { createProcedures, pagination } from '@shopnex/rpc'
 import {
   analyticsOverviewOutput,
   fulfillOrderInput,
+  orderChecksOutput,
   orderCreatedOutput,
   orderDetailOutput,
   orderListItemOutput,
   orderOutput,
+  returnOrderInput,
+  setDeliveredInput,
 } from './orders.contract'
 import { FINANCIAL_STATUSES, FULFILLMENT_STATUSES } from './orders.schema'
 import * as orderService from './orders'
+import * as delivery from './delivery'
 import * as orderAnalytics from './analytics'
 import { customFieldUpdates } from '@shopnex/custom-fields/contract'
 
@@ -102,11 +106,29 @@ export const orders = {
         fulfillmentStatus: z.enum(FULFILLMENT_STATUSES).optional(),
         /** true: cancelled only; false: open only */
         cancelled: z.stringbool().or(z.boolean()).optional(),
+        /** Whether the customer said yes to the order */
+        confirmed: z.stringbool().or(z.boolean()).optional(),
+        /** Of the orders that were sent: no result yet, delivered, or came back */
+        delivery: z.enum(orderService.DELIVERY_STATUSES).optional(),
         /** Order number (1001 / #1001), email or customer name */
         search: z.string().trim().max(200).optional(),
       }),
     )
-    .handler(({ input, context }) => orderService.list(context.shop.id, input, db)),
+    .handler(async ({ input, context }) => {
+      const { items, total } = await orderService.list(context.shop.id, input, db)
+      const checks = await delivery.checks(context.shop.id, items, db)
+      return { items: items.map((o) => ({ ...o, checks: checks.get(o.id) ?? null })), total }
+    }),
+
+  checks: read
+    .route({ method: 'GET', path: '/admin/orders/{id}/checks' })
+    .output(orderChecksOutput)
+    .input(id)
+    .handler(async ({ input, context }) => {
+      const order = await orderService.getById(context.shop.id, input.id, db)
+      if (!order) throw new ORPCError('NOT_FOUND')
+      return (await delivery.checks(context.shop.id, [order], db)).get(order.id) ?? null
+    }),
 
   get: read
     .route({ method: 'GET', path: '/admin/orders/{id}' })
@@ -168,6 +190,26 @@ export const orders = {
     .output(orderOutput)
     .input(id.extend(fulfillOrderInput.shape))
     .handler(({ input: { id, ...tracking }, context }) => orderService.fulfill(context.shop.id, id, db, tracking)),
+
+  // Cash on delivery: the customer said yes, before it is sent
+  confirm: write
+    .route({ method: 'POST', path: '/admin/orders/{id}/confirm' })
+    .output(orderOutput)
+    .input(id.extend({ confirmed: z.boolean().default(true) }))
+    .handler(({ input, context }) => delivery.setConfirmed(context.shop.id, input.id, input.confirmed, db)),
+
+  markAsDelivered: write
+    .route({ method: 'POST', path: '/admin/orders/{id}/mark-as-delivered' })
+    .output(orderOutput)
+    .input(id.extend(setDeliveredInput.shape))
+    .handler(({ input: { id, ...input }, context }) => delivery.setDelivered(context.shop.id, id, input, db)),
+
+  // The parcel came back: voids what is unpaid. Money already taken is refunded separately
+  markAsReturned: write
+    .route({ method: 'POST', path: '/admin/orders/{id}/mark-as-returned' })
+    .output(orderOutput)
+    .input(id.extend(returnOrderInput.shape))
+    .handler(({ input: { id, ...input }, context }) => delivery.markReturned(context.shop.id, id, input, db)),
 }
 
 const timezone = z.string().refine(

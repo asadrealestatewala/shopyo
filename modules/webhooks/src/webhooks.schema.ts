@@ -34,7 +34,7 @@ export const WEBHOOK_TOPIC_DESCRIPTIONS: Record<WebhookTopic, string> = {
   'order.cancelled': 'An order was cancelled',
   'order.refunded':
     'A refund went through, in full or in part (after the payments app confirmed it, when the order was paid through one). Cancelling an order sends order.cancelled instead. `refund` says how much',
-  'order.updated': "An order's custom fields changed",
+  'order.updated': "An order's custom fields changed, or it was confirmed, delivered or returned",
   'checkout.abandoned':
     'A buyer left an email at checkout (the checkout keeps it when the shop sends abandoned cart emails) and nothing was ordered within the abandoned cart delay (one hour unless changed in Settings → Notifications). Sent once per checkout. `recoveryUrl` brings the buyer back',
   'product.created': 'A product was created',

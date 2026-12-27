@@ -22,6 +22,9 @@ export type MessageOrder = {
   financialStatus: string
   fulfillmentStatus: string
   cancelledAt: Date | string | null
+  confirmedAt: Date | string | null
+  deliveredAt: Date | string | null
+  returnedAt: Date | string | null
   paymentMethodName: string | null
   shippingAddress: Address | null
   customer: { name: string | null } | null
@@ -34,7 +37,7 @@ export type MessageOrder = {
   }[]
 }
 
-export const ORDER_MESSAGES = ['confirm', 'address', 'shipped', 'cancelled', 'blank'] as const
+export const ORDER_MESSAGES = ['confirm', 'address', 'shipped', 'returned', 'cancelled', 'blank'] as const
 export type OrderMessage = (typeof ORDER_MESSAGES)[number]
 
 /** The number the order was placed with, for WhatsApp; null when there is none it can be sure of */
@@ -44,9 +47,29 @@ export function orderWhatsappNumber(order: Pick<MessageOrder, 'phone' | 'shippin
 }
 
 /** The message a seller most likely wants now */
-export function nextOrderMessage(order: Pick<MessageOrder, 'cancelledAt' | 'fulfillmentStatus'>): OrderMessage {
+export function nextOrderMessage(
+  order: Pick<MessageOrder, 'cancelledAt' | 'fulfillmentStatus' | 'confirmedAt' | 'deliveredAt' | 'returnedAt'>,
+): OrderMessage {
   if (order.cancelledAt) return 'cancelled'
-  return order.fulfillmentStatus === 'unfulfilled' ? 'confirm' : 'shipped'
+  if (order.returnedAt) return 'returned'
+  if (order.deliveredAt) return 'blank'
+  if (order.fulfillmentStatus !== 'unfulfilled') return 'shipped'
+  return order.confirmedAt ? 'blank' : 'confirm'
+}
+
+/** The messages that make sense for the order as it is, `nextOrderMessage` first */
+export function orderMessages(order: Parameters<typeof nextOrderMessage>[0]): OrderMessage[] {
+  const next = nextOrderMessage(order)
+  const fitting: OrderMessage[] = order.cancelledAt
+    ? ['cancelled', 'blank']
+    : order.returnedAt
+      ? ['returned', 'blank']
+      : order.deliveredAt
+        ? ['blank']
+        : order.fulfillmentStatus === 'unfulfilled'
+          ? ['confirm', 'address', 'blank']
+          : ['shipped', 'blank']
+  return [next, ...fitting.filter((kind) => kind !== next)]
 }
 
 // Cancelling an unpaid order voids its payment
@@ -98,6 +121,8 @@ export function orderMessage(kind: OrderMessage, order: MessageOrder, shopName: 
         .filter(Boolean)
         .join('\n')
     }
+    case 'returned':
+      return `${hello} The parcel for your order ${number} came back to us. Would you like us to send it again? Please reply here.`
     case 'cancelled':
       return `${hello} Your order ${number} has been cancelled.${
         UNPAID.includes(order.financialStatus) ? ' You have nothing to pay.' : ''

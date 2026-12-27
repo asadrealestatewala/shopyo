@@ -481,6 +481,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{id}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.orders.checks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{id}": {
         parameters: {
             query?: never;
@@ -523,6 +539,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["admin.orders.fulfill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.orders.confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{id}/mark-as-delivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.orders.markAsDelivered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{id}/mark-as-returned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.orders.markAsReturned"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4424,6 +4488,10 @@ export interface operations {
                             fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                             cancelledAt: string | null;
                             cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                            confirmedAt: string | null;
+                            deliveredAt: string | null;
+                            returnedAt: string | null;
+                            returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                             currency: string;
                             subtotalCents: number;
                             shippingCents: number;
@@ -4495,6 +4563,8 @@ export interface operations {
                 financialStatus?: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                 fulfillmentStatus?: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                 cancelled?: string | boolean;
+                confirmed?: string | boolean;
+                delivery?: "sent" | "delivered" | "returned";
                 search?: string;
             };
             header?: never;
@@ -4526,6 +4596,10 @@ export interface operations {
                             fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                             cancelledAt: string | null;
                             cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                            confirmedAt: string | null;
+                            deliveredAt: string | null;
+                            returnedAt: string | null;
+                            returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                             currency: string;
                             subtotalCents: number;
                             shippingCents: number;
@@ -4556,6 +4630,14 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                             customerName: string | null;
+                            checks: {
+                                delivered: number;
+                                refused: number;
+                                duplicates: {
+                                    id: string;
+                                    orderNumber: number;
+                                }[];
+                            } | null;
                         }[];
                         total: number;
                     };
@@ -4616,6 +4698,10 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -4689,6 +4775,35 @@ export interface operations {
             };
         };
     };
+    "admin.orders.checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        delivered: number;
+                        refused: number;
+                        duplicates: {
+                            id: string;
+                            orderNumber: number;
+                        }[];
+                    } | null;
+                };
+            };
+        };
+    };
     "admin.orders.get": {
         parameters: {
             query?: never;
@@ -4722,6 +4837,10 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -4881,6 +5000,10 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -5031,6 +5154,10 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -5106,6 +5233,248 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
+                        currency: string;
+                        subtotalCents: number;
+                        shippingCents: number;
+                        taxCents: number;
+                        discountCents: number;
+                        totalCents: number;
+                        taxesIncluded: boolean;
+                        taxLines: (string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[];
+                        discountCodes: string[];
+                        shippingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        billingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        paymentGateway: string | null;
+                        languageCode: string | null;
+                        paymentMethodName: string | null;
+                        paymentInstructions: string | null;
+                        note: string | null;
+                        customFields: {
+                            [key: string]: string | number | boolean;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.orders.confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @default true */
+                    confirmed?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        shopId: string;
+                        orderNumber: number;
+                        /** Format: uuid */
+                        channelId: string;
+                        customerId: string | null;
+                        email: string;
+                        phone: string | null;
+                        /** @enum {string} */
+                        financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
+                        /** @enum {string} */
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        cancelledAt: string | null;
+                        cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
+                        currency: string;
+                        subtotalCents: number;
+                        shippingCents: number;
+                        taxCents: number;
+                        discountCents: number;
+                        totalCents: number;
+                        taxesIncluded: boolean;
+                        taxLines: (string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[];
+                        discountCodes: string[];
+                        shippingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        billingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        paymentGateway: string | null;
+                        languageCode: string | null;
+                        paymentMethodName: string | null;
+                        paymentInstructions: string | null;
+                        note: string | null;
+                        customFields: {
+                            [key: string]: string | number | boolean;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.orders.markAsDelivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @default true */
+                    delivered?: boolean;
+                    /** @default false */
+                    paid?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        shopId: string;
+                        orderNumber: number;
+                        /** Format: uuid */
+                        channelId: string;
+                        customerId: string | null;
+                        email: string;
+                        phone: string | null;
+                        /** @enum {string} */
+                        financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
+                        /** @enum {string} */
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        cancelledAt: string | null;
+                        cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
+                        currency: string;
+                        subtotalCents: number;
+                        shippingCents: number;
+                        taxCents: number;
+                        discountCents: number;
+                        totalCents: number;
+                        taxesIncluded: boolean;
+                        taxLines: (string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[];
+                        discountCodes: string[];
+                        shippingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        billingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        paymentGateway: string | null;
+                        languageCode: string | null;
+                        paymentMethodName: string | null;
+                        paymentInstructions: string | null;
+                        note: string | null;
+                        customFields: {
+                            [key: string]: string | number | boolean;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.orders.markAsReturned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "refused" | "unreachable" | "address" | "damaged" | "other";
+                    /** @default true */
+                    restock?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        shopId: string;
+                        orderNumber: number;
+                        /** Format: uuid */
+                        channelId: string;
+                        customerId: string | null;
+                        email: string;
+                        phone: string | null;
+                        /** @enum {string} */
+                        financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
+                        /** @enum {string} */
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        cancelledAt: string | null;
+                        cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -5181,6 +5550,10 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -5255,6 +5628,10 @@ export interface operations {
                         fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        confirmedAt: string | null;
+                        deliveredAt: string | null;
+                        returnedAt: string | null;
+                        returnReason: ("refused" | "unreachable" | "address" | "damaged" | "other") | null;
                         currency: string;
                         subtotalCents: number;
                         shippingCents: number;
@@ -5336,8 +5713,14 @@ export interface operations {
                             units: number;
                         }[];
                         attention: {
+                            unconfirmed: number;
                             unfulfilled: number;
                             unpaid: number;
+                        };
+                        delivery: {
+                            delivered: number;
+                            returned: number;
+                            waiting: number;
                         };
                     };
                 };

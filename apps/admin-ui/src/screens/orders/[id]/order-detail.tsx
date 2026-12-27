@@ -1,12 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'
-import { toast } from 'sonner'
-import { fulfillOrderInput } from '@shopnex/orders/contract'
 import { CANCEL_REASONS, type CancelReason } from '@shopnex/orders/schema'
 import { AddressLines, PickupPointLines } from '@/components/admin/address'
 import { CustomFieldsCard } from '@/components/admin/custom-fields-card'
-import { FormError, TextField, setServerError, useZodForm } from '@/components/admin/form'
 import { OrderStatusBadges } from '@/components/admin/order-status'
 import { ProductThumb } from '@/components/admin/product-thumb'
 import { PageHeader } from '@/components/admin/page-header'
@@ -29,7 +26,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, orderName } from '@/lib/format'
 import { formatMinorInput, formatMoney, toMinor } from '@/lib/money'
 import { orpc, type Outputs } from '@/lib/orpc'
-import { WhatsappMessage } from './whatsapp-message'
+import { OrderSteps } from './order-steps'
+import { useOrderAction } from './use-order-action'
 
 type Order = Outputs['admin']['orders']['get']
 
@@ -102,7 +100,8 @@ export function OrderDetail({ id }: { id: string }) {
           </>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+      <OrderSteps order={o} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <div className="space-y-6">
           <Card>
             <CardHeader>
@@ -132,7 +131,7 @@ export function OrderDetail({ id }: { id: string }) {
                     <div className="text-sm tabular-nums text-muted-foreground">
                       {money(item.unitPriceCents)} × {item.quantity}
                     </div>
-                    <div className="w-24 text-right text-sm tabular-nums">
+                    <div className="w-20 text-right sm:w-24 text-sm tabular-nums">
                       {item.discountCents > 0 ? (
                         <>
                           <div className="text-xs text-muted-foreground line-through">
@@ -218,12 +217,12 @@ export function OrderDetail({ id }: { id: string }) {
           {o.fulfillments.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Fulfillment</CardTitle>
+                <CardTitle>Tracking</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 {o.fulfillments.map((f) => (
                   <div key={f.id}>
-                    <div>Fulfilled {formatDate(f.createdAt)}</div>
+                    <div>Sent {formatDate(f.createdAt)}</div>
                     {(f.trackingNumber || f.trackingCompany) && (
                       <div className="text-muted-foreground">
                         {[f.trackingCompany, f.trackingNumber].filter(Boolean).join(' · ')}
@@ -260,7 +259,6 @@ export function OrderDetail({ id }: { id: string }) {
               {/* Contact details the order was placed with (the customer record may have changed since) */}
               <p className="text-muted-foreground">{o.email}</p>
               {o.phone && <p className="text-muted-foreground">{o.phone}</p>}
-              <WhatsappMessage order={o} />
             </CardContent>
           </Card>
           <Card>
@@ -319,21 +317,6 @@ export function OrderDetail({ id }: { id: string }) {
   )
 }
 
-function useOrderAction() {
-  const queryClient = useQueryClient()
-  return async (action: Promise<unknown>, success: string) => {
-    try {
-      await action
-      await queryClient.invalidateQueries({ queryKey: orpc.admin.orders.key() })
-      toast.success(success)
-      return true
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not update order')
-      return false
-    }
-  }
-}
-
 // What the order took and has not given back (a refund on its way is already spoken for)
 function refundableCents(order: Order) {
   let left = 0
@@ -351,77 +334,22 @@ function OrderActions({ order }: { order: Order }) {
   // A cancelled order can still hold money (a payment that arrived late): it is refunded the same way
   if (order.cancelledAt) return refundable > 0 ? <RefundButton order={order} refundable={refundable} /> : null
 
-  const canPay = order.financialStatus === 'pending' || order.financialStatus === 'partially_paid'
-  const canFulfill = order.fulfillmentStatus !== 'fulfilled'
+  const canPay =
+    !order.returnedAt && (order.financialStatus === 'pending' || order.financialStatus === 'partially_paid')
   return (
     <>
       {refundable > 0 && <RefundButton order={order} refundable={refundable} />}
       {order.fulfillmentStatus === 'unfulfilled' && <CancelButton order={order} />}
       {canPay && (
         <Button
-          variant={canFulfill ? 'outline' : 'default'}
+          variant="outline"
           disabled={markAsPaid.isPending}
           onClick={() => run(markAsPaid.mutateAsync({ id: order.id }), 'Order marked as paid')}
         >
           Mark as paid
         </Button>
       )}
-      {canFulfill && <FulfillButton order={order} />}
     </>
-  )
-}
-
-function FulfillButton({ order }: { order: Order }) {
-  const queryClient = useQueryClient()
-  const [open, setOpen] = useState(false)
-  const form = useZodForm(fulfillOrderInput, {
-    defaultValues: { trackingCompany: '', trackingNumber: '', trackingUrl: '' },
-  })
-  const fulfill = useMutation(orpc.admin.orders.fulfill.mutationOptions())
-
-  const onSubmit = form.handleSubmit(async (values) => {
-    try {
-      await fulfill.mutateAsync({ id: order.id, ...values })
-      await queryClient.invalidateQueries({ queryKey: orpc.admin.orders.key() })
-      toast.success('Order fulfilled')
-      setOpen(false)
-    } catch (error) {
-      setServerError(form, error)
-    }
-  })
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>Fulfill items</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Fulfill {orderName(order.orderNumber)}</DialogTitle>
-          <DialogDescription>
-            Marks every item as shipped.
-            {order.financialStatus === 'pending' ? ' The order is not paid yet.' : ''} Tracking is optional.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={onSubmit} noValidate>
-          <FieldGroup>
-            <TextField control={form.control} name="trackingNumber" label="Tracking number" autoComplete="off" />
-            <TextField
-              control={form.control}
-              name="trackingCompany"
-              label="Shipping carrier"
-              placeholder="DHL, UPS…"
-              autoComplete="off"
-            />
-            <TextField control={form.control} name="trackingUrl" label="Tracking URL" type="url" autoComplete="off" />
-            <FormError form={form} />
-            <Field orientation="horizontal" className="justify-end">
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Fulfilling…' : 'Fulfill items'}
-              </Button>
-            </Field>
-          </FieldGroup>
-        </form>
-      </DialogContent>
-    </Dialog>
   )
 }
 
