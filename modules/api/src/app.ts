@@ -13,6 +13,7 @@ import { readLocalFile, readResizedFile, snapWidth, typeOfKey } from '@shopnex/f
 import { PUBLISHABLE_KEY_HEADER } from '@shopnex/storefront-sdk'
 import { ROOT_DOMAIN, resolveStorefrontShop } from '@shopnex/tenancy'
 import { router } from './router'
+import { contact } from './contact'
 import { createContext } from './orpc'
 import { assertRpcConfigured } from '@shopnex/rpc'
 import { log } from './log'
@@ -151,6 +152,9 @@ app.use('/v1/*', cors())
 
 // --- Better Auth ---
 app.on(['GET', 'POST'], '/auth/*', (c) => auth.handler(c.req.raw))
+
+// --- the front page's contact form ---
+app.route('/contact', contact)
 
 // --- webhooks: plain Hono routes (raw body available via c.req.text()) ---
 // app.post('/webhooks/stripe', async (c) => { ... })

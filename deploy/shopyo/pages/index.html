@@ -1,0 +1,98 @@
+<!--{"title":"Shopyo | Open your online shop today","description":"Shopyo gives small sellers in Pakistan an online shop with cash on delivery. Add products from your phone, share one link and take orders."}-->
+<section class="hero">{{awning #ffffff #a8e6c5}}
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<h1 lang="ur-Latn">Apni dukaan, aaj hi kholein.</h1>
+<p class="lead">Shopyo gives small sellers in Pakistan an online shop with cash on delivery. Add products from your phone, share one link and take orders.</p>
+<form class="namer" action="/admin/signup">
+<label for="shop-name">What’s your shop called?</label>
+<div class="namer-row"><input id="shop-name" type="text" maxlength="40" autocomplete="off" placeholder="Sana Fashion">{{if-open}}<button class="btn" type="submit">Open your shop</button>{{else}}{{end-if}}</div>
+<p class="your-link"><span>Your link would be</span> <b>sana-fashion.{{domain}}</b></p>
+<div class="mini" aria-hidden="true">{{awning #075c39 #a8e6c5 32}}<div><strong>Sana Fashion</strong><p class="your-link"><span>Your link would be</span> <b>sana-fashion.{{domain}}</b></p></div></div>
+<fieldset class="sells"><legend>What do you sell?</legend>
+<label><input type="radio" name="sells" value="clothes" checked>Clothes</label>
+<label><input type="radio" name="sells" value="jewellery">Jewellery</label>
+<label><input type="radio" name="sells" value="food">Food</label></fieldset>
+<p class="namer-note">{{if-open}}Costs nothing to use today. No card needed.{{else}}New shops open soon.{{end-if}}</p>
+</form>
+</div>
+<noscript><style>.live,.mini{display:none!important}</style></noscript>
+<div class="live" data-domain="{{domain}}">
+<div class="toast" role="status"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 6h32v22H17l-7 7v-7H4z" fill="#0b7f4f"/><path d="M12 17l6 6 11-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>New order #1001: Cotton kurta</b><span>Usman, Karachi. Collect Rs 2,400 on delivery.</span></div></div>
+<div class="live-phone" data-kind="clothes">
+<div class="bar"><span>sana-fashion.{{domain}}</span></div>
+<svg class="awning" width="100%" height="36" aria-hidden="true"><defs><pattern id="live-aw" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 0h32v18a16 16 0 0 1-32 0z" fill="var(--a)"/><path d="M32 0h32v18a16 16 0 0 1-32 0z" fill="var(--b)"/></pattern></defs><rect width="100%" height="36" fill="url(#live-aw)"/></svg>
+<div class="sign"><span>Sana Fashion</span></div>
+<p class="live-note">Pretend shop. Tap something to order it.</p>
+<div class="shelf"></div>
+</div>
+</div>
+</div></section>
+
+<section id="how"><div class="wrap">
+<h2>Follow one order</h2>
+<p class="lead soft" style="margin-top:14px">These are real Shopyo screens. The shop and its customers are made up.</p>
+<div class="journey">
+<div class="steps" role="tablist" aria-label="One order, step by step" aria-orientation="vertical">
+<button type="button" role="tab" id="t1" aria-controls="s1" aria-selected="true"><u></u><i>1</i><b>Usman opens your link</b><span>From WhatsApp, Instagram or wherever you shared it. He has nothing to install.</span></button>
+<button type="button" role="tab" id="t2" aria-controls="s2" aria-selected="false"><u></u><i>2</i><b>He orders, cash on delivery</b><span>He fills in his address, sees your delivery charge and places the order.</span></button>
+<button type="button" role="tab" id="t3" aria-controls="s3" aria-selected="false"><u></u><i>3</i><b>It reaches your phone</b><span>Who ordered, where it’s going and how much to collect.</span></button>
+<button type="button" role="tab" id="t4" aria-controls="s4" aria-selected="false"><u></u><i>4</i><b>You watch the month add up</b><span>Sales, orders and what sells best, next to the month before.</span></button>
+</div>
+<div class="stage"><div class="shots">
+<figure role="tabpanel" id="s1" aria-labelledby="t1"><figcaption><b>Usman opens your link</b>From WhatsApp, Instagram or wherever you shared it. He has nothing to install.</figcaption><span class="phone"><img src="/site/img/phone-product.webp" alt="A block print tee for PKR 1,850 in the sample shop, with an Add to cart button" width="560" height="1149" loading="lazy"><i class="tap" style="left:50%;top:96%"></i></span></figure>
+<figure role="tabpanel" id="s2" aria-labelledby="t2"><figcaption><b>He orders, cash on delivery</b>He fills in his address, sees your delivery charge and places the order.</figcaption><span class="phone"><img src="/site/img/phone-checkout.webp" alt="Checkout with a Lahore address, delivery across Pakistan and cash on delivery" width="560" height="1149" loading="lazy"><i class="tap" style="left:50%;top:94%"></i></span></figure>
+<figure role="tabpanel" id="s3" aria-labelledby="t3"><figcaption><b>It reaches your phone</b>Who ordered, where it’s going and how much to collect.</figcaption><span class="phone"><img src="/site/img/phone-order.webp" alt="Order 1200 in the seller’s admin: one block print tee, cash on delivery, with the customer’s phone and address" width="560" height="1149" loading="lazy"></span></figure>
+<figure role="tabpanel" id="s4" aria-labelledby="t4"><figcaption><b>You watch the month add up</b>Sales, orders and what sells best, next to the month before.</figcaption><span class="phone"><img src="/site/img/phone-dashboard.webp" alt="The seller’s home screen: total sales, number of orders and a chart of the last 30 days" width="560" height="1149" loading="lazy"></span></figure>
+</div><button class="play" type="button" aria-label="Pause"><svg class="stop" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2h3v14H4zM11 2h3v14h-3z" fill="currentColor"/></svg><svg class="go" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2l11 7-11 7z" fill="currentColor"/></svg></button></div>
+</div></div></section>
+
+<section class="three"><div class="wrap">
+<h2 lang="ur-Latn">Teen steps, aur dukaan tayyar.</h2>
+<ol>
+<li><h3>Name your shop</h3><p>Sign up with your email, then pick a name and your own {{domain}} address.</p></li>
+<li><h3>Add what you sell</h3><p>A photo, a name and a price make a product. Add sizes and stock if you need them.</p></li>
+<li><h3>Share your link</h3><p>Put it in your bio, your status and your chats. Orders come to one place.</p></li>
+</ol></div></section>
+
+<section><div class="wrap split">
+<div><h2>Know if this month beat last month</h2>
+<p>Your home screen puts this month next to the one before it, so you don’t need a notebook or a spreadsheet to see how it’s going.</p>
+<div class="updown"><span class="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M8 6h10v10"/></svg>Green is up</span><span class="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 8v10H8"/></svg>Red is down</span></div>
+<p><a href="/features">Everything Shopyo does</a></p></div>
+{{screen screen-dashboard "Shopyo’s home screen on a computer, with sales, orders, average order value and a sales chart for the sample shop"}}
+</div></section>
+
+<section class="designs"><div class="wrap"><h2>Five designs to start from</h2><p class="lead soft" style="margin-top:14px">Change the colours, words and pictures yourself. Switch any time and your products stay.</p></div>
+<div class="strip" tabindex="0" role="region" aria-label="Shop designs">
+<a href="/themes#ks-bootshop">{{phone theme-ks-bootshop-phone ""}}KS BootShop</a>
+<a href="/themes#hydrogen">{{phone theme-hydrogen-phone ""}}Hydrogen</a>
+<a href="/themes#shopco">{{phone theme-shopco-phone ""}}Shopco</a>
+<a href="/themes#maison">{{phone theme-maison-phone ""}}Maison</a>
+<a href="/themes#storeplate">{{phone theme-storeplate-phone ""}}Storeplate</a>
+</div></section>
+
+<section><div class="wrap">
+<h2>What you get, and what isn’t here yet</h2>
+<div class="ledger">
+<div><h3>Today</h3><ul>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg><span>A shop at your own {{domain}} address, or on a domain you own</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg><span>Cash on delivery, bank transfer or any other way you name</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg><span>Your own delivery charges, and free delivery above an amount you choose</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg><span>Order emails to your customer and to you</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg><span>Discount codes, gift cards and helpers with their own login</span></li></ul></div>
+<div class="no"><h3>Not yet</h3><ul>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg><span>Card, JazzCash or Easypaisa payments taken inside the checkout</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg><span>Booking couriers like TCS or Leopards from inside Shopyo</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg><span>Order updates sent by WhatsApp or SMS</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg><span>An app in the Play Store. Shopyo works in your phone’s browser</span></li></ul></div>
+</div></div></section>
+
+<section class="band"><div class="wrap faq-split"><div><h2>Before you ask</h2><p style="margin-top:16px"><a href="/help">Step-by-step help</a></p></div><div class="faq">
+<details><summary>What does it cost?</summary><p>Nothing today. There are no paid plans, and Shopyo takes no cut of your sales. <a href="/pricing">See what you might pay others for</a>.</p></details>
+<details><summary>Do I need a computer or a website of my own?</summary><p>No. You can open the shop and run it from your phone’s browser. The shop is the website.</p></details>
+<details><summary>How do I get my money?</summary><p>Straight from your customer. With cash on delivery, your rider or courier collects it. With bank transfer, it goes to your account. Shopyo never holds it.</p></details>
+<details><summary>I sell on Shopify or WooCommerce now. Can I move?</summary><p>Yes. Import a store, in Settings, brings your first 40 products with their photos. For more, download a product file (CSV) from Shopify or WooCommerce and import it under Products. Check your stock numbers afterwards.</p></details>
+<details><summary>Can I leave?</summary><p>Yes. Download your products, orders and customers as files whenever you like.</p></details>
+</div></div></section>
+{{end}}

@@ -9,6 +9,8 @@ export type RootDomain = {
 
 // Slugs that must never become a shop's subdomain: they're the platform's own hosts or look like them
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
+  'account',
+  'accounts',
   'admin',
   'api',
   'app',
@@ -33,6 +35,12 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'status',
   'stripe',
   'support',
+  'pay',
+  'payments',
+  'secure',
+  'security',
+  'shopyo',
+  'verify',
   'www',
 ])
 
@@ -40,6 +48,13 @@ const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
 // Can this slug be a hostname label (and isn't the platform's)?
 export const isSubdomainSlug = (slug: string) => LABEL.test(slug) && !RESERVED_SLUGS.has(slug)
+
+// The address a new shop starts with (provisioning.ts), until its owner picks one
+export const isStarterSlug = (slug: string) => /^shop-[0-9a-f]{8}([0-9a-f]{8})?$/.test(slug)
+
+// May an owner pick this one? Not too short, and not one that looks like a starter address
+export const isChoosableSlug = (slug: string) =>
+  slug.length >= 3 && slug.length <= 40 && isSubdomainSlug(slug) && !isStarterSlug(slug) && !slug.startsWith('xn--')
 
 /**
  * Reads ROOT_DOMAIN: "shopnex.app", "https://shopnex.app" or "localhost:4321". The protocol is the one written

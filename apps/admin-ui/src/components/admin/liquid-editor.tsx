@@ -34,7 +34,7 @@ const surface = EditorView.theme({
     border: 'none',
     borderRight: '1px solid var(--border)',
   },
-  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in oklch, var(--muted) 55%, transparent)' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in oklab, var(--muted) 55%, transparent)' },
 })
 
 export function LiquidEditor({ value, onChange, onSave, line, readOnly = false }: Props) {

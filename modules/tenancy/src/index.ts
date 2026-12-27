@@ -44,4 +44,12 @@ export { StaffError, type StaffErrorCode } from './staff'
 export * as platformService from './platform'
 export * as domainService from './domains'
 export { DomainError, challengeHost, type DomainErrorCode } from './domains'
-export { RESERVED_SLUGS, isSubdomainSlug, subdomainSlug, subdomainUrl, type RootDomain } from './subdomains'
+export {
+  RESERVED_SLUGS,
+  isChoosableSlug,
+  isStarterSlug,
+  isSubdomainSlug,
+  subdomainSlug,
+  subdomainUrl,
+  type RootDomain,
+} from './subdomains'

@@ -172,9 +172,12 @@ function Confirmation({
             <p className="whitespace-pre-wrap text-sm">
               {order.paymentInstructions || say('confirmation.contactYou', { total: money(order.totalCents) })}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {say('confirmation.reference', { name: orderName(order.orderNumber) })}
-            </p>
+            {/* Paid at the door: nothing to transfer, and the parcel doesn't wait for the money */}
+            {!/\b(cod|cash)\b|on delivery/i.test(order.paymentMethodName ?? '') && (
+              <p className="text-sm text-muted-foreground">
+                {say('confirmation.reference', { name: orderName(order.orderNumber) })}
+              </p>
+            )}
           </section>
         )}
 

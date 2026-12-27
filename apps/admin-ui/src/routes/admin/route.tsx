@@ -131,10 +131,14 @@ function AdminLayout() {
           user={{ name: session.user.name, email: session.user.email, image: session.user.image }}
         />
         <SidebarInset>
-          <header className="relative flex h-12 shrink-0 items-center gap-2 border-b px-4">
+          {/* On phones the actions get a second row, which scrolls sideways when there are many, so the page never does */}
+          <header className="relative flex h-12 shrink-0 items-center gap-2 border-b px-4 max-md:h-auto max-md:min-h-12 max-md:flex-wrap max-md:py-2">
             <SidebarTrigger className="-ml-1 md:hidden" />
             <div id={TITLE_SLOT} className="flex min-w-0 items-center gap-2" />
-            <div id={ACTIONS_SLOT} className="ml-auto flex items-center gap-2" />
+            <div
+              id={ACTIONS_SLOT}
+              className="ml-auto flex items-center gap-2 empty:hidden max-md:-mx-4 max-md:w-screen max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:*:shrink-0"
+            />
             <div
               id={SAVE_BAR_SLOT}
               className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center empty:hidden"

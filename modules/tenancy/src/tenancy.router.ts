@@ -2,11 +2,11 @@ import { ORPCError } from '@orpc/server'
 import { z } from 'zod'
 import { createProcedures, pagination } from '@shopnex/rpc'
 import { createApiToken, listApiTokens, revokeApiToken } from './api-tokens'
-import { isMultiTenant } from './config'
+import { ROOT_DOMAIN, isMultiTenant } from './config'
 import * as domainService from './domains'
 import * as platformService from './platform'
 import * as staffService from './staff'
-import { updateShop } from './shops'
+import { chooseAddress, updateShop } from './shops'
 import {
   apiTokenCreatedOutput,
   apiTokenInput,
@@ -43,6 +43,28 @@ export const shop = {
       const updated = await updateShop(context.shop.id, input)
       if (!updated) throw new ORPCError('NOT_FOUND')
       return { ...updated, storefrontUrlManaged: isMultiTenant }
+    }),
+
+  // Picks <slug>.ROOT_DOMAIN, once (chooseAddress says why)
+  chooseAddress: shopManager
+    .route({ method: 'POST', path: '/admin/shop/address' })
+    .output(z.object({ slug: z.string() }))
+    .input(z.object({ slug: z.string().trim().toLowerCase().max(63) }))
+    .handler(async ({ input, context }) => {
+      if (!isMultiTenant || !ROOT_DOMAIN)
+        throw new ORPCError('BAD_REQUEST', { message: 'This shop has its own address.' })
+      const result = await chooseAddress(context.shop.id, input.slug)
+      if (result === 'invalid')
+        throw new ORPCError('BAD_REQUEST', {
+          message: 'Use 3 to 40 letters, numbers or dashes. Some words are kept for Shopyo.',
+        })
+      if (result === 'taken')
+        throw new ORPCError('CONFLICT', {
+          message: 'Another shop has this address. Try adding your city or what you sell.',
+        })
+      if (result === 'already-chosen')
+        throw new ORPCError('BAD_REQUEST', { message: 'This shop already has its address.' })
+      return { slug: input.slug }
     }),
 }
 

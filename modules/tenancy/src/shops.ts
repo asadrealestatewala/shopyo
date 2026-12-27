@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { and, asc, count, eq, ilike, isNotNull, or, sql } from 'drizzle-orm'
 import { db, type Conn } from '@shopnex/db'
 import { DEFAULT_SHOP_ID, ROOT_DOMAIN, isMultiTenant } from './config'
-import { isSubdomainSlug, subdomainUrl } from './subdomains'
+import { isChoosableSlug, isStarterSlug, isSubdomainSlug, subdomainUrl } from './subdomains'
 import { canonicalLanguage } from '@shopnex/languages/contract'
 import { likePattern } from './platform'
 import { shopDomains, shopMembers } from './tenancy.schema'
@@ -90,6 +90,30 @@ export async function updateShop(
   if (Object.keys(values).length === 0) return getShopById(id)
   const [shop] = await db.update(shops).set(values).where(eq(shops.id, id)).returning()
   return withStorefrontUrl(shop ?? null)
+}
+
+/**
+ * The owner's one choice of address: <slug>.ROOT_DOMAIN. Only while the shop still has the random one it started with,
+ * since links already shared must keep working. The unique index decides when two shops want the same one.
+ */
+export async function chooseAddress(id: string, slug: string): Promise<'ok' | 'invalid' | 'taken' | 'already-chosen'> {
+  if (!isChoosableSlug(slug)) return 'invalid'
+  const [current] = await db.select({ slug: shops.slug }).from(shops).where(eq(shops.id, id))
+  if (!current || !isStarterSlug(current.slug)) return current?.slug === slug ? 'ok' : 'already-chosen'
+  const [holder] = await db.select({ id: shops.id }).from(shops).where(eq(shops.slug, slug))
+  if (holder) return 'taken'
+  try {
+    const [changed] = await db
+      .update(shops)
+      .set({ slug })
+      .where(and(eq(shops.id, id), eq(shops.slug, current.slug)))
+      .returning({ id: shops.id })
+    return changed ? 'ok' : 'already-chosen'
+  } catch (error) {
+    const [winner] = await db.select({ id: shops.id }).from(shops).where(eq(shops.slug, slug))
+    if (winner) return 'taken'
+    throw error
+  }
 }
 
 export async function getShopById(id: string) {

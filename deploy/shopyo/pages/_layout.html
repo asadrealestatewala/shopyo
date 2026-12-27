@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#0b7f4f">
+<link rel="canonical" href="{{origin}}{{path}}">
+<meta property="og:site_name" content="Shopyo">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{origin}}{{path}}">
+<meta property="og:image" content="{{origin}}/site/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{{robots}}<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/Baloo2-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/site.css?v={{version}}">
+<script src="/site/site.js?v={{version}}" defer></script>
+</head>
+<body class="{{body}}">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="/"><img src="/site/img/shopyo-logo.svg" alt="Shopyo home" width="150" height="42"></a>
+<nav class="links" id="menu" aria-label="Main">{{nav}}<a class="only-small" href="/admin/login">Log in</a></nav>
+<a class="login" href="/admin/login">Log in</a>
+{{open-small}}
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 8h16"/><path class="l2" d="M4 16h16"/></svg></button>
+</div></header>
+<main id="main">
+{{content}}
+</main>
+<footer><div class="wrap">
+<div class="foot-brand"><img src="/site/img/shopyo-logo-on-dark.svg" alt="Shopyo" width="132" height="37" loading="lazy"><p>Online shops for small sellers in Pakistan.</p></div>
+<nav aria-label="Shopyo"><a href="/features">Features</a><a href="/themes">Designs</a><a href="/pricing">Pricing</a></nav>
+<nav aria-label="Help"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/about">About</a></nav>
+<nav aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/admin/login">Log in</a></nav>
+<p class="copy">&copy; 2026 Shopyo</p>
+</div></footer>
+</body>
+</html>

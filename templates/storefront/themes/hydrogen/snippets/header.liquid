@@ -39,7 +39,7 @@
         {%- if settings.logo != blank -%}
           <img src="{{ settings.logo }}" alt="{{ shop.name }}" style="width: {{ settings.logo_width }}px" class="mx-auto block h-auto max-w-full lg:mx-0" />
         {%- else -%}
-          {{ shop.name }}
+          <span class="line-clamp-2 text-center leading-tight lg:text-left">{{ shop.name }}</span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' %}</h1>{% endif %}

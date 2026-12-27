@@ -22,17 +22,42 @@ www.{$DOMAIN} {
 
 {$DOMAIN} {
 	encode gzip
-	handle / {
-		root * /app/deploy/shopyo/site
-		rewrite * /home.html
+	# Our own pages, built by front-page.mjs when the container starts
+	@page path / /features /themes /pricing /help /about /contact /terms /privacy
+	handle @page {
+		root * /app/deploy/shopyo/site/out
+		try_files {path}.html /index.html
+		header Cache-Control "no-cache"
+		header X-Content-Type-Options nosniff
+		header X-Frame-Options SAMEORIGIN
+		header Referrer-Policy strict-origin-when-cross-origin
+		file_server
+	}
+	@slash path_regexp slash ^/(features|themes|pricing|help|about|contact|terms|privacy)/$
+	redir @slash /{re.slash.1} 308
+	@files path /sitemap.xml /robots.txt
+	handle @files {
+		root * /app/deploy/shopyo/site/out
 		file_server
 	}
 	handle_path /site/* {
 		root * /app/deploy/shopyo/site
+		header Cache-Control "public, max-age=86400"
 		file_server
 	}
+	@app path /admin /admin/* /_serverFn/* /api/* /checkout/* /unsubscribe /unsubscribe/* /assets/* /fonts/* /favicon.svg
+	handle @app {
+		reverse_proxy localhost:3001
+	}
+	# No shop lives at the bare domain, so anything else is a wrong link
 	handle {
-		import app
+		root * /app/deploy/shopyo/site/out
+		error 404
+	}
+	handle_errors 404 {
+		root * /app/deploy/shopyo/site/out
+		rewrite * /404.html
+		file_server
 	}
 }
 

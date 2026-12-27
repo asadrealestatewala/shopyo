@@ -201,3 +201,18 @@ describe('domains under the root', () => {
     )
   })
 })
+
+describe('choosing an address', () => {
+  test('once, while the shop has its starter address; bad, reserved and taken ones are refused', async () => {
+    const { chooseAddress } = await import('../src/shops')
+    const s = await fx.shop({ slug: 'shop-4f2a9c1e' })
+    const other = await fx.shop({ slug: 'sana-fashion' })
+    for (const slug of ['ab', 'admin', 'shopyo', '-x-', 'a_b', 'shop-0123abcd', 'xn--80ak6aa92e'])
+      assert.equal(await chooseAddress(s.id, slug), 'invalid', slug)
+    assert.equal(await chooseAddress(s.id, 'sana-fashion'), 'taken')
+    assert.equal(await chooseAddress(s.id, 'sana-lahore'), 'ok')
+    assert.equal((await tenancy.getShopById(s.id))?.slug, 'sana-lahore')
+    assert.equal(await chooseAddress(s.id, 'something-else'), 'already-chosen')
+    assert.equal(await chooseAddress(other.id, 'another-name'), 'already-chosen')
+  })
+})

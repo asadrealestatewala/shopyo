@@ -11,8 +11,8 @@ const DEFAULT_CURRENCY = 'USD'
 // Named like the single-store shop until the owner names it in /admin/welcome
 export const NEW_SHOP_NAME = 'My Shop'
 
-// A shop's slug is its subdomain and never changes, so it is a random handle ("shop-4f2a9c1e"), not made from the name
-// the owner may change. A clash is not expected; the unique index still decides if two sign-ups race.
+// A shop's slug is its subdomain. It starts as a random handle ("shop-4f2a9c1e"); the owner picks a real one once, when
+// naming the shop (chooseAddress in shops.ts), and it never changes after that. A clash is not expected; the unique index still decides if two sign-ups race.
 async function randomSlug(conn: Pick<typeof db, 'select'>) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const slug = `shop-${randomUUID().replaceAll('-', '').slice(0, 8)}`
@@ -33,7 +33,14 @@ export async function createShop(input: { ownerId: string; name: string; currenc
     const id = randomUUID()
     const [shop] = await tx
       .insert(shops)
-      .values({ id, name, slug: await randomSlug(tx), currency: input.currency ?? DEFAULT_CURRENCY })
+      .values({
+        id,
+        name,
+        slug: await randomSlug(tx),
+        currency: input.currency ?? DEFAULT_CURRENCY,
+        // Sellers here call before sending a cash on delivery parcel, and riders need the number too
+        checkoutPhone: 'required',
+      })
       .returning()
     await tx.insert(shopMembers).values({ id: randomUUID(), organizationId: id, userId: input.ownerId, role: 'owner' })
     await seedDefaultMenu(tx, id)

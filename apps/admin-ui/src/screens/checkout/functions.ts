@@ -36,6 +36,18 @@ const log = createLogger('checkout')
 
 const tokenValidator = (token: string) => token
 
+// Currencies used in one country (not USD or EUR)
+const CURRENCY_HOME: Record<string, string | undefined> = {
+  PKR: 'PK',
+  INR: 'IN',
+  BDT: 'BD',
+  LKR: 'LK',
+  NPR: 'NP',
+  AED: 'AE',
+  SAR: 'SA',
+  GBP: 'GB',
+}
+
 export const getCheckout = publicFn({ method: 'GET' })
   .validator(tokenValidator)
   .handler(async ({ data: token }) => {
@@ -84,8 +96,11 @@ export const getCheckout = publicFn({ method: 'GET' })
     // A shop that lists the countries it sells to offers only those (an empty list = every country)
     const listed = countryOptions.filter((c) => shop.shipToCountries.includes(c.value))
     const countries = listed.length ? listed : countryOptions
+    // The country the shop's money is from says more than the browser's language, which is often en-US everywhere
     const browserCountry = /^[a-z]{2,3}-([A-Z]{2})\b/.exec(accept)?.[1] ?? 'US'
-    const defaultCountry = countries.some((c) => c.value === browserCountry) ? browserCountry : countries[0]!.value
+    const defaultCountry =
+      [CURRENCY_HOME[shop.currency], browserCountry].find((code) => countries.some((c) => c.value === code)) ??
+      countries[0]!.value
     return {
       kind: 'checkout' as const,
       language,
