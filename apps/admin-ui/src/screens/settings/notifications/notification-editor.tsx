@@ -161,6 +161,11 @@ function Editor({ template }: { template: Template }) {
           </div>
         }
       />
+      {template.audience === 'customer' && !template.customized && (
+        <p className="text-sm text-muted-foreground">
+          {tr('Customers who shop in Urdu get this email in Urdu. If you change it, everyone gets your version.')}
+        </p>
+      )}
 
       <Card>
         <CardContent className="space-y-4">

@@ -10,9 +10,9 @@ import { isSuppressed, unsubscribeToken } from './abandoned-settings'
 import {
   appUrl,
   checkoutScope,
+  emailFor,
   renderEmail,
   shopScope,
-  sourceOf,
   templateRows,
   type CheckoutLine,
 } from './notifications'
@@ -131,13 +131,8 @@ async function queueOne(cartId: string, conn: Conn) {
         `${appUrl()}/unsubscribe/${unsubscribeToken(cart.shopId, cart.email)}`,
       ),
     }
-    const email = await renderEmail(
-      'abandoned_cart',
-      sourceOf('abandoned_cart', templates.get('abandoned_cart')),
-      sourceOf('layout', templates.get('layout')).body,
-      scope,
-      { fallback: true },
-    )
+    const { language, source, layout } = emailFor('abandoned_cart', templates, shop, cart.language)
+    const email = await renderEmail('abandoned_cart', source, layout, scope, { language, fallback: true })
     if (email.problem)
       log.warn({ notification: 'abandoned_cart', shopId: cart.shopId }, 'template problem: %s', email.problem.message)
     await tx

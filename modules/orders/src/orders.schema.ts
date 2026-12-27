@@ -116,8 +116,8 @@ export const orders = pgTable(
     billingAddress: jsonb('billing_address').$type<MailingAddress>(),
     // Payment method chosen at checkout, snapshotted (Shopify paymentGatewayNames + manual method details)
     paymentGateway: text('payment_gateway'),
-    // The language of the storefront when the order was placed (the shop's language for now; the customer's own once
-    // shops can have several). Null on orders from before this existed and on imported ones: it can't be rebuilt later.
+    // The language the customer shopped in: their emails and invoice use it. The shop's language on orders staff made and on
+    // those from before customers could choose. Null on imported orders and older ones: it can't be rebuilt later.
     languageCode: text('language_code'),
     paymentMethodName: text('payment_method_name'),
     paymentInstructions: text('payment_instructions'),

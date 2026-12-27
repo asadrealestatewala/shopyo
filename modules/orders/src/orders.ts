@@ -66,6 +66,8 @@ export type CreateOrderInput = {
   note?: string
   // Values for the shop's order custom fields (the cart's, from checkout); checked like the admin's
   customFields?: CustomFieldUpdates
+  // The language the customer shopped in (checkout passes the cart's); the shop's own when not given
+  language?: string | null
   // The channel the order is placed on (checkout passes the cart's); orders made by staff go to the Online Store
   channelId?: string
 }
@@ -466,7 +468,7 @@ export async function create(shopId: string, input: CreateOrderInput, conn: Conn
         email: customer.email,
         phone: input.phone ?? input.shippingAddress?.phone ?? null,
         currency: shop!.currency,
-        languageCode: shop!.language,
+        languageCode: input.language ?? shop!.language,
         subtotalCents,
         shippingCents,
         discountCents: totals.discountCents,

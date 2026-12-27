@@ -287,7 +287,7 @@ export const storefrontRouter = storefront.router({
       await accountService.requestLoginCode(
         shopId,
         input.email,
-        (to, code) => sendLoginCode(shopId, to, code, db),
+        (to, code) => sendLoginCode(shopId, to, code, db, languageOf(context)),
         db,
         {
           ip: clientIp(context.headers),

@@ -430,6 +430,7 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, r
         phone: shops.checkoutPhone,
         company: shops.checkoutCompany,
         address2: shops.checkoutAddress2,
+        language: shops.language,
       })
       .from(shops)
       .where(eq(shops.id, shopId))
@@ -495,6 +496,7 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, r
         phone: input.phone,
         shippingAddress: input.shippingAddress,
         note: input.note,
+        language: cart.language,
         items,
         shipping: rate && {
           title: rate.name,
@@ -508,7 +510,12 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, r
           name: method.name,
           ...(method.provider === 'manual' && method.transfer
             ? {
-                instructions: transferInstructions(method.transfer, method.instructions, returnUrl),
+                instructions: transferInstructions(
+                  method.transfer,
+                  method.instructions,
+                  returnUrl,
+                  cart.language ?? shop.language,
+                ),
                 transfer: { ...method.transfer, note: method.instructions },
               }
             : { instructions: method.instructions }),

@@ -67,9 +67,12 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 - The setup steps on the seller's Home tick themselves off from the shop's own data. A new shop never starts with a payment
   method or delivery charge the seller didn't choose.
 - Urdu is built in stages: the customers' shop, checkout and account pages have it, and most seller screens (`TRANSLATED`
-  in `apps/admin-ui/src/routes/admin/route.tsx`). The shop designer, Apps, Automations, developer settings, Platform, invoices and emails are English. A
+  in `apps/admin-ui/src/routes/admin/route.tsx`). The shop designer, Apps, Automations, developer settings, Platform, WhatsApp messages and Shopyo's own account emails are English. A
   seller adds it under Settings, Languages, and customers switch with one tap. Themes and checkout read right to left, so use
   logical classes (`ms-`, `pe-`, `start-`, `text-end`), never left/right, and put every new customer text in all five languages.
+- Order emails go out in the language the customer shopped in (`orders.languageCode`): English or Urdu, both in `modules/email/src/defaults.ts`. An
+  email the shop edited goes to everyone as written. The new-order email to the seller is in the shop's language. An invoice opens in the
+  order's language, with a button to switch.
 - Seller screens: write `tr('Sent to {email}', { email })` from `@/lib/tr` and add the Urdu to `lib/locales/ur.json`; a test fails if it is
   missing. The person picks the language in the user menu or on the log in page, per device. Names saved to the database stay English.
   API errors stay English in the API; the admin shows Urdu from `lib/locales/ur-errors.json` (`lib/server-errors.ts`), so add new ones there.

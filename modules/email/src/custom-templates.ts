@@ -4,7 +4,7 @@
 import { and, asc, count, eq } from 'drizzle-orm'
 import type { Conn } from '@shopnex/db'
 import { isSuppressed, unsubscribeToken } from './abandoned-settings'
-import { DEFAULTS } from './defaults'
+import { defaultsIn, emailLanguage, type EmailLanguage } from './defaults'
 import { send } from './email'
 import { EmailError } from './email.errors'
 import { SafeHtml, render, type LiquidProblem } from './liquid'
@@ -97,7 +97,7 @@ type CustomRendered = { subject: string; html: string; problem: LiquidProblem | 
  * Subject and full HTML (the body inside the shop's layout). A part that fails to render is empty and `problem` says what
  * failed; only the layout falls back to the built-in one, so a typo in it never stops an email.
  */
-async function renderCustom(source: TemplateInput, layout: string, scope: object): Promise<CustomRendered> {
+async function renderCustom(source: TemplateInput, layout: Layout, scope: object): Promise<CustomRendered> {
   let problem: LiquidProblem | null = null
   const part = async (template: string, extra: object, html: boolean) => {
     const result = await render(template, { ...scope, ...extra }, { html })
@@ -108,12 +108,19 @@ async function renderCustom(source: TemplateInput, layout: string, scope: object
   const subject = ((await part(source.subject, {}, false)) ?? '').replace(/\s+/g, ' ').trim()
   const body = (await part(source.body, {}, true)) ?? ''
   const extra = { subject, content_for_layout: new SafeHtml(body) }
-  const html = (await part(layout, extra, true)) ?? (await part(DEFAULTS.layout.body, extra, true)) ?? ''
+  const html =
+    (await part(layout.source, extra, true)) ?? (await part(defaultsIn(layout.language).layout.body, extra, true)) ?? ''
   return { subject, html, problem }
 }
 
-const layoutOf = async (shopId: string, conn: Conn) =>
-  sourceOf('layout', (await templateRows(conn, shopId, ['layout'])).get('layout')).body
+type Layout = { source: string; language: EmailLanguage }
+
+/** The layout in the shop's language: the shop wrote these emails itself, so there is one version for everyone */
+async function layoutOf(shop: { id: string; language: string }, conn: Conn): Promise<Layout> {
+  const language = emailLanguage(shop.language)
+  const templates = await templateRows(conn, shop.id, ['layout'])
+  return { source: sourceOf('layout', templates.get('layout'), language).body, language }
+}
 
 /** Renders unsaved Liquid with the shop's latest order as the event (or a sample one). Errors come back in `problem`. */
 export async function preview(shopId: string, input: TemplateInput, conn: Conn) {
@@ -126,7 +133,7 @@ export async function preview(shopId: string, input: TemplateInput, conn: Conn) 
     event,
     unsubscribe_url: `${appUrl()}/unsubscribe/preview`,
   }
-  return { ...(await renderCustom(input, await layoutOf(shopId, conn), scope)), sample }
+  return { ...(await renderCustom(input, await layoutOf(shop, conn), scope)), sample }
 }
 
 /** Sends the preview to `to` (the staff member asking) through the shop's email settings */
@@ -172,7 +179,7 @@ export async function sendTemplate(
     event: input.event,
     unsubscribe_url: `${appUrl()}/unsubscribe/${unsubscribeToken(shopId, input.to)}`,
   }
-  const email = await renderCustom(template, await layoutOf(shopId, conn), scope)
+  const email = await renderCustom(template, await layoutOf(shop, conn), scope)
   if (email.problem) return { status: 'invalid', message: email.problem.message }
   if (email.subject === '') return { status: 'invalid', message: 'The subject is empty once rendered' }
   await conn

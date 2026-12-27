@@ -5,7 +5,7 @@ import { withStorefrontUrl } from '@shopnex/tenancy'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { all, type Conn } from '@shopnex/db'
 import { getSettings as getAbandonedSettings, updateSettings as updateAbandonedSettings } from './abandoned-settings'
-import { DEFAULTS } from './defaults'
+import { defaultsIn, emailLanguage, type EmailLanguage } from './defaults'
 import { canSend, send } from './email'
 import { EmailError } from './email.errors'
 import { SafeHtml, checkLiquid, render, type LiquidProblem } from './liquid'
@@ -100,15 +100,15 @@ export type { OrderEvent, RefundInfo }
 
 // --- Liquid variables (snake_case, Shopify-like names) ---
 
-const countryName = (code: string) => {
+const countryName = (code: string, language: EmailLanguage) => {
   try {
-    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code
+    return new Intl.DisplayNames([language], { type: 'region' }).of(code) ?? code
   } catch {
     return code
   }
 }
 
-const addressScope = (a: MailingAddress | null) =>
+const addressScope = (a: MailingAddress | null, language: EmailLanguage) =>
   a && {
     name: [a.firstName, a.lastName].filter(Boolean).join(' '),
     first_name: a.firstName,
@@ -119,7 +119,7 @@ const addressScope = (a: MailingAddress | null) =>
     city: a.city,
     province: a.province,
     zip: a.zip,
-    country: countryName(a.countryCode),
+    country: countryName(a.countryCode, language),
     country_code: a.countryCode,
     phone: a.phone,
   }
@@ -164,8 +164,9 @@ export function shopScope(shop: Shop) {
   return { name: shop.name, url: shop.storefrontUrl, logo_url: shop.logo, currency: shop.currency }
 }
 
-function orderScope(order: OrderView, shopName: string) {
-  const name = order.customer?.name ?? addressScope(order.shippingAddress)?.name ?? ''
+function orderScope(order: OrderView, shopName: string, language: EmailLanguage) {
+  const shippingAddress = addressScope(order.shippingAddress, language)
+  const name = order.customer?.name ?? shippingAddress?.name ?? ''
   const [firstName, ...rest] = name.split(' ')
   const shipping = order.shippingLines[0]
   return {
@@ -223,8 +224,8 @@ function orderScope(order: OrderView, shopName: string) {
             : null,
         }
       : null,
-    shipping_address: addressScope(order.shippingAddress),
-    billing_address: addressScope(order.billingAddress),
+    shipping_address: shippingAddress,
+    billing_address: addressScope(order.billingAddress, language),
     customer: {
       name,
       first_name: firstName || null,
@@ -242,7 +243,7 @@ type RefundView = { amountCents: number; fullyRefunded: boolean; createdAt: Date
 // What the previews show for a refund email
 const SAMPLE_REFUND: RefundView = { amountCents: 2400, fullyRefunded: false, createdAt: new Date() }
 
-function scopeOf(shop: Shop, order: OrderView, refund: RefundView = SAMPLE_REFUND) {
+function scopeOf(shop: Shop, order: OrderView, language: EmailLanguage, refund: RefundView = SAMPLE_REFUND) {
   const fulfillment = order.fulfillments.at(-1)
   return {
     // Only refund_confirmation uses it
@@ -251,7 +252,7 @@ function scopeOf(shop: Shop, order: OrderView, refund: RefundView = SAMPLE_REFUN
     code: '482913',
     expires_in_minutes: LOGIN_CODE_MINUTES,
     shop: shopScope(shop),
-    order: orderScope(order, shop.name),
+    order: orderScope(order, shop.name, language),
     fulfillment: fulfillment && {
       tracking_company: fulfillment.trackingCompany,
       tracking_number: fulfillment.trackingNumber,
@@ -262,10 +263,30 @@ function scopeOf(shop: Shop, order: OrderView, refund: RefundView = SAMPLE_REFUN
 
 // --- templates ---
 
-export const sourceOf = (notification: Notification, row: EmailTemplate | undefined) => ({
-  subject: row?.subject ?? DEFAULTS[notification].subject,
-  body: row?.body ?? DEFAULTS[notification].body,
+const isCustomized = (row: EmailTemplate | undefined) => row?.subject != null || row?.body != null
+
+export const sourceOf = (notification: Notification, row: EmailTemplate | undefined, language: EmailLanguage) => ({
+  subject: row?.subject ?? defaultsIn(language)[notification].subject,
+  body: row?.body ?? defaultsIn(language)[notification].body,
 })
+
+/**
+ * What is sent to someone who shops in `reader`. Our own words come in their language. An email the shop edited goes to everyone as
+ * the shop wrote it, and a part it left alone stays in the shop's language, so one email never mixes two.
+ */
+export function emailFor(
+  notification: Exclude<Notification, 'layout'>,
+  templates: Map<Notification, EmailTemplate>,
+  shop: Pick<Shop, 'language'>,
+  reader: string | null,
+) {
+  const row = templates.get(notification)
+  const language = emailLanguage(isCustomized(row) ? shop.language : (reader ?? shop.language))
+  return { language, source: sourceOf(notification, row, language), layout: layoutFor(templates, language) }
+}
+
+const layoutFor = (templates: Map<Notification, EmailTemplate>, language: EmailLanguage) =>
+  sourceOf('layout', templates.get('layout'), language).body
 
 export async function templateRows(conn: Conn, shopId: string, notifications: Notification[]) {
   const rows = await conn
@@ -286,7 +307,7 @@ export async function renderEmail(
   source: { subject: string; body: string },
   layout: string,
   scope: object,
-  { fallback }: { fallback: boolean },
+  { language, fallback }: { language: EmailLanguage; fallback: boolean },
 ): Promise<Rendered & { problem: LiquidProblem | null }> {
   let problem: LiquidProblem | null = null
   const attempt = async (template: string, original: string, extra: object, html: boolean) => {
@@ -297,10 +318,16 @@ export async function renderEmail(
     const again = await render(original, { ...scope, ...extra }, { html })
     return again.ok ? again.output : ''
   }
-  const defaults = DEFAULTS[notification]
+  const defaults = defaultsIn(language)[notification]
   const subject = (await attempt(source.subject, defaults.subject, {}, false)).replace(/\s+/g, ' ').trim()
-  const body = await attempt(source.body, defaults.body, {}, true)
-  const html = await attempt(layout, DEFAULTS.layout.body, { subject, content_for_layout: new SafeHtml(body) }, true)
+  const rendered = await attempt(source.body, defaults.body, {}, true)
+  const plain = defaultsIn(language).layout.body
+  // Our Urdu layout reads right to left; inside a layout the shop wrote, our Urdu words still have to
+  const body =
+    language === 'ur' && layout !== plain && source.body === defaults.body
+      ? `<div lang="ur" dir="rtl" style="text-align:right;">${rendered}</div>`
+      : rendered
+  const html = await attempt(layout, plain, { subject, content_for_layout: new SafeHtml(body) }, true)
   return { subject, html, problem }
 }
 
@@ -375,21 +402,17 @@ export async function notify(
       ])
       if (!row) return
       const shop = await withStorefrontUrl(row, tx)
-      const scope = scopeOf(shop, order, refund)
-      const layout = sourceOf('layout', templates.get('layout')).body
       for (const notification of notifications) {
         if (notification === 'layout' || templates.get(notification)?.enabled === false) continue
         const to = await recipientsOf(tx, shopId, notification, order)
         if (to.length === 0) continue
-        const email = await renderEmail(
-          notification,
-          sourceOf(notification, templates.get(notification)),
-          layout,
-          scope,
-          {
-            fallback: true,
-          },
-        )
+        // The owners read the shop's language, the customer the one they shopped in
+        const reader = notification === 'staff_order' ? null : order.languageCode
+        const { language, source, layout } = emailFor(notification, templates, shop, reader)
+        const email = await renderEmail(notification, source, layout, scopeOf(shop, order, language, refund), {
+          language,
+          fallback: true,
+        })
         if (email.problem) log.warn({ notification, shopId }, 'template problem: %s', email.problem.message)
         await tx
           .insert(emailDeliveries)
@@ -415,9 +438,15 @@ export async function notify(
 
 /**
  * Emails a customer their sign-in code right away. Not queued: the code would sit in the outbox (visible to
- * staff) and a retry hours later is useless. Throws EMAIL_OFF when the shop doesn't send email.
+ * staff) and a retry hours later is useless. Throws EMAIL_OFF when the shop doesn't send email. `reader`: the language they shop in.
  */
-export async function sendLoginCode(shopId: string, to: string, code: string, conn: Conn) {
+export async function sendLoginCode(
+  shopId: string,
+  to: string,
+  code: string,
+  conn: Conn,
+  reader: string | null = null,
+) {
   const [row] = await conn.select().from(shops).where(eq(shops.id, shopId))
   if (!row) throw new EmailError('EMAIL_FAILED', 'Shop not found')
   const shop = await withStorefrontUrl(row)
@@ -425,20 +454,13 @@ export async function sendLoginCode(shopId: string, to: string, code: string, co
   if (templates.get('login_code')?.enabled === false)
     throw new EmailError('EMAIL_OFF', 'Customer sign-in is turned off')
   const scope = { shop: shopScope(shop), code, expires_in_minutes: LOGIN_CODE_MINUTES }
-  const email = await renderEmail(
-    'login_code',
-    sourceOf('login_code', templates.get('login_code')),
-    sourceOf('layout', templates.get('layout')).body,
-    scope,
-    { fallback: true },
-  )
+  const { language, source, layout } = emailFor('login_code', templates, shop, reader)
+  const email = await renderEmail('login_code', source, layout, scope, { language, fallback: true })
   const { sent } = await send(shopId, { to, subject: email.subject, html: email.html }, conn, { platform: true })
   if (!sent) throw new EmailError('EMAIL_OFF', 'This shop does not send email, so customers cannot sign in')
 }
 
 // --- Settings → Notifications ---
-
-const isCustomized = (row: EmailTemplate | undefined) => row?.subject != null || row?.body != null
 
 export async function list(shopId: string, conn: Conn) {
   const rows = await templateRows(
@@ -456,12 +478,19 @@ export async function list(shopId: string, conn: Conn) {
 
 const infoOf = (notification: Notification) => NOTIFICATION_INFO.find((n) => n.notification === notification)!
 
+/** The language a shop's own settings show and store its emails in */
+async function shopEmailLanguage(shopId: string, conn: Conn) {
+  const [shop] = await conn.select({ language: shops.language }).from(shops).where(eq(shops.id, shopId))
+  return emailLanguage(shop?.language)
+}
+
 export async function get(shopId: string, notification: Notification, conn: Conn) {
   const row = (await templateRows(conn, shopId, [notification])).get(notification)
+  const language = await shopEmailLanguage(shopId, conn)
   return {
     ...infoOf(notification),
-    ...sourceOf(notification, row),
-    defaults: DEFAULTS[notification],
+    ...sourceOf(notification, row, language),
+    defaults: defaultsIn(language)[notification],
     // Abandoned cart emails are switched in their own settings (off until the shop turns them on)
     enabled:
       notification === 'abandoned_cart' ? (await getAbandonedSettings(shopId, conn)).enabled : (row?.enabled ?? true),
@@ -497,8 +526,8 @@ export async function update(
   if (notification === 'abandoned_cart' && input.enabled !== undefined)
     await updateAbandonedSettings(shopId, { enabled: input.enabled }, conn)
   const values = {
-    subject: next.subject === DEFAULTS[notification].subject ? null : next.subject,
-    body: next.body === DEFAULTS[notification].body ? null : next.body,
+    subject: next.subject === current.defaults.subject ? null : next.subject,
+    body: next.body === current.defaults.body ? null : next.body,
     // The template row's switch isn't used by abandoned cart emails (see get)
     enabled: notification === 'layout' || notification === 'abandoned_cart' ? true : (input.enabled ?? current.enabled),
     updatedAt: new Date(),
@@ -511,8 +540,8 @@ export async function update(
 }
 
 /** Back to the built-in subject and body; on/off stays */
-export const revert = (shopId: string, notification: Notification, conn: Conn) =>
-  update(shopId, notification, { subject: DEFAULTS[notification].subject, body: DEFAULTS[notification].body }, conn)
+export const revert = async (shopId: string, notification: Notification, conn: Conn) =>
+  update(shopId, notification, defaultsIn(await shopEmailLanguage(shopId, conn))[notification], conn)
 
 // The shop's latest order (so the preview shows real products), or a made-up one for a new shop
 export async function previewOrder(shop: Shop, conn: Conn): Promise<{ order: OrderView; sample: boolean }> {
@@ -642,14 +671,15 @@ export async function preview(shopId: string, notification: Notification, input:
   const shop = await shopOf(shopId, conn)
   const { order, sample } = await previewOrder(shop, conn)
   const templates = await templateRows(conn, shopId, ['order_confirmation', 'layout'])
+  const language = emailLanguage(shop.language)
   const [target, source, layout] =
     notification === 'layout'
       ? ([
           'order_confirmation',
-          sourceOf('order_confirmation', templates.get('order_confirmation')),
+          sourceOf('order_confirmation', templates.get('order_confirmation'), language),
           input.body,
         ] as const)
-      : ([notification, input, sourceOf('layout', templates.get('layout')).body] as const)
+      : ([notification, input, layoutFor(templates, language)] as const)
   // The abandoned cart email previews with the same products as the order, as if they were still in a cart
   const checkout = checkoutScope(
     {
@@ -665,7 +695,13 @@ export async function preview(shopId: string, notification: Notification, input:
     },
     `${appUrl()}/unsubscribe/preview`,
   )
-  const email = await renderEmail(target, source, layout, { ...scopeOf(shop, order), ...checkout }, { fallback: false })
+  const email = await renderEmail(
+    target,
+    source,
+    layout,
+    { ...scopeOf(shop, order, language), ...checkout },
+    { language, fallback: false },
+  )
   return { ...email, sample }
 }
 
