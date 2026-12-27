@@ -6,6 +6,7 @@
   "outOfStock": "Algunos artículos están agotados. Actualiza tu carrito para continuar.",
   "discountGone": "Quita el código de descuento que ya no se aplica para continuar.",
   "notAccepting": "Esta tienda aún no acepta pedidos. Vuelve pronto.",
+  "shopUnavailable": "Esta tienda no acepta pedidos en este momento.",
   "orderSummary": "Resumen del pedido",
   "showSummary": "Mostrar resumen del pedido",
   "hideSummary": "Ocultar resumen del pedido",

@@ -6,6 +6,7 @@ import { after, before, beforeEach, describe, test } from 'node:test'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { ORPCError } from '@orpc/server'
+import { shops } from '@shopnex/core/schema'
 import * as fx from './fixtures'
 
 const { db, eq, sf, run, SHOP, MISSING } = fx
@@ -187,6 +188,21 @@ describe('the cart', () => {
       bad,
     )
     await assert.rejects(run(sf.cart!.linesRemove, { cartId: cart.id, lineIds: ['nope'] }), bad)
+  })
+
+  test('a paused or closed shop answers 503 on its routes, which a storefront can tell from “no shop here”', async () => {
+    const set = (patch: Partial<typeof shops.$inferInsert>) => db.update(shops).set(patch).where(eq(shops.id, SHOP))
+    try {
+      for (const patch of [{ pausedAt: new Date() }, { pausedAt: null, closedAt: new Date() }]) {
+        await set(patch)
+        await assert.rejects(
+          run(sf.cart!.get, { id: 'cart_nope' }),
+          (e: unknown) => e instanceof ORPCError && e.code === 'SERVICE_UNAVAILABLE' && e.status === 503,
+        )
+      }
+    } finally {
+      await set({ pausedAt: null, closedAt: null })
+    }
   })
 
   test('a cart that does not exist is NOT_FOUND (404 typed), on every route that takes one', async () => {

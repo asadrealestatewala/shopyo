@@ -6,6 +6,7 @@
   "outOfStock": "Some items are out of stock. Update your cart to continue.",
   "discountGone": "Remove the discount code that no longer applies to continue.",
   "notAccepting": "This store isn't accepting orders yet. Please check back soon.",
+  "shopUnavailable": "This shop isn't taking orders right now.",
   "orderSummary": "Order summary",
   "showSummary": "Show order summary",
   "hideSummary": "Hide order summary",

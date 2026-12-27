@@ -17,6 +17,7 @@ requireEmbeddedDatabase()
 await import('../src/router')
 const { appUninstalled } = await import('@shopnex/apps')
 const { orderCreditRefunded, orderEvent, orderFullyRefunded, orderService } = await import('@shopnex/orders')
+const { shopDeleted } = await import('@shopnex/tenancy')
 const { checkoutCredit } = await import('@shopnex/cart')
 const { eq } = await import('drizzle-orm')
 
@@ -53,6 +54,10 @@ describe('who listens', () => {
 
   test('orderEvent: email queues the order’s emails, gift cards issues the cards a paid order bought', () => {
     assert.deepEqual([...orderEvent.listeners].sort(), ['email.notifications', 'gift-cards.issue'])
+  })
+
+  test('shopDeleted: files removes the uploads', () => {
+    assert.deepEqual([...shopDeleted.listeners], ['files.uploads'])
   })
 
   test('checkoutCredit and orderCreditRefunded: gift cards spends a code at checkout and gets refunds back onto the card', () => {

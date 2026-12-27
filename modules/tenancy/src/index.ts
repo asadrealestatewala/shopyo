@@ -54,3 +54,16 @@ export {
   type RootDomain,
 } from './subdomains'
 export { platformEmailPage, type PlatformEmailPage } from './platform-mail-page'
+export {
+  KEEP_CLOSED_DAYS,
+  SHOP_STATUSES,
+  closeShop,
+  deletableAt,
+  deleteShop,
+  pauseShop,
+  reopenShop,
+  shopStatus,
+  type ShopStatus,
+} from './shop-status'
+export { ShopStatusError } from './tenancy.errors'
+export { shopDeleted } from './tenancy.hooks'

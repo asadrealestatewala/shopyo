@@ -44,6 +44,12 @@ export const localDisk: StorageProvider = {
   url: (key) => `${publicOrigin()}/api/files/${key}`,
 }
 
+/** Every local file of a shop, for when the shop is deleted. Its folder holds its uploads and nothing else. */
+export async function removeLocalFilesOf(shopId: string) {
+  if (!/^[A-Za-z0-9_-]+$/.test(shopId)) throw new Error(`Invalid shop id: ${shopId}`)
+  await rm(path.join(localRoot(), shopId), { recursive: true, force: true })
+}
+
 /** For the API's file route: null when there's no such local file */
 export async function readLocalFile(key: string) {
   if (!KEY_PATTERN.test(key)) return null

@@ -8,7 +8,7 @@ import { ACTIONS_SLOT, SAVE_BAR_SLOT, TITLE_SLOT, TopBarContext } from '@/compon
 import { SignOutButton } from '@/components/auth/sign-out-button'
 import { NavigationProgress } from '@/components/admin/navigation-progress'
 import { ShopnexBrand } from '@/components/admin/shopnex-logo'
-import { isShopManager } from '@/lib/admin-access'
+import { isClosedOut, isShopManager } from '@/lib/admin-access'
 import { adminContextQuery, installedAppsQuery } from '@/lib/admin-context'
 import {
   getListCounts,
@@ -19,6 +19,7 @@ import {
 } from '@/lib/list-counts'
 import { analyticsScript } from '@/lib/analytics'
 import { getAnalyticsConfig } from '@/lib/session.functions'
+import { ShopStatusBanner } from '@/screens/closed/shop-status-banner'
 import { CreateShopForm } from '@/screens/signup/create-shop-form'
 
 export const Route = createFileRoute('/admin')({
@@ -56,6 +57,11 @@ export const Route = createFileRoute('/admin')({
       const next = `${location.pathname}${location.searchStr}`
       throw redirect({ to: '/admin/login', search: { next } })
     }
+    if (location.pathname === '/admin/closed') {
+      if (!isClosedOut(access.tenant)) throw redirect({ to: '/admin' })
+      return { access }
+    }
+    if (isClosedOut(access.tenant)) throw redirect({ to: '/admin/closed' })
     // Only owners and admins see installed apps in the sidebar
     const canManageApps = isShopManager(access.tenant)
     // 'static': use what is cached (the sidebar and invalidations keep it fresh), like ensureQueryData did
@@ -87,7 +93,7 @@ export const Route = createFileRoute('/admin')({
 
 function AdminLayout() {
   const { access } = Route.useRouteContext()
-  useLoadOtherListCounts(isShopManager(access.tenant))
+  useLoadOtherListCounts(isShopManager(access.tenant) && !isClosedOut(access.tenant))
   // Decide from the page that is actually rendered (the router's matches, which is what <Outlet /> shows), never from
   // a location: `location` changes the moment a navigation starts and `resolvedLocation` is updated separately from the
   // matches, so either can disagree with the page on screen and wrap it in the wrong chrome (the welcome step inside
@@ -155,6 +161,7 @@ function AdminLayout() {
               </Button>
             )}
           </header>
+          <ShopStatusBanner shop={tenant.shop} superAdmin={tenant.superAdmin} />
           <div className="flex-1 p-4 md:p-6">
             <Outlet />
           </div>

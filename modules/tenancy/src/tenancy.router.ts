@@ -6,6 +6,7 @@ import { ROOT_DOMAIN, isMultiTenant } from './config'
 import * as domainService from './domains'
 import * as platformService from './platform'
 import * as staffService from './staff'
+import { SHOP_STATUSES, closeShop, deleteShop, pauseShop, reopenShop, shopStatus } from './shop-status'
 import { chooseAddress, updateShop } from './shops'
 import {
   apiTokenCreatedOutput,
@@ -211,7 +212,23 @@ const platformShopOutput = z.object({
   members: z.number().int(),
   orders: z.number().int(),
   ownerEmail: z.string().nullable(),
+  /** Its storefront, when it has an address */
+  url: z.string().nullable(),
+  status: z.enum(SHOP_STATUSES),
+  pausedAt: z.date().nullable(),
+  closedAt: z.date().nullable(),
+  /** What the shop's staff were told */
+  statusNote: z.string().nullable(),
+  /** Closed: when it may be deleted */
+  deletableAt: z.date().nullable(),
 })
+
+const shopId = z.object({ id: z.string() })
+const statusInput = shopId.extend({
+  /** Shown to the shop's staff */
+  note: z.string().trim().max(500).optional(),
+})
+const statusOutput = z.object({ status: z.enum(SHOP_STATUSES) })
 
 const platformUserOutput = z.object({
   id: z.string(),
@@ -223,7 +240,7 @@ const platformUserOutput = z.object({
   shops: z.number().int(),
 })
 
-// Every shop and user on this install (super admins). Read-only.
+// Every shop and user on this install, and whether each shop is open (super admins)
 export const platform = {
   overview: superAdminOnly
     .route({ method: 'GET', path: '/admin/platform' })
@@ -233,8 +250,38 @@ export const platform = {
   shops: superAdminOnly
     .route({ method: 'GET', path: '/admin/platform/shops' })
     .output(page(platformShopOutput))
-    .input(list)
+    .input(list.extend({ status: z.enum(SHOP_STATUSES).optional() }))
     .handler(({ input }) => platformService.listShops(input)),
+
+  // Customers can't see the shop or order; its staff can still work
+  pauseShop: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/shops/{id}/pause' })
+    .output(statusOutput)
+    .input(statusInput)
+    .handler(async ({ input }) => ({ status: shopStatus(await pauseShop(input.id, input.note ?? null)) })),
+
+  // Staff are kept out too. The data stays, so it can be reopened
+  closeShop: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/shops/{id}/close' })
+    .output(statusOutput)
+    .input(statusInput)
+    .handler(async ({ input }) => ({ status: shopStatus(await closeShop(input.id, input.note ?? null)) })),
+
+  reopenShop: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/shops/{id}/reopen' })
+    .output(statusOutput)
+    .input(shopId)
+    .handler(async ({ input }) => ({ status: shopStatus(await reopenShop(input.id)) })),
+
+  // For good. Only a shop that has been closed for KEEP_CLOSED_DAYS; `name` is its name, typed to confirm
+  deleteShop: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/shops/{id}/delete' })
+    .output(deletedOutput)
+    .input(shopId.extend({ name: z.string().max(200) }))
+    .handler(async ({ input }) => {
+      await deleteShop(input.id, input.name)
+      return { ok: true }
+    }),
 
   users: superAdminOnly
     .route({ method: 'GET', path: '/admin/platform/users' })

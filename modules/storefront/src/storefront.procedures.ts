@@ -59,6 +59,7 @@ function fromCart(error: CartError) {
     case 'PICKUP_POINT_REQUIRED':
     case 'CHECKOUT_FIELD_REQUIRED':
     case 'GIFT_CARD_NOT_APPLICABLE':
+    case 'SHOP_UNAVAILABLE':
       return badRequest(error)
   }
 }
@@ -120,6 +121,9 @@ export const storefront = implement(storefrontContract)
   .use(async ({ context, next }) => {
     const result = await resolveStorefrontShop(context.headers)
     if (!result.ok) {
+      // Paused or closed: storefronts tell this apart from an address with no shop by the code
+      if (result.reason === 'shop_unavailable')
+        throw new ORPCError('SERVICE_UNAVAILABLE', { message: 'This shop is not open right now' })
       throw result.reason === 'invalid_key'
         ? new ORPCError('UNAUTHORIZED', { message: 'Invalid or revoked publishable key' })
         : new ORPCError('NOT_FOUND', { message: 'Shop not found' })

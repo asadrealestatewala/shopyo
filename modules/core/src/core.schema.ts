@@ -79,6 +79,12 @@ export const shops = pgTable('shops', {
   // Settings -> General -> WhatsApp. The number customers chat with, digits only with the country code (923001234567).
   // Public: the storefront shows a WhatsApp button that opens a chat with it. null = no button.
   whatsappNumber: text('whatsapp_number'),
+  // Set by the platform's owner, never by the shop (tenancy's shop-status.ts). Paused: customers can't see the shop or order, its
+  // staff can still work. Closed: staff are kept out too, and it can be deleted after a waiting time. Both null = open.
+  pausedAt: timestamp('paused_at', { withTimezone: true }),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+  // Why, in words the shop's staff see
+  statusNote: text('status_note'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 

@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { DataTable, columnHelper } from '@/components/admin/data-table'
 import { useListParams } from '@/components/admin/list-params'
 import { PageHeader } from '@/components/admin/page-header'
@@ -9,13 +10,32 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/format'
 import { orpc, type Outputs } from '@/lib/orpc'
+import { ManageShopDialog, ShopStatusBadge } from './manage-shop-dialog'
 
 type PlatformShop = Outputs['admin']['platform']['shops']['items'][number]
 type PlatformUser = Outputs['admin']['platform']['users']['items'][number]
 
 const shopCol = columnHelper<PlatformShop>()
 const shopColumns = [
-  shopCol.accessor('name', { header: 'Shop' }),
+  shopCol.accessor('name', {
+    header: 'Shop',
+    // On phones the status column is off-screen, so it shows here too
+    cell: ({ row }) => (
+      <span className="inline-flex flex-wrap items-center gap-2">
+        {row.original.name}
+        {row.original.status !== 'open' && (
+          <span className="md:hidden">
+            <ShopStatusBadge status={row.original.status} />
+          </span>
+        )}
+      </span>
+    ),
+  }),
+  shopCol.accessor('status', {
+    header: 'Status',
+    cell: (c) => <ShopStatusBadge status={c.getValue()} />,
+    meta: { className: 'max-md:hidden' },
+  }),
   shopCol.accessor('slug', {
     header: 'Slug',
     cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
@@ -101,24 +121,49 @@ function Overview() {
   )
 }
 
+const STATUS_FILTERS = [
+  { value: '', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'paused', label: 'Paused' },
+  { value: 'closed', label: 'Closed' },
+] as const
+
 function ShopsTable() {
-  const { page, pageSize, search, range, setPage, setSearch } = useListParams()
+  const { page, pageSize, search, range, setPage, setSearch, filter, setFilter } = useListParams()
+  const status = STATUS_FILTERS.find((f) => f.value === filter('status'))?.value || undefined
+  const [managing, setManaging] = useState<PlatformShop | null>(null)
   const { data, error, isPending } = useQuery({
-    ...orpc.admin.platform.shops.queryOptions({ input: { ...range, search: search || undefined } }),
+    ...orpc.admin.platform.shops.queryOptions({ input: { ...range, search: search || undefined, status } }),
     placeholderData: keepPreviousData,
   })
   return (
     <div className="space-y-4">
-      <SearchInput value={search} onSearch={setSearch} placeholder="Search by name or slug" />
+      <SearchInput value={search} onSearch={setSearch} placeholder="Search by shop, address or owner’s email" />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show shops">
+        {STATUS_FILTERS.map((f) => (
+          <Button
+            key={f.label}
+            variant={(status ?? '') === f.value ? 'default' : 'outline'}
+            className="h-11 px-4"
+            aria-pressed={(status ?? '') === f.value}
+            onClick={() => setFilter('status', f.value)}
+          >
+            {f.label}
+          </Button>
+        ))}
+      </div>
       <DataTable
         columns={shopColumns}
         data={data?.items}
         getRowId={(s) => s.id}
         isPending={isPending}
         error={error}
-        empty={search ? `No shops match “${search}”.` : 'No shops yet.'}
+        empty={search ? `No shops match “${search}”.` : status ? `No ${status} shops.` : 'No shops yet.'}
         pagination={{ page, pageSize, total: data?.total, onPageChange: setPage }}
+        onRowClick={setManaging}
+        selectable={false}
       />
+      {managing && <ManageShopDialog key={managing.id} shop={managing} onClose={() => setManaging(null)} />}
     </div>
   )
 }

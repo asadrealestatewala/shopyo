@@ -470,6 +470,13 @@
       "when": 1798394489158,
       "tag": "0066_delivery_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798396427711,
+      "tag": "0067_shop_status",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@
 // app instance or a retry can't send it twice. A cart that was checked out meanwhile is never picked (its status
 // is no longer `active`), and the worker checks again right before sending.
 import { withStorefrontUrl } from '@shopnex/tenancy'
-import { and, asc, eq, gt, gte, inArray, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, gt, gte, inArray, isNull, lte, sql } from 'drizzle-orm'
 import { all, type Conn } from '@shopnex/db'
 import { isSuppressed, unsubscribeToken } from './abandoned-settings'
 import {
@@ -64,27 +64,31 @@ async function dueCarts(conn: Conn) {
   const carts = cartsTable
   const cartLines = cartLinesTable
   const emailDeliveries = emailDeliveriesTable
-  return conn
-    .select({ id: carts.id })
-    .from(carts)
-    .innerJoin(settings, and(eq(settings.shopId, carts.shopId), eq(settings.enabled, true)))
-    .innerJoin(emailSettings, and(eq(emailSettings.shopId, carts.shopId), eq(emailSettings.active, true)))
-    .where(
-      and(
-        eq(carts.status, 'active'),
-        sql`${carts.email} is not null`,
-        gt(carts.expiresAt, sql`now()`),
-        lte(carts.updatedAt, sql`now() - ${settings.delayMinutes} * interval '1 minute'`),
-        gte(
-          carts.updatedAt,
-          sql`now() - (${settings.delayMinutes} * interval '1 minute' + ${GRACE_MS} * interval '1 millisecond')`,
+  return (
+    conn
+      .select({ id: carts.id })
+      .from(carts)
+      // A paused or closed shop has nothing to go back to
+      .innerJoin(shops, and(eq(shops.id, carts.shopId), isNull(shops.pausedAt), isNull(shops.closedAt)))
+      .innerJoin(settings, and(eq(settings.shopId, carts.shopId), eq(settings.enabled, true)))
+      .innerJoin(emailSettings, and(eq(emailSettings.shopId, carts.shopId), eq(emailSettings.active, true)))
+      .where(
+        and(
+          eq(carts.status, 'active'),
+          sql`${carts.email} is not null`,
+          gt(carts.expiresAt, sql`now()`),
+          lte(carts.updatedAt, sql`now() - ${settings.delayMinutes} * interval '1 minute'`),
+          gte(
+            carts.updatedAt,
+            sql`now() - (${settings.delayMinutes} * interval '1 minute' + ${GRACE_MS} * interval '1 millisecond')`,
+          ),
+          sql`exists (select 1 from ${cartLines} where ${cartLines.cartId} = ${carts.id})`,
+          sql`not exists (select 1 from ${emailDeliveries} where ${emailDeliveries.cartId} = ${carts.id} and ${emailDeliveries.notification} = 'abandoned_cart')`,
         ),
-        sql`exists (select 1 from ${cartLines} where ${cartLines.cartId} = ${carts.id})`,
-        sql`not exists (select 1 from ${emailDeliveries} where ${emailDeliveries.cartId} = ${carts.id} and ${emailDeliveries.notification} = 'abandoned_cart')`,
-      ),
-    )
-    .orderBy(asc(carts.updatedAt))
-    .limit(BATCH)
+      )
+      .orderBy(asc(carts.updatedAt))
+      .limit(BATCH)
+  )
 }
 
 async function queueOne(cartId: string, conn: Conn) {

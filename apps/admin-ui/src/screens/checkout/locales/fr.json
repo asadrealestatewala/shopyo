@@ -6,6 +6,7 @@
   "outOfStock": "Certains articles sont en rupture de stock. Mettez à jour votre panier pour continuer.",
   "discountGone": "Retirez le code promo qui ne s'applique plus pour continuer.",
   "notAccepting": "Cette boutique n'accepte pas encore de commandes. Revenez bientôt.",
+  "shopUnavailable": "Cette boutique n'accepte pas de commandes pour le moment.",
   "orderSummary": "Récapitulatif de la commande",
   "showSummary": "Afficher le récapitulatif",
   "hideSummary": "Masquer le récapitulatif",

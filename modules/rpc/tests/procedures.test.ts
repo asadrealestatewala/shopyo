@@ -93,6 +93,23 @@ describe('before the app registers its resolvers', () => {
 describe('with resolvers', () => {
   before(() => configureRpc(resolvers))
 
+  test('a closed shop refuses its staff and its tokens; a super admin still gets in, and a paused shop works as before', async () => {
+    reset()
+    const route = procedures.scoped('read_orders').handler(() => 'in')
+    const closed = { ...shop, closedAt: new Date() } as Shop
+    signedIn = { session: { activeOrganizationId: 'shop-1' }, user: { id: 'u', email: 'u@example.test' } }
+    membership = { shop: closed, role: 'owner', superAdmin: false }
+    bearers = { sk_1: { shop: closed, token: token(['read_orders']) } }
+    await assert.rejects(run(procedures.admin.handler(() => 'in')), refused('FORBIDDEN', /closed/))
+    await assert.rejects(run(route), refused('FORBIDDEN', /closed/))
+    await assert.rejects(run(route, { authorization: 'Bearer sk_1' }), refused('FORBIDDEN', /closed/))
+    membership = { shop: closed, role: 'owner', superAdmin: true }
+    assert.equal(await run(route), 'in')
+    membership = { shop: { ...shop, pausedAt: new Date() } as Shop, role: 'owner', superAdmin: false }
+    assert.equal(await run(route), 'in')
+    reset()
+  })
+
   test('errors a module declares answer with their status and code, others pass through unchanged', async () => {
     const mapped = procedures.pub.handler(() => {
       throw new NoteError('DUPLICATE', 'already there')

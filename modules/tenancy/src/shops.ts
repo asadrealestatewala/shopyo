@@ -15,7 +15,10 @@ import { type Shop, shops } from '@shopnex/core/schema'
 // - Single mode: the saved Storefront URL, else STOREFRONT_URL (`pnpm dev` sets it to the bundled storefront).
 // `conn`: pass the transaction when called inside one. The multi mode reads the shop's domains, and a read on `db` inside
 // a transaction waits for it for ever on the embedded database (one connection)
-export async function withStorefrontUrl<T extends Shop | null>(shop: T, conn: Conn = db): Promise<T> {
+export async function withStorefrontUrl<T extends Pick<Shop, 'id' | 'slug' | 'storefrontUrl'> | null>(
+  shop: T,
+  conn: Conn = db,
+): Promise<T> {
   if (!shop) return shop
   if (!isMultiTenant) {
     if (shop.storefrontUrl) return shop
@@ -155,14 +158,16 @@ export async function getMembership(shopId: string, userId: string) {
   return member ?? null
 }
 
+// The oldest one, of a shop that isn't closed if there is any
 export async function getFirstMembership(userId: string) {
-  const [member] = await db
-    .select()
+  const [row] = await db
+    .select({ member: shopMembers })
     .from(shopMembers)
+    .innerJoin(shops, eq(shops.id, shopMembers.organizationId))
     .where(eq(shopMembers.userId, userId))
-    .orderBy(asc(shopMembers.createdAt))
+    .orderBy(sql`${shops.closedAt} is not null`, asc(shopMembers.createdAt))
     .limit(1)
-  return member ?? null
+  return row?.member ?? null
 }
 
 // First member of a shop becomes its owner

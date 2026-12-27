@@ -17,3 +17,12 @@ export const StaffError = defineError('StaffError', {
 })
 export type StaffError = InstanceType<typeof StaffError>
 export type StaffErrorCode = ErrorCode<typeof StaffError>
+
+// Pausing, closing and deleting a shop (shop-status.ts)
+export const ShopStatusError = defineError('ShopStatusError', {
+  SHOP_NOT_FOUND: 'NOT_FOUND',
+  SHOP_CLOSED: 'CONFLICT',
+  NOT_DELETABLE: 'CONFLICT',
+  NAME_MISMATCH: 'BAD_REQUEST',
+})
+export type ShopStatusError = InstanceType<typeof ShopStatusError>

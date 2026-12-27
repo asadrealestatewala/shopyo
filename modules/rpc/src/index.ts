@@ -103,9 +103,15 @@ export function createProcedures(mapError: ErrorMapper = () => undefined) {
     return next({ context: { session: found.session, user: found.user } })
   })
 
+  function refuseClosed(shop: Shop) {
+    if (shop.closedAt) throw new ORPCError('FORBIDDEN', { message: 'This shop is closed' })
+  }
+
   async function staffTenant(session: StaffSession) {
     const tenant = await resolvers().adminShop(session)
     if (!tenant) throw new ORPCError('FORBIDDEN', { message: 'Not a member of this shop' })
+    // The platform's owner still gets in, to look and to reopen it
+    if (!tenant.superAdmin) refuseClosed(tenant.shop)
     return tenant
   }
 
@@ -135,6 +141,7 @@ export function createProcedures(mapError: ErrorMapper = () => undefined) {
     if (bearer) {
       const resolved = await resolvers().token(bearer)
       if (!resolved) throw new ORPCError('UNAUTHORIZED', { message: 'Invalid or revoked API token' })
+      refuseClosed(resolved.shop)
       caller = { shop: resolved.shop, token: resolved.token, role: null, superAdmin: false, userId: null }
     } else {
       const session = await resolvers().session(context.headers)

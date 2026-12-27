@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { managerAccess } from '../src/lib/admin-access'
+import { isClosedOut, managerAccess } from '../src/lib/admin-access'
 
 const session = { user: { id: 'user-1' } }
 const tenant = (role: string, superAdmin = false) => ({ shop: { id: 'shop-1' }, role, superAdmin })
@@ -26,5 +26,19 @@ describe('managerAccess', () => {
         userId: 'user-1',
       })
     }
+  })
+
+  test('a closed shop keeps its owner out, but not a super admin', () => {
+    const closed = (superAdmin: boolean) => ({
+      shop: { id: 'shop-1', closedAt: new Date() },
+      role: 'owner',
+      superAdmin,
+    })
+    assert.equal(managerAccess({ session, tenant: closed(false) }).status, 'closed')
+    assert.equal(managerAccess({ session, tenant: closed(true) }).status, 'ok')
+    assert.deepEqual(
+      [isClosedOut(null), isClosedOut(tenant('owner')), isClosedOut(closed(false))],
+      [false, false, true],
+    )
   })
 })

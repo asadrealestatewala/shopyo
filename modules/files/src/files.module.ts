@@ -1,4 +1,5 @@
 import { defineModule } from '@shopnex/kit'
+import './files.hooks'
 import { files, storageBackends } from './files.schema'
 import { files as fileRoutes, storage as storageRoutes } from './files.router'
 

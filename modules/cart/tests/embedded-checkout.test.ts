@@ -12,6 +12,7 @@ import type { AddressInfo } from 'node:net'
 import { after, before, describe, test } from 'node:test'
 import type { PaymentSessionRequest } from '@shopnex/marketplace-sdk/payments'
 import { orders as ordersTable } from '@shopnex/orders/schema'
+import { shops } from '@shopnex/core/schema'
 
 // Set before the modules load: @shopnex/db picks its database when it is first imported
 process.env.DATABASE_URL = 'pglite:memory'
@@ -26,7 +27,7 @@ const { appService } = await import('@shopnex/apps')
 const { channelService } = await import('@shopnex/channels')
 const { productService } = await import('@shopnex/catalog')
 const { paymentService, paymentsAppService } = await import('@shopnex/payments')
-const { cartService, checkoutService } = await import('../src')
+const { CartError, cartService, checkoutService } = await import('../src')
 const { eq } = await import('drizzle-orm')
 
 const SHOP = 'default'
@@ -147,6 +148,38 @@ describe('checkout with a payments app on the embedded database', () => {
     assert.equal(sessions[0]!.body.returnUrl, RETURN_URL)
     // The URL apps see is this instance's, read before the transaction opened
     assert.equal(sessions[0]!.body.instance, 'http://localhost:3000')
+  })
+
+  test('a paused or closed shop takes no order, and the cart is still there once it reopens', async () => {
+    const token = await newCart()
+    const complete = () =>
+      checkoutService.complete(
+        SHOP,
+        token,
+        { email: 'buyer@example.com', name: 'Test Buyer', shippingAddress: ADDRESS, paymentMethodId: methodId },
+        { returnUrl: RETURN_URL },
+        db,
+      )
+    const set = (patch: Partial<typeof shops.$inferInsert>) => db.update(shops).set(patch).where(eq(shops.id, SHOP))
+    const before = await db.$count(ordersTable)
+    try {
+      for (const patch of [{ pausedAt: new Date() }, { pausedAt: null, closedAt: new Date() }]) {
+        await set(patch)
+        await assert.rejects(complete(), (e: unknown) => e instanceof CartError && e.code === 'SHOP_UNAVAILABLE')
+      }
+      assert.equal(await db.$count(ordersTable), before)
+    } finally {
+      await set({ pausedAt: null, closedAt: null })
+    }
+    const placed = await complete()
+    assert.equal(placed.alreadyCompleted, false)
+    // Asked again after the shop was paused: the order that exists is handed back, not refused
+    await set({ pausedAt: new Date() })
+    try {
+      assert.equal((await complete()).orderId, placed.orderId)
+    } finally {
+      await set({ pausedAt: null })
+    }
   })
 
   test('the database still answers afterwards', { timeout: 20_000 }, async () => {

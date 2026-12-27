@@ -120,7 +120,9 @@ describe('which shop an admin lands in', () => {
     await fx.member(s.id, u.id, 'owner')
     assert.equal(await tenancy.resolveAdminShop({ userId: stranger.id }), null)
     assert.equal(await tenancy.resolveAdminShop({ userId: stranger.id, activeShopId: s.id }), null)
-    assert.equal(await tenancy.resolveAdminShop({ userId: u.id, activeShopId: 'gone' }), null)
+    // Their session's shop was deleted: they land in the shop they are in
+    assert.equal((await tenancy.resolveAdminShop({ userId: u.id, activeShopId: 'gone' }))?.shop.id, s.id)
+    assert.equal(await tenancy.resolveAdminShop({ userId: stranger.id, activeShopId: 'gone' }), null)
   })
 
   test('a super admin can act in a shop they are not in, as its owner', async () => {

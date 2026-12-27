@@ -17,7 +17,7 @@ import { db, type Conn } from '@shopnex/db'
 import { giftCardService } from '@shopnex/gift-cards'
 import { discountService } from '@shopnex/pricing'
 import { languageService } from '@shopnex/languages'
-import { getShopById } from '@shopnex/tenancy'
+import { getShopById, shopStatus } from '@shopnex/tenancy'
 import { countryOptionsIn } from '@/lib/countries'
 import { checkoutBranding } from './branding'
 import { buyerIn, checkoutFieldNames } from './buyer-schema'
@@ -85,6 +85,8 @@ export const getCheckout = publicFn({ method: 'GET' })
           }
         : null
     }
+    if (shopStatus(shop) !== 'open')
+      return { kind: 'unavailable' as const, language, texts, shopName: shop.name, branding }
     const cart = await cartService.view(found, db)
     const [options, tax, offerReminder, addressSuggestions] = await Promise.all([
       checkoutService.options(found.shopId, cart.subtotalCents, db),
@@ -270,6 +272,8 @@ export const placeOrder = publicFn({ method: 'POST' })
         }
       if (error instanceof CartError && error.code === 'PICKUP_POINT_REQUIRED')
         return { error: say('pickup.choose'), values: { ...values, pickupPoint: '' } }
+      if (error instanceof CartError && error.code === 'SHOP_UNAVAILABLE')
+        return { error: say('shopUnavailable'), values }
       if (error instanceof OrderError || error instanceof CartError) return { error: error.message, values }
       return { error: unexpected('place the order', error), values }
     }
@@ -295,6 +299,8 @@ export const payNow = publicFn({ method: 'POST' })
   .handler(async ({ data: token }): Promise<{ redirectTo?: string; error?: string }> => {
     const cart = await cartService.findByToken(null, token, db)
     if (!cart?.orderId) return { error: 'This order is no longer available.' }
+    const shop = await getShopById(cart.shopId)
+    if (!shop || shopStatus(shop) !== 'open') return { error: 'This shop is not taking payments right now.' }
     try {
       const session = await paymentService.startPayment(
         cart.shopId,
