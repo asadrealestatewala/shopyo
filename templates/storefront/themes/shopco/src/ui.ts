@@ -44,9 +44,14 @@ if (announcement) {
 for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
   const track = carousel.querySelector<HTMLElement>('[data-carousel-track]')!
   const step = (direction: number) => {
+    // Right to left, the next card is on the left
+    const towardEnd = getComputedStyle(track).direction === 'rtl' ? -1 : 1
     const card = track.firstElementChild as HTMLElement | null
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0
-    track.scrollBy({ left: direction * ((card?.offsetWidth ?? track.clientWidth) + gap), behavior: 'smooth' })
+    track.scrollBy({
+      left: towardEnd * direction * ((card?.offsetWidth ?? track.clientWidth) + gap),
+      behavior: 'smooth',
+    })
   }
   carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => step(-1))
   carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => step(1))

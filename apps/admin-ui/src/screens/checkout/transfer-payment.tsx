@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router'
 import { CheckIcon, CopyIcon } from 'lucide-react'
 import { useState, useSyncExternalStore, type FormEvent } from 'react'
 import { whatsappLink } from '@shopnex/storefront-sdk/whatsapp'
+import { methodName } from './i18n'
 import { WhatsappIcon } from '@/components/admin/whatsapp-icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -77,12 +78,12 @@ export function TransferPayment({
       ) : (
         <>
           <h2 className="text-lg font-medium">
-            {say('transfer.title', { amount: due, method: order.paymentMethodName ?? '' })}
+            {say('transfer.title', { amount: due, method: methodName(say, order.paymentMethodName ?? '') })}
           </h2>
           <p className="text-sm text-muted-foreground">{say('transfer.intro')}</p>
           <dl className="divide-y rounded-lg border">
             {transfer.bankName && <Row label={say('transfer.bank')} value={transfer.bankName} />}
-            <Row label={say('transfer.number')} value={transfer.accountNumber} copy />
+            <Row label={say('transfer.number')} value={transfer.accountNumber} copy ltr />
             <Row label={say('transfer.name')} value={transfer.accountName} />
             <Row
               label={say('transfer.amount')}
@@ -100,7 +101,11 @@ export function TransferPayment({
               />
             </figure>
           )}
-          {transfer.note && <p className="text-sm whitespace-pre-wrap">{transfer.note}</p>}
+          {transfer.note && (
+            <p className="text-sm whitespace-pre-wrap">
+              <bdi>{transfer.note}</bdi>
+            </p>
+          )}
           <ReferenceForm token={token} current={reference} onSent={() => setEditing(false)} />
         </>
       )}
@@ -111,7 +116,7 @@ export function TransferPayment({
 /** Only digits (and a decimal point), ready to paste into a banking app's amount box */
 const plainAmount = (minor: number, currency: string) => formatMoney(minor, currency, 'en').replace(/[^0-9.]/g, '')
 
-function Row({ label, value, copy }: { label: string; value: string; copy?: boolean | string }) {
+function Row({ label, value, copy, ltr }: { label: string; value: string; copy?: boolean | string; ltr?: boolean }) {
   const { say } = useSay()
   const [copied, setCopied] = useState(false)
   async function onCopy() {
@@ -127,7 +132,10 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: bool
     <div className="flex min-h-14 items-center gap-2 px-3 py-2">
       <div className="min-w-0 flex-1">
         <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="font-medium break-words select-all">{value}</dd>
+        {/* Digits in groups would swap places in a right-to-left line, and customers type what they see */}
+        <dd className="font-medium break-words select-all">
+          <bdi dir={ltr ? 'ltr' : 'auto'}>{value}</bdi>
+        </dd>
       </div>
       {copy && (
         <Button
@@ -184,8 +192,9 @@ function ReferenceForm({ token, current, onSent }: { token: string; current: str
       </label>
       <Input
         id="payment-reference"
-        className="h-11"
+        className="h-11 rtl:text-right"
         name="reference"
+        dir="ltr"
         defaultValue={current ?? ''}
         maxLength={64}
         autoComplete="off"

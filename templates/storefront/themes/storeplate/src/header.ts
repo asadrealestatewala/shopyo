@@ -5,6 +5,7 @@ const overlay = document.querySelector('[data-menu-overlay]')
 
 function setOpen(open: boolean) {
   drawer?.classList.toggle('-translate-x-full', !open)
+  drawer?.classList.toggle('rtl:translate-x-full', !open)
   overlay?.classList.toggle('hidden', !open)
 }
 

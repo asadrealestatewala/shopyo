@@ -22,11 +22,11 @@ const STYLE = `<style>
 .sx-account .sx-error{padding:.75rem 1rem;border:1px solid #b91c1c;color:#b91c1c;border-radius:.375rem;margin:0 0 1rem}
 .sx-account .sx-note{opacity:.7;font-size:.9rem}
 .sx-account table{width:100%;border-collapse:collapse}
-.sx-account th,.sx-account td{text-align:left;padding:.65rem .5rem;border-bottom:1px solid rgba(128,128,128,.35);vertical-align:top}
-.sx-account td.sx-num,.sx-account th.sx-num{text-align:right;white-space:nowrap}
+.sx-account th,.sx-account td{text-align:start;padding:.65rem .5rem;border-bottom:1px solid rgba(128,128,128,.35);vertical-align:top}
+.sx-account td.sx-num,.sx-account th.sx-num{text-align:end;white-space:nowrap}
 .sx-account .sx-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
 .sx-account .sx-badge{display:inline-block;padding:.1rem .5rem;border:1px solid currentColor;border-radius:999px;font-size:.8rem;opacity:.8}
-.sx-account img{width:3rem;height:3rem;object-fit:cover;border-radius:.25rem;vertical-align:middle;margin-right:.75rem}
+.sx-account img{width:3rem;height:3rem;object-fit:cover;border-radius:.25rem;vertical-align:middle;margin-inline-end:.75rem}
 </style>`
 
 const button = (label: string, className = '') =>

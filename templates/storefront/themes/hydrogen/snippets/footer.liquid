@@ -3,6 +3,8 @@
   children each make a column, the others share "Quick links"), social links, and the copyright line. With the footer
   section's blocks (text, menu and social columns) those are the columns instead: {% render 'footer', blocks: section.blocks %}
 {%- endcomment -%}
+{%- assign quick_links = 'general.quick_links' | t -%}
+{%- assign shop_title = 'general.shop' | t -%}
 {%- assign copyright = settings.copyright | strip -%}
 {%- if copyright == blank -%}
   {%- capture copyright %}© {{ 'now' | date: '%Y' }}, {{ shop.name }}{% endcapture -%}
@@ -43,7 +45,7 @@
       {%- endfor -%}
     {%- endcapture -%}
     {%- if loose_links != blank %}
-      {% render 'footer-column', title: 'Quick links', links: loose_links %}
+      {% render 'footer-column', title: quick_links, links: loose_links %}
     {%- endif %}
   {%- else -%}
     {%- comment %} No footer menu yet: the catalog and its collections {% endcomment %}
@@ -51,7 +53,7 @@
       <a href="/products">{{ 'collection.all_products' | t }}</a>
       {%- for c in collections limit: 5 -%}<a href="{{ c.url }}">{{ c.title }}</a>{%- endfor -%}
     {%- endcapture -%}
-    {% render 'footer-column', title: 'Shop', links: links %}
+    {% render 'footer-column', title: shop_title, links: links %}
   {%- endif -%}
 
   {%- capture socials -%}

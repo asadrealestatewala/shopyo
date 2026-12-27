@@ -34,7 +34,13 @@
     "sort_featured": "En vedette",
     "sort_latest_arrivals": "Nouveautés",
     "sort_price_high_low": "Prix : décroissant",
-    "sort_price_low_high": "Prix : croissant"
+    "sort_price_low_high": "Prix : croissant",
+    "search_results": "Résultats de recherche pour « {{ terms }} »",
+    "count": {
+      "one": "{{ count }} produit",
+      "other": "{{ count }} produits"
+    },
+    "view_all": "Tout voir"
   },
   "error": {
     "back_to_the_store": "Retour à la boutique",
@@ -56,7 +62,9 @@
     "shop": "Boutique",
     "skip_to_content": "Aller au contenu",
     "toggle_menu": "Afficher ou masquer le menu",
-    "yes": "Oui"
+    "yes": "Oui",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "js": {
     "cart": {

@@ -101,17 +101,17 @@ export function TotalsBreakdown() {
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
       <dt className="text-muted-foreground">{say('subtotal')}</dt>
-      <dd className="text-right">{money(totals.subtotalCents)}</dd>
+      <dd className="text-end">{money(totals.subtotalCents)}</dd>
       {totals.discountCents > 0 && (
         <>
           <dt className="text-muted-foreground">
             {say('discount')} · {discountCode}
           </dt>
-          <dd className="text-right">−{money(totals.discountCents)}</dd>
+          <dd className="text-end">−{money(totals.discountCents)}</dd>
         </>
       )}
       <dt className="text-muted-foreground">{say('shipping')}</dt>
-      <dd className={shippingUnknown ? 'text-right text-muted-foreground' : 'text-right'}>
+      <dd className={shippingUnknown ? 'text-end text-muted-foreground' : 'text-end'}>
         {shippingUnknown ? say('enterAddress') : totals.shippingCents === 0 ? say('free') : money(totals.shippingCents)}
       </dd>
       {!totals.taxesIncluded &&
@@ -120,22 +120,22 @@ export function TotalsBreakdown() {
             <dt className="text-muted-foreground">
               {t.title} {t.ratePercent}%
             </dt>
-            <dd className="text-right">{money(t.amountCents)}</dd>
+            <dd className="text-end">{money(t.amountCents)}</dd>
           </Fragment>
         ))}
       <dt className="border-t pt-2 text-base font-semibold">{say('total')}</dt>
-      <dd className="border-t pt-2 text-right text-base font-semibold">{money(totals.totalCents)}</dd>
+      <dd className="border-t pt-2 text-end text-base font-semibold">{money(totals.totalCents)}</dd>
       {giftCard && creditCents > 0 && (
         <>
           <dt className="text-muted-foreground">{say('giftCard')}</dt>
-          <dd className="text-right">−{money(creditCents)}</dd>
+          <dd className="text-end">−{money(creditCents)}</dd>
           <dt className="font-semibold">{say('dueToday')}</dt>
-          <dd className="text-right font-semibold">{money(dueCents)}</dd>
+          <dd className="text-end font-semibold">{money(dueCents)}</dd>
         </>
       )}
       {totals.taxesIncluded &&
         totals.taxLines.map((t) => (
-          <dd key={t.title} className="col-span-2 text-right text-muted-foreground">
+          <dd key={t.title} className="col-span-2 text-end text-muted-foreground">
             {say('including', { amount: money(t.amountCents), title: t.title })}
           </dd>
         ))}

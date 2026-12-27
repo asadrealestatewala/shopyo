@@ -12,12 +12,14 @@ import de from './account-locales/de.json'
 import en from './account-locales/en.json'
 import es from './account-locales/es.json'
 import fr from './account-locales/fr.json'
+import ur from './account-locales/ur.json'
 
 const CORE: Record<string, Messages> = {
   en: flattenMessages(en),
   fr: flattenMessages(fr),
   de: flattenMessages(de),
   es: flattenMessages(es),
+  ur: flattenMessages(ur),
 }
 
 /** A key of account-locales/en.json */

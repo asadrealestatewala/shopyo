@@ -34,7 +34,7 @@
   {%- assign title = shop.name -%}
 {%- endif -%}
 <!doctype html>
-<html lang="{{ localization.language.iso_code }}">
+<html lang="{{ localization.language.iso_code }}" dir="{{ localization.language.direction }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,7 +61,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap{{ font_families | strip | replace: ' ', '' }}">
     {%- endif %}
+    {%- if localization.language.direction == 'rtl' %}
+    {{ 'vendor-bootstrap.rtl.min.css' | asset_url | stylesheet_tag }}
+    {%- else %}
     {{ 'vendor-bootstrap.min.css' | asset_url | stylesheet_tag }}
+    {%- endif %}
     {{ 'shopnex.css' | asset_url | stylesheet_tag }}
     <style>:root{ {{- theme_style -}} }</style>
     {%- if settings.custom_css != blank %}

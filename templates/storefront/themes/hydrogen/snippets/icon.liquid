@@ -30,7 +30,7 @@
     </svg>
   {%- else -%}
     <svg
-      class="{{ class }}"
+      class="{{ class }}{% if name contains 'arrow-' %} rtl-flip{% endif %}"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

@@ -3,6 +3,7 @@
 // Languages); each choice lives in a cookie and is what `localization.country` and `localization.language` answer in templates.
 // Prices stay in the shop's one currency: the country picks where an order ships to, not what it costs.
 import type { AstroCookies } from 'astro'
+import { languageDirection } from '@shopnex/storefront-sdk/i18n'
 
 export const COUNTRY_COOKIE = 'shopnex_country'
 export const LANGUAGE_COOKIE = 'shopnex_language'
@@ -57,7 +58,7 @@ type Choice = {
  * `localization` in templates:
  * - `available_countries` (`iso_code`, `name`, sorted by name; empty unless the shop lists two or more), `country` (the
  *   visitor's choice, else the first of the shop's) and `currency`;
- * - `available_languages` (`iso_code`, `name` in the language itself, the shop's own first; empty unless the shop publishes
+ * - `available_languages` (`iso_code`, `name` in the language itself, `direction` ltr or rtl, the shop's own first; empty unless the shop publishes
  *   another one) and `language` (the visitor's choice if the shop publishes it, else the shop's own).
  * A theme only checks `.size > 0` to know whether to draw a selector.
  */
@@ -68,7 +69,11 @@ export function localizationObject(choice: Choice, currency: string | null) {
   const country = countries.find((c) => c.iso_code === choice.country) ?? countries[0] ?? null
 
   const all = [choice.shopLanguage, ...choice.languages.filter((l) => l !== choice.shopLanguage)]
-  const languages = all.map((code) => ({ iso_code: code, name: languageName(code) }))
+  const languages = all.map((code) => ({
+    iso_code: code,
+    name: languageName(code),
+    direction: languageDirection(code),
+  }))
   const language = languages.find((l) => l.iso_code === choice.language) ?? languages[0]!
 
   return {

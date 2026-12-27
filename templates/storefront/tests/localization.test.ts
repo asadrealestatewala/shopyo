@@ -25,7 +25,7 @@ describe('localization: countries', () => {
 describe('localization: languages', () => {
   test('a shop that publishes none has its own language and nothing to choose', () => {
     const l = localizationObject(none, 'USD')
-    assert.deepEqual([l.available_languages, l.language], [[], { iso_code: 'en', name: 'English' }])
+    assert.deepEqual([l.available_languages, l.language], [[], { iso_code: 'en', name: 'English', direction: 'ltr' }])
   })
 
   test('with others: the shop’s own first, each named in itself; the visitor’s choice, else the shop’s own', () => {

@@ -49,8 +49,9 @@ export function LanguagesCard() {
       <CardHeader>
         <CardTitle>Languages</CardTitle>
         <CardDescription>
-          Your storefront is written in your own language. Add others, then translate products, collections and pages
-          into them from each one&apos;s page. Turn on the language selector in your theme so shoppers can choose.
+          Add a language and customers can switch to it from a button at the top of your shop. Buttons, the cart and the
+          checkout are already translated into Urdu, French, German and Spanish. Your own words, like product names and
+          pages, stay as you wrote them until you translate them.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

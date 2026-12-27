@@ -1,0 +1,88 @@
+{
+  "cart": {
+    "checkout": "آرڈر مکمل کریں",
+    "discount_code": "ڈسکاؤنٹ کوڈ",
+    "subtotal": "اشیاء کی رقم",
+    "taxes_and_shipping_are_calculated_at": "ٹیکس اور ڈیلیوری کا خرچ آرڈر مکمل کرتے وقت لگے گا۔"
+  },
+  "collection": {
+    "all_products": "تمام اشیاء",
+    "apply": "لگائیں",
+    "clear_all": "سب ہٹائیں",
+    "filter_availability": "دستیابی",
+    "filter_price": "قیمت",
+    "filter_product_type": "چیز کی قسم",
+    "filter_tag": "ٹیگ",
+    "filter_vendor": "برانڈ",
+    "filters": "فلٹر",
+    "first_page": "پہلا صفحہ",
+    "highest_price": "زیادہ سے زیادہ قیمت",
+    "in_stock": "اسٹاک میں ہے",
+    "lowest_price": "کم سے کم قیمت",
+    "next_page": "اگلا صفحہ",
+    "no_products_found": "کوئی چیز نہیں ملی",
+    "no_products_found_period": "کوئی چیز نہیں ملی۔",
+    "no_products_match_these_filters": "ان فلٹرز کے مطابق کوئی چیز نہیں ملی",
+    "price_from": "{{ amount }} سے",
+    "price_up_to": "{{ amount }} تک",
+    "search_for_something": "کچھ تلاش کریں",
+    "search_products": "اشیاء تلاش کریں",
+    "sort": "ترتیب",
+    "sort_alphabetical": "نام کے لحاظ سے",
+    "sort_by": "ترتیب",
+    "sort_featured": "نمایاں",
+    "sort_latest_arrivals": "نئی اشیاء",
+    "sort_price_high_low": "قیمت: زیادہ سے کم",
+    "sort_price_low_high": "قیمت: کم سے زیادہ",
+    "search_results": "“{{ terms }}” کے لیے تلاش کے نتائج"
+  },
+  "error": {
+    "continue_shopping": "خریداری جاری رکھیں",
+    "the_page_you_requested_does_not": "یہ صفحہ موجود نہیں ہے۔",
+    "not_found": "صفحہ نہیں ملا",
+    "page_not_found_404": "404 صفحہ نہیں ملا"
+  },
+  "general": {
+    "account": "اکاؤنٹ",
+    "cart": "کارٹ",
+    "close": "بند کریں",
+    "main_navigation": "مرکزی مینو",
+    "menu": "مینو",
+    "no": "نہیں",
+    "pagination": "صفحات",
+    "search": "تلاش",
+    "shop": "دکان",
+    "skip_to_content": "اصل مواد پر جائیں",
+    "yes": "ہاں",
+    "quick_links": "ضروری لنکس"
+  },
+  "js": {
+    "cart": {
+      "adding": "شامل ہو رہا ہے…",
+      "code_not_applicable": "کوڈ “{{ code }}” اس کارٹ پر نہیں لگ سکتا۔",
+      "continue_shopping": "خریداری جاری رکھیں",
+      "discount": "ڈسکاؤنٹ ({{ code }})",
+      "empty": "آپ نے ابھی کچھ شامل نہیں کیا۔ آئیے شروع کریں!",
+      "not_enough_stock": "اسٹاک میں اتنی تعداد نہیں ہے",
+      "one_fewer": "ایک کم کریں",
+      "one_more": "ایک اور شامل کریں",
+      "remove": "ہٹائیں"
+    },
+    "product": {
+      "add_to_cart": "کارٹ میں ڈالیں",
+      "sold_out": "ختم ہو گیا",
+      "unavailable": "دستیاب نہیں"
+    }
+  },
+  "product": {
+    "add_to_cart": "کارٹ میں ڈالیں",
+    "description": "تفصیل",
+    "details": "تفصیلات",
+    "from": "شروع قیمت",
+    "regular_price": "اصل قیمت",
+    "sale_price": "رعایتی قیمت",
+    "sold_out": "ختم ہو گیا",
+    "view_file": "فائل دیکھیں",
+    "you_may_also_like": "یہ بھی دیکھیں"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "cart": {
+    "proceed_to_checkout": "آرڈر مکمل کریں",
+    "shipping_and_taxes_are_calculated_at": "ڈیلیوری کا خرچ اور ٹیکس آرڈر مکمل کرتے وقت لگے گا۔",
+    "title": "آپ کا کارٹ",
+    "total": "کل رقم"
+  },
+  "collection": {
+    "all_products": "تمام اشیاء",
+    "apply": "لگائیں",
+    "clear_all": "سب ہٹائیں",
+    "clear_filters": "فلٹر ہٹائیں",
+    "filter_availability": "دستیابی",
+    "filter_price": "قیمت",
+    "filter_product_type": "چیز کی قسم",
+    "filter_tag": "ٹیگ",
+    "filter_vendor": "برانڈ",
+    "filters": "فلٹر",
+    "first_page": "پہلا صفحہ",
+    "highest_price": "زیادہ سے زیادہ قیمت",
+    "in_stock": "اسٹاک میں ہے",
+    "lowest_price": "کم سے کم قیمت",
+    "next_page": "اگلا صفحہ",
+    "no_products_found": "کوئی چیز نہیں ملی",
+    "no_products_found_period": "کوئی چیز نہیں ملی۔",
+    "no_products_match_these_filters": "ان فلٹرز کے مطابق کوئی چیز نہیں ملی",
+    "price_from": "{{ amount }} سے",
+    "price_up_to": "{{ amount }} تک",
+    "search_for_something": "کچھ تلاش کریں",
+    "search_products": "اشیاء تلاش کریں",
+    "see_all_products": "تمام اشیاء دیکھیں",
+    "sort_alphabetical": "نام کے لحاظ سے",
+    "sort_by_colon": "ترتیب:",
+    "sort_featured": "نمایاں",
+    "sort_latest_arrivals": "نئی اشیاء",
+    "sort_price_high_low": "قیمت: زیادہ سے کم",
+    "sort_price_low_high": "قیمت: کم سے زیادہ",
+    "search_results": "“{{ terms }}” کے لیے تلاش کے نتائج",
+    "count": {
+      "one": "{{ count }} چیز",
+      "other": "{{ count }} چیزیں"
+    },
+    "view_all": "سب دیکھیں"
+  },
+  "error": {
+    "back_to_the_store": "دکان پر واپس جائیں",
+    "error_404": "خرابی 404",
+    "page_not_found": "صفحہ نہیں ملا",
+    "the_page_youre_looking_for_doesnt": "جو صفحہ آپ ڈھونڈ رہے ہیں وہ موجود نہیں یا کہیں اور منتقل ہو گیا ہے۔"
+  },
+  "general": {
+    "account": "اکاؤنٹ",
+    "announcements": "اعلانات",
+    "breadcrumb": "آپ یہاں ہیں",
+    "close": "بند کریں",
+    "home": "ہوم",
+    "main_navigation": "مرکزی مینو",
+    "no": "نہیں",
+    "open_cart": "کارٹ کھولیں",
+    "pagination": "صفحات",
+    "search": "تلاش",
+    "shop": "دکان",
+    "skip_to_content": "اصل مواد پر جائیں",
+    "toggle_menu": "مینو کھولیں یا بند کریں",
+    "yes": "ہاں",
+    "previous": "پچھلا",
+    "next": "اگلا"
+  },
+  "js": {
+    "cart": {
+      "adding": "شامل ہو رہا ہے…",
+      "discount": "ڈسکاؤنٹ ({{ code }})",
+      "empty": "آپ کا کارٹ خالی ہے۔",
+      "not_enough_stock": "اسٹاک میں اتنی تعداد نہیں ہے",
+      "one_fewer": "ایک کم کریں",
+      "one_more": "ایک اور شامل کریں",
+      "remove": "ہٹائیں"
+    },
+    "product": {
+      "add_to_cart": "کارٹ میں ڈالیں",
+      "sold_out": "ختم ہو گیا",
+      "unavailable": "دستیاب نہیں"
+    }
+  },
+  "product": {
+    "add_to_cart": "کارٹ میں ڈالیں",
+    "choose_options": "سائز یا رنگ چنیں",
+    "from": "شروع قیمت",
+    "sale": "سیل",
+    "sku": "SKU:",
+    "sold_out": "ختم ہو گیا",
+    "type_colon": "قسم:",
+    "view_file": "فائل دیکھیں"
+  }
+}

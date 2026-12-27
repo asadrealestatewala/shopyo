@@ -34,7 +34,13 @@
     "sort_featured": "Featured",
     "sort_latest_arrivals": "Latest arrivals",
     "sort_price_high_low": "Price: High to low",
-    "sort_price_low_high": "Price: Low to high"
+    "sort_price_low_high": "Price: Low to high",
+    "search_results": "Search results for “{{ terms }}”",
+    "count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "view_all": "View all"
   },
   "error": {
     "back_to_the_store": "Back to the store",
@@ -56,7 +62,9 @@
     "shop": "Shop",
     "skip_to_content": "Skip to content",
     "toggle_menu": "Toggle menu",
-    "yes": "Yes"
+    "yes": "Yes",
+    "previous": "Previous",
+    "next": "Next"
   },
   "js": {
     "cart": {

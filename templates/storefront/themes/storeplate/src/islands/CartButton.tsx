@@ -18,7 +18,7 @@ export default function CartButton() {
     >
       <BsCart3 />
       {quantity > 0 && (
-        <span className="absolute -top-1 -right-3 flex h-5 w-5 items-center justify-center rounded-full bg-black p-1 text-xs text-white md:-top-2 md:-right-4">
+        <span className="absolute -top-1 -end-3 flex h-5 w-5 items-center justify-center rounded-full bg-black p-1 text-xs text-white md:-top-2 md:-end-4">
           {quantity}
         </span>
       )}

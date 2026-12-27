@@ -1,8 +1,8 @@
-// For the storefront language picker: "Français (fr)", each language named in itself so people find their own.
-// Left-to-right languages only: themes aren't laid out for right-to-left yet. Any valid tag can still be set through
-// the API.
+// For the storefront language picker, each language named in English and in itself, so sellers and customers both find theirs.
+// Urdu is second: most shops here sell to people who read it. Any valid tag can still be set through the API.
 const CODES = [
   'en',
+  'ur',
   'fr',
   'de',
   'es',
@@ -32,9 +32,13 @@ const CODES = [
   'hi',
 ]
 
+const english = new Intl.DisplayNames(['en'], { type: 'language' })
+
+/** Named in English and in itself: Urdu (اردو) */
 const label = (code: string) => {
-  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
-  return `${name.charAt(0).toLocaleUpperCase(code)}${name.slice(1)} (${code})`
+  const name = english.of(code) ?? code
+  const own = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
+  return own === name ? name : `${name} (${own})`
 }
 
 /** The options for the picker, with the shop's current language included even when it isn't in the list */

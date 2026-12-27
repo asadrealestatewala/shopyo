@@ -1,10 +1,13 @@
 {%- comment -%} /products and /collections/{handle}: collections on the side, sort options, the grid, next page {%- endcomment -%}
 {%- assign heading = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign heading = 'collection.all_products' | t -%}
+{%- endif -%}
 {%- if search.performed -%}
   {%- if search.terms == blank -%}
-    {%- assign heading = 'Search' -%}
+    {%- assign heading = 'general.search' | t -%}
   {%- else -%}
-    {%- assign heading = 'Search results for “' | append: search.terms | append: '”' -%}
+    {%- assign heading = 'collection.search_results' | t: terms: search.terms -%}
   {%- endif -%}
 {%- endif -%}
 {%- assign description = collection.description | strip_html | strip -%}
@@ -44,7 +47,7 @@
           <div>
             <h1 class="h2">{{ heading }}</h1>
             {%- if description != blank %}
-              <p class="mt-2 max-w-2xl text-text-light">{{ description }}</p>
+              <p class="mt-2 max-w-2xl text-text-light"><bdi>{{ description }}</bdi></p>
             {%- endif %}
           </div>
           <details class="relative z-20">
@@ -54,7 +57,7 @@
                 <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               </svg>
             </summary>
-            <ul class="absolute right-0 mt-2 w-56 rounded-md bg-body p-2 shadow">
+            <ul class="absolute end-0 mt-2 w-56 rounded-md bg-body p-2 shadow">
               {%- for option in collection.sort_options %}
                 <li>
                   <a

@@ -43,13 +43,20 @@
     "sort_price_high_low": "Precio: de mayor a menor",
     "sort_price_low_high": "Precio: de menor a mayor",
     "the_archive": "El archivo",
-    "the_whole_archive": "Todo el archivo →"
+    "the_whole_archive": "Todo el archivo →",
+    "search_results": "Resultados de búsqueda de “{{ terms }}”",
+    "count": {
+      "one": "{{ count }} pieza",
+      "other": "{{ count }} piezas"
+    },
+    "see_all": "Ver todo"
   },
   "error": {
     "back_to_the_house": "Volver a la casa",
     "error_404": "Error 404",
     "not_in_the_archive": "No está en el archivo",
-    "the_page_youre_looking_for_doesnt": "La página que buscas no existe o se ha movido."
+    "the_page_youre_looking_for_doesnt": "La página que buscas no existe o se ha movido.",
+    "not_found": "No encontrado"
   },
   "general": {
     "account": "Cuenta",
@@ -60,7 +67,8 @@
     "main_navigation": "Principal",
     "no": "No",
     "search": "Buscar",
-    "yes": "Sí"
+    "yes": "Sí",
+    "close": "Cerrar"
   },
   "js": {
     "cart": {

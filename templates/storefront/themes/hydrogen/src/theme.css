@@ -165,7 +165,7 @@ html {
 }
 @keyframes slideIn {
   from {
-    transform: translateX(24px);
+    transform: translateX(calc(24px * var(--toward-end, 1)));
     opacity: 0.4;
   }
   to {
@@ -207,7 +207,7 @@ html {
   text-underline-offset: 3px;
 }
 .rte :is(ul, ol) {
-  padding-left: 1.4em;
+  padding-inline-start: 1.4em;
 }
 .rte ul {
   list-style: disc;
@@ -216,8 +216,8 @@ html {
   list-style: decimal;
 }
 .rte blockquote {
-  border-left: 2px solid currentColor;
-  padding-left: 1em;
+  border-inline-start: 2px solid currentColor;
+  padding-inline-start: 1em;
 }
 .rte img {
   max-width: 100%;

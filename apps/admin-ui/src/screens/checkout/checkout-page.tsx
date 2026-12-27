@@ -11,6 +11,7 @@ import type { CheckoutBranding } from './branding'
 import { CheckoutForm } from './checkout-form'
 import { CodeForm } from './code-form'
 import { OffsitePayment } from './offsite-payment'
+import { methodName } from './i18n'
 import { SayProvider, useSay } from './say-context'
 import { TransferPayment } from './transfer-payment'
 import { SummaryToggle, TotalsBreakdown, TotalsProvider } from './totals'
@@ -194,11 +195,13 @@ function Confirmation({
           <section className="space-y-2 rounded-lg border p-4">
             <h2 className="font-medium">
               {order.paymentMethodName
-                ? say('confirmation.paymentMethod', { method: order.paymentMethodName })
+                ? say('confirmation.paymentMethod', { method: methodName(say, order.paymentMethodName) })
                 : say('confirmation.payment')}
             </h2>
             <p className="whitespace-pre-wrap text-sm">
-              {order.paymentInstructions || say('confirmation.contactYou', { total: money(order.totalCents) })}
+              <bdi>
+                {order.paymentInstructions || say('confirmation.contactYou', { total: money(order.totalCents) })}
+              </bdi>
             </p>
             {/* Paid at the door: nothing to transfer, and the parcel doesn't wait for the money */}
             {!/\b(cod|cash)\b|on delivery/i.test(order.paymentMethodName ?? '') && (
@@ -222,35 +225,35 @@ function Confirmation({
           />
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 border-t pt-3 text-sm tabular-nums">
             <dt className="text-muted-foreground">{say('subtotal')}</dt>
-            <dd className="text-right">{money(order.subtotalCents)}</dd>
+            <dd className="text-end">{money(order.subtotalCents)}</dd>
             {order.discountCents > 0 && (
               <>
                 <dt className="text-muted-foreground">
                   {say('discount')}
                   {order.discountCodes.length ? ` · ${order.discountCodes.join(', ')}` : ''}
                 </dt>
-                <dd className="text-right">−{money(order.discountCents)}</dd>
+                <dd className="text-end">−{money(order.discountCents)}</dd>
               </>
             )}
             <dt className="text-muted-foreground">
               {say('shipping')}
               {order.shippingLines[0] ? ` · ${order.shippingLines[0].title}` : ''}
             </dt>
-            <dd className="text-right">{order.shippingCents === 0 ? say('free') : money(order.shippingCents)}</dd>
+            <dd className="text-end">{order.shippingCents === 0 ? say('free') : money(order.shippingCents)}</dd>
             {!order.taxesIncluded &&
               order.taxLines.map((t) => (
                 <Fragment key={t.title}>
                   <dt className="text-muted-foreground">
                     {t.title} {t.ratePercent}%
                   </dt>
-                  <dd className="text-right">{money(t.amountCents)}</dd>
+                  <dd className="text-end">{money(t.amountCents)}</dd>
                 </Fragment>
               ))}
             <dt className="font-semibold">{say('total')}</dt>
-            <dd className="text-right font-semibold">{money(order.totalCents)}</dd>
+            <dd className="text-end font-semibold">{money(order.totalCents)}</dd>
             {order.taxesIncluded &&
               order.taxLines.map((t) => (
-                <dd key={t.title} className="col-span-2 text-right text-muted-foreground">
+                <dd key={t.title} className="col-span-2 text-end text-muted-foreground">
                   {say('including', { amount: money(t.amountCents), title: t.title })}
                 </dd>
               ))}
@@ -266,7 +269,7 @@ function Confirmation({
           order.shippingAddress && (
             <section className="space-y-2">
               <h2 className="font-medium">{say('confirmation.shippingTo')}</h2>
-              <AddressLines address={order.shippingAddress} />
+              <AddressLines address={order.shippingAddress} language={language} />
             </section>
           )
         )}
@@ -351,12 +354,14 @@ function LineList({
               className="size-14 shrink-0 rounded-md border bg-muted bg-cover bg-center"
               style={l.imageUrl ? { backgroundImage: `url(${JSON.stringify(l.imageUrl)})` } : undefined}
             />
-            <span className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-foreground text-[11px] text-background tabular-nums">
+            <span className="absolute -top-2 -end-2 flex size-5 items-center justify-center rounded-full bg-foreground text-[11px] text-background tabular-nums">
               {l.quantity}
             </span>
           </div>
           <div className="min-w-0 flex-1 text-sm">
-            <div className="font-medium">{l.title}</div>
+            <div className="font-medium">
+              <bdi>{l.title}</bdi>
+            </div>
             {l.detail && <div className="text-muted-foreground">{l.detail}</div>}
             {l.warning && <div className="text-destructive">{l.warning}</div>}
           </div>

@@ -40,7 +40,7 @@
                           draggable="false"
                         />
                         <span
-                          class="pointer-events-none absolute top-3 right-3 rounded-full bg-white/70 p-1.5 opacity-0 shadow-md transition group-hover:opacity-100"
+                          class="pointer-events-none absolute top-3 end-3 rounded-full bg-white/70 p-1.5 opacity-0 shadow-md transition group-hover:opacity-100"
                           data-zoom-icon
                         >
                           {%- render 'icon-zoom' -%}
@@ -62,7 +62,7 @@
                   type="button"
                   data-gallery-prev
                   aria-label="{{ 'product.previous_image' | t }}"
-                  class="absolute left-4 rounded-md bg-body p-4 shadow-sm"
+                  class="absolute start-4 rounded-md bg-body p-4 shadow-sm"
                 >
                   {% render 'icon-arrow-left' %}
                 </button>
@@ -70,7 +70,7 @@
                   type="button"
                   data-gallery-next
                   aria-label="{{ 'product.next_image' | t }}"
-                  class="absolute right-4 rounded-md bg-body p-4 shadow-sm"
+                  class="absolute end-4 rounded-md bg-body p-4 shadow-sm"
                 >
                   {% render 'icon-arrow-right' %}
                 </button>
@@ -99,7 +99,7 @@
         {%- endif %}
       </div>
 
-      <div class="col-10 py-6 md:col-8 md:ml-7 lg:col-5 lg:py-0">
+      <div class="col-10 py-6 md:col-8 md:ms-7 lg:col-5 lg:py-0">
         {%- if product.vendor != blank %}
           <p class="mb-2 text-sm tracking-wide text-text-light uppercase">{{ product.vendor }}</p>
         {%- endif %}

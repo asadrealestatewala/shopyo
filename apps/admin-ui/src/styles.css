@@ -277,6 +277,26 @@
   background: color-mix(in oklab, var(--muted) 40%, transparent);
 }
 
+/* The checkout in Urdu: read in Nastaliq, whose lines are tall. The file is asked for only when a page shows Urdu letters */
+@font-face {
+  font-family: 'Shopyo Nastaliq';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/noto-nastaliq-urdu.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+[data-checkout]:lang(ur),
+[data-checkout]:lang(ur) * {
+  font-family: 'Shopyo Nastaliq', var(--font-sans);
+  line-height: 2;
+  letter-spacing: normal;
+}
+[data-checkout]:dir(rtl) input:is([type='tel'], [type='email']) {
+  direction: ltr;
+  text-align: right;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

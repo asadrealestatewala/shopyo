@@ -123,7 +123,7 @@
       "info": "A picker in the header for the languages you publish (Settings → Languages). Shown only when you publish one besides your own.",
       "group": "Header",
       "type": "checkbox",
-      "default": false
+      "default": true
     },
     {
       "id": "newsletter_heading",

@@ -1,4 +1,4 @@
-// The checkout's text in the buyer's language. Locale files (locales/en.json is the source, fr/de/es translate it) in the
+// The checkout's text in the buyer's language. Locale files (locales/en.json is the source, fr/de/es/ur translate it) in the
 // format themes use (see @shopnex/storefront-sdk/i18n); a key a language has no text for reads in English.
 import {
   flattenMessages,
@@ -11,12 +11,14 @@ import de from './locales/de.json'
 import en from './locales/en.json'
 import es from './locales/es.json'
 import fr from './locales/fr.json'
+import ur from './locales/ur.json'
 
 const CATALOG: Record<string, Messages> = {
   en: flattenMessages(en),
   fr: flattenMessages(fr),
   de: flattenMessages(de),
   es: flattenMessages(es),
+  ur: flattenMessages(ur),
 }
 
 /** A key of locales/en.json */
@@ -76,4 +78,14 @@ export function checkoutLanguage(opts: {
     if (found) return found
   }
   return opts.shopLanguage
+}
+
+/**
+ * A payment method's name for the buyer. Sellers name their own, so it is shown as written, except the two names Shopyo
+ * suggests: those are said in the buyer's language.
+ */
+export function methodName(say: Say, name: string) {
+  if (name === 'Cash on delivery') return say('method.cashOnDelivery')
+  if (name === 'Bank transfer') return say('method.bankTransfer')
+  return name
 }

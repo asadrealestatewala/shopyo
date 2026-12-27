@@ -67,11 +67,11 @@
           {%- if has_compare %}{{ variant.compare_at_price | money }}{% endif -%}
         </s>
         <span data-saving class="badge-sale lg {% unless has_compare %}hidden{% endunless %}">
-          {%- if has_compare %}-{{ saving }}%{% endif -%}
+          {%- if has_compare %}<bdi dir="ltr">-{{ saving }}%</bdi>{% endif -%}
         </span>
       </span>
       {%- if excerpt != blank %}
-        <p class="m-0 text-[14px] leading-[20px] text-soft md:text-[16px] md:leading-[22px]">{{ excerpt }}</p>
+        <p class="m-0 text-[14px] leading-[20px] text-soft md:text-[16px] md:leading-[22px]"><bdi>{{ excerpt }}</bdi></p>
       {%- endif %}
 
       {%- for option in product.options_with_values %}
