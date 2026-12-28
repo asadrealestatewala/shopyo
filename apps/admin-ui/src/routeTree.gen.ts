@@ -63,6 +63,7 @@ import { Route as AdminSettingsLanguagesRouteImport } from './routes/admin/setti
 import { Route as AdminSettingsMarketplaceRouteImport } from './routes/admin/settings/marketplace'
 import { Route as AdminSettingsNotificationsRouteRouteImport } from './routes/admin/settings/notifications/route'
 import { Route as AdminSettingsPaymentsRouteImport } from './routes/admin/settings/payments'
+import { Route as AdminSettingsPlanRouteImport } from './routes/admin/settings/plan'
 import { Route as AdminSettingsShippingRouteImport } from './routes/admin/settings/shipping'
 import { Route as AdminSettingsStaffRouteImport } from './routes/admin/settings/staff'
 import { Route as AdminSettingsStorageRouteImport } from './routes/admin/settings/storage'
@@ -352,6 +353,11 @@ const AdminSettingsPaymentsRoute = AdminSettingsPaymentsRouteImport.update({
   path: '/payments',
   getParentRoute: () => AdminSettingsRouteRoute,
 } as any)
+const AdminSettingsPlanRoute = AdminSettingsPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => AdminSettingsRouteRoute,
+} as any)
 const AdminSettingsShippingRoute = AdminSettingsShippingRouteImport.update({
   id: '/shipping',
   path: '/shipping',
@@ -477,6 +483,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings/languages': typeof AdminSettingsLanguagesRoute
   '/admin/settings/marketplace': typeof AdminSettingsMarketplaceRoute
   '/admin/settings/payments': typeof AdminSettingsPaymentsRoute
+  '/admin/settings/plan': typeof AdminSettingsPlanRoute
   '/admin/settings/shipping': typeof AdminSettingsShippingRoute
   '/admin/settings/staff': typeof AdminSettingsStaffRoute
   '/admin/settings/storage': typeof AdminSettingsStorageRoute
@@ -544,6 +551,7 @@ export interface FileRoutesByTo {
   '/admin/settings/languages': typeof AdminSettingsLanguagesRoute
   '/admin/settings/marketplace': typeof AdminSettingsMarketplaceRoute
   '/admin/settings/payments': typeof AdminSettingsPaymentsRoute
+  '/admin/settings/plan': typeof AdminSettingsPlanRoute
   '/admin/settings/shipping': typeof AdminSettingsShippingRoute
   '/admin/settings/staff': typeof AdminSettingsStaffRoute
   '/admin/settings/storage': typeof AdminSettingsStorageRoute
@@ -614,6 +622,7 @@ export interface FileRoutesById {
   '/admin/settings/languages': typeof AdminSettingsLanguagesRoute
   '/admin/settings/marketplace': typeof AdminSettingsMarketplaceRoute
   '/admin/settings/payments': typeof AdminSettingsPaymentsRoute
+  '/admin/settings/plan': typeof AdminSettingsPlanRoute
   '/admin/settings/shipping': typeof AdminSettingsShippingRoute
   '/admin/settings/staff': typeof AdminSettingsStaffRoute
   '/admin/settings/storage': typeof AdminSettingsStorageRoute
@@ -685,6 +694,7 @@ export interface FileRouteTypes {
     | '/admin/settings/languages'
     | '/admin/settings/marketplace'
     | '/admin/settings/payments'
+    | '/admin/settings/plan'
     | '/admin/settings/shipping'
     | '/admin/settings/staff'
     | '/admin/settings/storage'
@@ -752,6 +762,7 @@ export interface FileRouteTypes {
     | '/admin/settings/languages'
     | '/admin/settings/marketplace'
     | '/admin/settings/payments'
+    | '/admin/settings/plan'
     | '/admin/settings/shipping'
     | '/admin/settings/staff'
     | '/admin/settings/storage'
@@ -821,6 +832,7 @@ export interface FileRouteTypes {
     | '/admin/settings/languages'
     | '/admin/settings/marketplace'
     | '/admin/settings/payments'
+    | '/admin/settings/plan'
     | '/admin/settings/shipping'
     | '/admin/settings/staff'
     | '/admin/settings/storage'
@@ -1226,6 +1238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsPaymentsRouteImport
       parentRoute: typeof AdminSettingsRouteRoute
     }
+    '/admin/settings/plan': {
+      id: '/admin/settings/plan'
+      path: '/plan'
+      fullPath: '/admin/settings/plan'
+      preLoaderRoute: typeof AdminSettingsPlanRouteImport
+      parentRoute: typeof AdminSettingsRouteRoute
+    }
     '/admin/settings/shipping': {
       id: '/admin/settings/shipping'
       path: '/shipping'
@@ -1467,6 +1486,7 @@ interface AdminSettingsRouteRouteChildren {
   AdminSettingsLanguagesRoute: typeof AdminSettingsLanguagesRoute
   AdminSettingsMarketplaceRoute: typeof AdminSettingsMarketplaceRoute
   AdminSettingsPaymentsRoute: typeof AdminSettingsPaymentsRoute
+  AdminSettingsPlanRoute: typeof AdminSettingsPlanRoute
   AdminSettingsShippingRoute: typeof AdminSettingsShippingRoute
   AdminSettingsStaffRoute: typeof AdminSettingsStaffRoute
   AdminSettingsStorageRoute: typeof AdminSettingsStorageRoute
@@ -1489,6 +1509,7 @@ const AdminSettingsRouteRouteChildren: AdminSettingsRouteRouteChildren = {
   AdminSettingsLanguagesRoute: AdminSettingsLanguagesRoute,
   AdminSettingsMarketplaceRoute: AdminSettingsMarketplaceRoute,
   AdminSettingsPaymentsRoute: AdminSettingsPaymentsRoute,
+  AdminSettingsPlanRoute: AdminSettingsPlanRoute,
   AdminSettingsShippingRoute: AdminSettingsShippingRoute,
   AdminSettingsStaffRoute: AdminSettingsStaffRoute,
   AdminSettingsStorageRoute: AdminSettingsStorageRoute,

@@ -21,6 +21,7 @@ import {
 } from '@/lib/list-counts'
 import { analyticsScript } from '@/lib/analytics'
 import { getAnalyticsConfig } from '@/lib/session.functions'
+import { PlanBanner } from '@/screens/plan/plan-banner'
 import { ShopStatusBanner } from '@/screens/closed/shop-status-banner'
 import { CreateShopForm } from '@/screens/signup/create-shop-form'
 import { tr } from '@/lib/tr'
@@ -101,7 +102,7 @@ const TRANSLATED = new RegExp(
     'orders(/.*)?',
     '(products|customers|collections|discounts|gift-cards|staff|translations|import)(/.*)?',
     'online-store(/|/(pages|navigation)(/.*)?)?',
-    'settings/(general|payments|shipping|languages|taxes|domains|staff|import|email|notifications(/.*)?)',
+    'settings/(general|plan|payments|shipping|languages|taxes|domains|staff|import|email|notifications(/.*)?)',
     'invite/.*|login|signup|setup|welcome|closed|forgot-password|reset-password',
   ].join('|')})$`,
 )
@@ -141,7 +142,7 @@ function AdminPage() {
       <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
         <div className="w-full max-w-md">
           <ShopnexBrand />
-          <CreateShopForm />
+          <CreateShopForm price={access.price} />
         </div>
       </div>
     )
@@ -196,6 +197,7 @@ function AdminPage() {
             )}
           </header>
           <ShopStatusBanner shop={tenant.shop} superAdmin={tenant.superAdmin} />
+          <PlanBanner plan={access.plan} canPay={isShopManager(tenant)} onPlanPage={route === '/admin/settings/plan'} />
           <div className="flex-1 p-4 md:p-6">
             {translated ? (
               <Outlet />

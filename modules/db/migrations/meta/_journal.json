@@ -484,6 +484,13 @@
       "when": 1798401328471,
       "tag": "0068_payment_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798410468400,
+      "tag": "0069_shop_plans",
+      "breakpoints": true
     }
   ]
 }

@@ -16,11 +16,12 @@ export const Route = createFileRoute('/admin/signup')({
 function SignupPage() {
   const providers = Route.useLoaderData()
   const { import: importUrl } = Route.useSearch()
+  const { price } = Route.useRouteContext().access
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-md">
         <ShopnexBrand />
-        <SignupForm providers={providers} importUrl={importUrl} />
+        <SignupForm price={price} providers={providers} importUrl={importUrl} />
       </div>
     </div>
   )

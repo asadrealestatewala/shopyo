@@ -18,6 +18,18 @@ export const StaffError = defineError('StaffError', {
 export type StaffError = InstanceType<typeof StaffError>
 export type StaffErrorCode = ErrorCode<typeof StaffError>
 
+// What sellers pay Shopyo (plan.ts)
+export const PlanError = defineError('PlanError', {
+  PLAN_OFF: 'CONFLICT',
+  NO_ACCOUNT: 'BAD_REQUEST',
+  NOTHING_TO_PAY: 'CONFLICT',
+  PAYMENT_WAITING: 'CONFLICT',
+  PAYMENT_NOT_FOUND: 'NOT_FOUND',
+  ALREADY_DECIDED: 'CONFLICT',
+  SHOP_NOT_FOUND: 'NOT_FOUND',
+})
+export type PlanError = InstanceType<typeof PlanError>
+
 // Pausing, closing and deleting a shop (shop-status.ts)
 export const ShopStatusError = defineError('ShopStatusError', {
   SHOP_NOT_FOUND: 'NOT_FOUND',

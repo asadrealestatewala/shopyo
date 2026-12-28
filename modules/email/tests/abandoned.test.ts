@@ -166,7 +166,7 @@ describe('which checkouts are reminded', () => {
     assert.equal((await deliveriesOf(c.id)).length, 0)
   })
 
-  test('never while the shop is paused or closed; once it reopens, one that is still recent is reminded', async () => {
+  test('never while the shop is paused, closed or not paid for; once it reopens, one that is still recent is reminded', async () => {
     const c = await fx.cart({ idleMinutes: 90 })
     const set = (patch: Partial<typeof shops.$inferInsert>) => db.update(shops).set(patch).where(eq(shops.id, SHOP))
     try {
@@ -174,8 +174,10 @@ describe('which checkouts are reminded', () => {
       assert.equal(await queueAbandonedCartEmails(db), 0)
       await set({ pausedAt: null, closedAt: new Date() })
       assert.equal(await queueAbandonedCartEmails(db), 0)
+      await set({ closedAt: null, planEndedAt: new Date() })
+      assert.equal(await queueAbandonedCartEmails(db), 0)
     } finally {
-      await set({ pausedAt: null, closedAt: null })
+      await set({ pausedAt: null, closedAt: null, planEndedAt: null })
     }
     assert.equal(await queueAbandonedCartEmails(db), 1)
     assert.equal((await deliveriesOf(c.id)).length, 1)

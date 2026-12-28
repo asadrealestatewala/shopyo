@@ -158,5 +158,9 @@
   "Use a WooCommerce product export CSV with Name and Regular price columns.": "WooCommerce سے ڈاؤن لوڈ کی ہوئی پروڈکٹس کی CSV لائیں جس میں Name اور Regular price کے کالم ہوں۔",
   "{order}: customer email is missing; this order can't be imported.": "{order}: گاہک کی ای میل نہیں ہے، اس لیے یہ آرڈر نہیں لایا جا سکتا۔",
   "{order}: no line items were found.": "{order}: اس آرڈر میں کوئی چیز نہیں ملی۔",
-  "Could not reach {url} Is the storefront running?": "ابھی آپ کی دکان تک رسائی نہیں ہو رہی۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ ({url})"
+  "Could not reach {url} Is the storefront running?": "ابھی آپ کی دکان تک رسائی نہیں ہو رہی۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ ({url})",
+  "Shopyo doesn’t charge anything right now.": "شاپیو ابھی کوئی رقم نہیں لے رہا۔",
+  "This shop doesn’t have to pay.": "اس دکان کو کوئی ادائیگی نہیں کرنی۔",
+  "We’re still checking your last payment.": "ہم ابھی آپ کی پچھلی ادائیگی دیکھ رہے ہیں۔",
+  "Write the whole transaction ID": "پوری ٹرانزیکشن آئی ڈی لکھیں"
 }

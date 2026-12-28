@@ -59,6 +59,7 @@ export const router = {
     domains: tagged('Admin · Domains').router(tenancyModule.router.domains),
     storefrontKeys: tagged('Admin · Storefront keys').router(channelsModule.router.storefrontKeys),
     staff: tagged('Admin · Staff').router(tenancyModule.router.staff),
+    plan: tagged('Admin · Plan').router(tenancyModule.router.plan),
     platform: tagged('Admin · Platform').router(tenancyModule.router.platform),
     storage: tagged('Admin · Storage').router(filesModule.router.storage),
     email: tagged('Admin · Email').router(emailModule.router.email),

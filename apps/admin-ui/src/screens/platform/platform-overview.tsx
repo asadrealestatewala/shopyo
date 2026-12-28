@@ -109,14 +109,12 @@ function HealthCard() {
   )
 }
 
-// No plan can be bought yet, so there is no income to read from anywhere: it is nothing, not an estimate.
-// When paid plans ship, these come from the plans sellers pay for.
-const INCOME = [
-  { name: 'MRR', meaning: 'Income every month' },
-  { name: 'ARR', meaning: 'Income every year' },
-]
-
 function IncomeCard() {
+  const { data, error } = useQuery(orpc.admin.platform.plan.queryOptions())
+  const tiles = [
+    { name: 'MRR', value: data?.mrrMinor, meaning: 'Income every month' },
+    { name: 'ARR', value: data?.arrMinor, meaning: 'Income every year' },
+  ]
   return (
     <Card>
       <CardHeader>
@@ -124,18 +122,45 @@ function IncomeCard() {
         <CardDescription>What sellers pay you for Shopyo</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <dl className="grid grid-cols-2 gap-3">
-          {INCOME.map(({ name, meaning }) => (
-            <div key={name}>
-              <dt className="text-sm font-medium">{name}</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(0, 'PKR')}</dd>
-              <dd className="mt-1 text-sm text-muted-foreground">{meaning}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-sm text-muted-foreground">
-          Nobody pays Shopyo yet, because there are no paid plans. Real numbers will show here once there are.
-        </p>
+        {error ? (
+          <p className="text-sm text-destructive">{error.message}</p>
+        ) : (
+          <dl className="grid grid-cols-2 gap-3">
+            {tiles.map(({ name, value, meaning }) => (
+              <div key={name}>
+                <dt className="text-sm font-medium">{name}</dt>
+                {data ? (
+                  <dd className="mt-1 text-2xl font-semibold tabular-nums">
+                    {formatMoney(value!, data.price.currency)}
+                  </dd>
+                ) : (
+                  <dd>
+                    <Skeleton className="mt-1 h-8 w-24" />
+                  </dd>
+                )}
+                <dd className="mt-1 text-sm text-muted-foreground">{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {data && (
+          <p className="text-sm text-muted-foreground">
+            {data.payingShops
+              ? `From ${count(data.payingShops)} ${data.payingShops === 1 ? 'shop' : 'shops'} with a payment you confirmed. Free days don’t count.`
+              : data.enabledAt
+                ? 'No shop has paid yet. Free days don’t count.'
+                : 'Nobody pays Shopyo yet, because charging is switched off.'}
+          </p>
+        )}
+        <Link
+          to="/admin/platform"
+          search={{ tab: 'income' }}
+          className="inline-flex min-h-11 items-center text-sm font-medium underline"
+        >
+          {data?.waiting
+            ? `Check ${count(data.waiting)} waiting ${data.waiting === 1 ? 'payment' : 'payments'}`
+            : 'Price and payments'}
+        </Link>
       </CardContent>
     </Card>
   )
@@ -145,6 +170,7 @@ function People({ data }: { data: Overview | undefined }) {
   const shops = data?.shops
   const status = shops && [
     `${count(shops.open)} open`,
+    ...(shops.unpaid ? [`${count(shops.unpaid)} not paid`] : []),
     ...(shops.paused ? [`${count(shops.paused)} paused`] : []),
     ...(shops.closed ? [`${count(shops.closed)} closed`] : []),
   ]

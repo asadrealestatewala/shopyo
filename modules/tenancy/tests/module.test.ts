@@ -20,7 +20,7 @@ describe('tenancy manifest', () => {
       const schema = (await import(`${srcDir}${file}`)) as Record<string, unknown>
       for (const value of Object.values(schema)) if (is(value, PgTable)) exported.add(value)
     }
-    assert.equal(exported.size, 3)
+    assert.equal(exported.size, 6)
     assert.deepEqual(new Set(Object.values(tenancyModule.tables)), exported)
   })
 
@@ -29,6 +29,13 @@ describe('tenancy manifest', () => {
   })
 
   test('the route groups are there, under the names they were mounted with', () => {
-    assert.deepEqual(Object.keys(tenancyModule.router).sort(), ['apiTokens', 'domains', 'platform', 'shop', 'staff'])
+    assert.deepEqual(Object.keys(tenancyModule.router).sort(), [
+      'apiTokens',
+      'domains',
+      'plan',
+      'platform',
+      'shop',
+      'staff',
+    ])
   })
 })

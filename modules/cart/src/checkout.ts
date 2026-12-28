@@ -421,11 +421,12 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, r
       }
     }
 
-    // Asked here, not only when the page opens: the shop may have been paused since
+    // Asked here, not only when the page opens: the shop may have been paused or gone unpaid since
     const [shop] = await tx
       .select({
         pausedAt: shops.pausedAt,
         closedAt: shops.closedAt,
+        planEndedAt: shops.planEndedAt,
         shipToCountries: shops.shipToCountries,
         phone: shops.checkoutPhone,
         company: shops.checkoutCompany,
@@ -434,7 +435,7 @@ async function placeOrder(shopId: string, token: string, input: CheckoutInput, r
       })
       .from(shops)
       .where(eq(shops.id, shopId))
-    if (!shop || shop.pausedAt || shop.closedAt)
+    if (!shop || shop.pausedAt || shop.closedAt || shop.planEndedAt)
       throw new CartError('SHOP_UNAVAILABLE', 'This shop is not taking orders right now')
 
     const items = await cartService.lineInputs(tx, cart.id)

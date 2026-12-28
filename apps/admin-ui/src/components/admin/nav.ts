@@ -27,6 +27,7 @@ import {
   TruckIcon,
   UserCogIcon,
   UsersIcon,
+  WalletIcon,
   WebhookIcon,
   WorkflowIcon,
   type LucideIcon,
@@ -40,6 +41,7 @@ export type NavItem = {
   /** Only this exact path is active */ exact?: boolean
   /** Hidden from everyone else */ superAdminOnly?: boolean
   /** Hidden until the shop has published a language besides its own */ needsLanguage?: boolean
+  /** Hidden while Shopyo doesn't charge */ needsPrice?: boolean
   /** Pages that belong to this one: shown under it while you are in it or in any of them */
   children?: NavChild[]
   external?: undefined
@@ -59,6 +61,7 @@ export type ExternalNavItem = {
   external: true
   superAdminOnly?: boolean
   needsLanguage?: boolean
+  needsPrice?: boolean
 }
 
 // Add screens here as they're built
@@ -100,6 +103,7 @@ export const settingsNav: { label: string; items: (NavItem | ExternalNavItem)[] 
     label: 'Shop',
     items: [
       { href: '/admin/settings/general', label: 'General', icon: StoreIcon },
+      { href: '/admin/settings/plan', label: 'Your plan', icon: WalletIcon, needsPrice: true },
       { href: '/admin/settings/staff', label: 'Staff', icon: UserCogIcon },
       { href: '/admin/settings/ai', label: 'AI', icon: SparklesIcon },
       { href: '/admin/settings/domains', label: 'Domains', icon: GlobeIcon },

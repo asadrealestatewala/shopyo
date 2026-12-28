@@ -29,10 +29,19 @@ export async function overview({ days, timezone: requested }: PlatformOverviewIn
 
   const [totals, newShops, newUsers, orders, sales, active] = await all(db, [
     () =>
-      db.execute<{ users: number; shops: number; open: number; paused: number; closed: number; no_orders: number }>(sql`
+      db.execute<{
+        users: number
+        shops: number
+        open: number
+        unpaid: number
+        paused: number
+        closed: number
+        no_orders: number
+      }>(sql`
       select (select count(*)::int from "user") as users,
              count(*)::int as shops,
-             count(*) filter (where s.closed_at is null and s.paused_at is null)::int as open,
+             count(*) filter (where s.closed_at is null and s.paused_at is null and s.plan_ended_at is null)::int as open,
+             count(*) filter (where s.closed_at is null and s.paused_at is null and s.plan_ended_at is not null)::int as unpaid,
              count(*) filter (where s.closed_at is null and s.paused_at is not null)::int as paused,
              count(*) filter (where s.closed_at is not null)::int as closed,
              count(*) filter (where s.closed_at is null and not exists (
@@ -68,7 +77,7 @@ export async function overview({ days, timezone: requested }: PlatformOverviewIn
   const total = totals.rows[0]!
   return {
     users: total.users,
-    shops: { total: total.shops, open: total.open, paused: total.paused, closed: total.closed },
+    shops: { total: total.shops, open: total.open, unpaid: total.unpaid, paused: total.paused, closed: total.closed },
     /** Shops that aren't closed and never had an order */
     shopsWithoutOrders: total.no_orders,
     /** Shops with an order in the period */

@@ -43,6 +43,7 @@ describe('the overview', () => {
   test('shops by status and users, and the new ones on their day and in the right period', async () => {
     const base = await overview()
     await fx.shop()
+    await fx.shop({ planEndedAt: new Date(), createdAt: ago(40) })
     await fx.shop({ pausedAt: new Date(), createdAt: ago(8) })
     await fx.shop({ closedAt: new Date(), pausedAt: new Date(), createdAt: ago(40) })
     await fx.user()
@@ -50,8 +51,9 @@ describe('the overview', () => {
     const now = await overview()
     assert.equal(now.users, base.users + 2)
     assert.deepEqual(now.shops, {
-      total: base.shops.total + 3,
+      total: base.shops.total + 4,
       open: base.shops.open + 1,
+      unpaid: base.shops.unpaid + 1,
       paused: base.shops.paused + 1,
       closed: base.shops.closed + 1,
     })

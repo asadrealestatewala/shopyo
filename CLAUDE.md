@@ -62,8 +62,13 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 - Only Shopyo's owner (super admin) pauses, closes, reopens or deletes a shop, on the Platform page. Paused: customers can't
   open it, the seller still works on their orders. Closed: the seller is locked out too, data is kept 30 days, and only then
   can it be deleted, by hand. No email is sent; the seller reads the message in the admin.
-- The owner dashboard (Platform, super admin only) keeps sellers' sales apart from Shopyo's own income, per currency, and shows
-  MRR and ARR as 0 until paid plans exist. What can't be measured says so, never a guess. `backup.sh` records the last backup.
+- The owner dashboard (Platform, super admin only) keeps sellers' sales apart from Shopyo's own income, per currency, and counts
+  MRR and ARR only from payments the owner confirmed. What can't be measured says so, never a guess. `backup.sh` records the last backup.
+- The paid plan is built and **switched off** (`modules/tenancy/src/plan.ts`, Platform, Income): 7 days free, then Rs 3,000 a month, one
+  price for every shop. Only the owner switches it on, after the Pricing, Terms, Help and front pages say so. Until then sellers see no price.
+  The seller sends the money to Shopyo's own account and types the transaction ID; only the owner's confirmation adds a month. A first claim
+  keeps the shop open while it waits; after a refused one the next must be confirmed first. An unpaid shop (`shops.planEndedAt`) is hidden
+  from customers, but the seller still works on its orders and nothing is deleted. Switching off opens every unpaid shop again.
 - The setup steps on the seller's Home tick themselves off from the shop's own data. A new shop never starts with a payment
   method or delivery charge the seller didn't choose.
 - Urdu is built in stages: the customers' shop, checkout and account pages have it, and most seller screens (`TRANSLATED`
@@ -84,8 +89,7 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 
 ## Not built yet
 
-Automatic JazzCash and Easypaisa (needs a merchant account), card payments, courier booking (TCS, Leopards), automatic WhatsApp or SMS updates, a Play Store app,
-paid plans.
+Automatic JazzCash and Easypaisa (needs a merchant account), card payments, courier booking (TCS, Leopards), automatic WhatsApp or SMS updates, a Play Store app.
 
 Known gaps: Import a store stops at 40 products; CSV import only reads Shopify, WooCommerce and Magento files; a seller asks
 to close a shop through the contact page; the admin doesn't show where to point a custom domain; Terms and Privacy need a lawyer's review.

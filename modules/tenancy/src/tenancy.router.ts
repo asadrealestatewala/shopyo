@@ -4,6 +4,7 @@ import { createProcedures, pagination, timezoneInput } from '@shopnex/rpc'
 import { createApiToken, listApiTokens, revokeApiToken } from './api-tokens'
 import { ROOT_DOMAIN, isMultiTenant } from './config'
 import * as domainService from './domains'
+import * as planService from './plan'
 import * as platformService from './platform'
 import * as staffService from './staff'
 import { SHOP_STATUSES, closeShop, deleteShop, pauseShop, reopenShop, shopStatus } from './shop-status'
@@ -19,6 +20,12 @@ import {
   domainsListOutput,
   invitationOutput,
   memberOutput,
+  planAccountInput,
+  planPaymentInput,
+  planPaymentOutput,
+  planViewOutput,
+  platformPlanOutput,
+  sellerPlanOutput,
   shopInput,
   shopOutput,
   staffInviteInput,
@@ -192,13 +199,28 @@ export const apiTokens = {
     }),
 }
 
+// The shop's own plan with Shopyo. Staff only: a token has nothing to do with what the shop pays
+export const plan = {
+  get: shopManager
+    .route({ method: 'GET', path: '/admin/plan' })
+    .output(sellerPlanOutput)
+    .handler(({ context }) => planService.planOfShop(context.shop)),
+
+  // The seller sent the money and typed its transaction ID; the platform's owner checks it
+  pay: shopManager
+    .route({ method: 'POST', path: '/admin/plan/payments' })
+    .output(planPaymentOutput)
+    .input(planPaymentInput)
+    .handler(({ input, context }) => planService.sendPayment(context.shop, input.reference)),
+}
+
 const list = pagination.extend({ search: z.string().trim().max(200).optional() })
 const page = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item), total: z.number().int() })
 
 const whole = z.number().int()
 const overviewOutput = z.object({
   users: whole,
-  shops: z.object({ total: whole, open: whole, paused: whole, closed: whole }),
+  shops: z.object({ total: whole, open: whole, unpaid: whole, paused: whole, closed: whole }),
   shopsWithoutOrders: whole,
   activeShops: whole,
   sellerSales: z.array(z.object({ currency: z.string(), orders: whole, salesCents: whole, previousSalesCents: whole })),
@@ -245,6 +267,10 @@ const platformShopOutput = z.object({
   status: z.enum(SHOP_STATUSES),
   pausedAt: z.date().nullable(),
   closedAt: z.date().nullable(),
+  /** Hidden from customers since then, because its time ran out */
+  planEndedAt: z.date().nullable(),
+  /** What it owes Shopyo; null while charging is off */
+  plan: planViewOutput.nullable(),
   /** What the shop's staff were told */
   statusNote: z.string().nullable(),
   /** Closed: when it may be deleted */
@@ -323,6 +349,63 @@ export const platform = {
       await deleteShop(input.id, input.name)
       return { ok: true }
     }),
+
+  plan: superAdminOnly
+    .route({ method: 'GET', path: '/admin/platform/plan' })
+    .output(platformPlanOutput)
+    .handler(() => planService.overview()),
+
+  savePlanAccounts: superAdminOnly
+    .route({ method: 'PUT', path: '/admin/platform/plan/accounts' })
+    .output(platformPlanOutput)
+    .input(z.object({ accounts: z.array(planAccountInput).max(6) }))
+    .handler(async ({ input }) => {
+      await planService.saveAccounts(input.accounts)
+      return planService.overview()
+    }),
+
+  // Starts or stops charging every shop. `on` must be said: there is no toggle to press twice by mistake
+  setPlanOn: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/plan/switch' })
+    .output(platformPlanOutput)
+    .input(z.object({ on: z.boolean() }))
+    .handler(async ({ input }) => {
+      await (input.on ? planService.turnOn() : planService.turnOff())
+      return planService.overview()
+    }),
+
+  planPayments: superAdminOnly
+    .route({ method: 'GET', path: '/admin/platform/plan/payments' })
+    .output(page(planPaymentOutput.extend({ usedBefore: z.boolean() })))
+    .input(pagination.extend({ waiting: z.stringbool().or(z.boolean()).optional() }))
+    .handler(({ input }) => planService.listPayments(input)),
+
+  confirmPlanPayment: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/plan/payments/{id}/confirm' })
+    .output(planPaymentOutput)
+    .input(z.object({ id: z.uuid() }))
+    .handler(({ input }) => planService.confirmPayment(input.id)),
+
+  rejectPlanPayment: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/plan/payments/{id}/reject' })
+    .output(planPaymentOutput)
+    .input(z.object({ id: z.uuid() }))
+    .handler(({ input }) => planService.rejectPayment(input.id)),
+
+  setShopFree: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/shops/{id}/free' })
+    .output(deletedOutput)
+    .input(shopId.extend({ free: z.boolean() }))
+    .handler(async ({ input }) => {
+      await planService.setFree(input.id, input.free)
+      return { ok: true }
+    }),
+
+  giveShopDays: superAdminOnly
+    .route({ method: 'POST', path: '/admin/platform/shops/{id}/days' })
+    .output(z.object({ until: z.date() }))
+    .input(shopId.extend({ days: z.number().int().min(1).max(365) }))
+    .handler(async ({ input }) => ({ until: await planService.giveDays(input.id, input.days) })),
 
   users: superAdminOnly
     .route({ method: 'GET', path: '/admin/platform/users' })

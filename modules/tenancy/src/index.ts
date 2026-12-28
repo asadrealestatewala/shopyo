@@ -65,5 +65,15 @@ export {
   shopStatus,
   type ShopStatus,
 } from './shop-status'
-export { ShopStatusError } from './tenancy.errors'
+export {
+  PLAN_FREE_DAYS,
+  PLAN_PRICE,
+  planOfShop,
+  startPlanWorker,
+  type PlanState,
+  type SellerPlan,
+  type ShopPlanView,
+} from './plan'
+export * as planService from './plan'
+export { PlanError, ShopStatusError } from './tenancy.errors'
 export { shopDeleted } from './tenancy.hooks'
