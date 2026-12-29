@@ -91,9 +91,18 @@ describe('shelf', () => {
   })
 })
 
-test('social icons show only for the links that are set', async () => {
-  const footer = (settings: Record<string, unknown>) =>
-    render(section('footer', {}), [], { settings }, "{% section 'footer' %}")
-  assert.match(await footer({ instagram_url: 'https://ig.test/x' }), /aria-label="Instagram"/)
-  assert.doesNotMatch(await footer({}), /rel="noopener"/)
+test('social icons show only for the links that are set, once, with or without a social column', async () => {
+  const column = (type: string) => ({
+    id: type,
+    type,
+    settings: { heading: 'Visit', text: 'Hi' },
+    shopify_attributes: new SafeHtml(''),
+  })
+  const icons = async (settings: Record<string, unknown>, ...types: string[]) =>
+    (await render(section('footer', {}, types.map(column)), [], { settings }, "{% section 'footer' %}")).match(
+      /aria-label="Instagram"/g,
+    )?.length ?? 0
+  const on = { instagram_url: 'https://ig.test/x' }
+  assert.deepEqual(await Promise.all([icons(on), icons(on, 'text'), icons(on, 'text', 'social')]), [1, 1, 1])
+  assert.equal(await icons({ instagram_url: '' }, 'text', 'social'), 0)
 })
