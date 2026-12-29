@@ -39,6 +39,7 @@ themes/
   hydrogen/            a quiet store in Shopify Hydrogen's style (system type, 4:5 photos, sticky gallery); plain scripts
   bagh/                herbal care and skincare: products on a shelf, tiles to shop by ingredient; started from hydrogen
   noor/                skincare: a product with notes around it, and a routine in steps with Morning and Night; started from bagh
+  rang/                makeup: the products' shades as color tiles, dots and squares; started from noor
 ```
 
 ## A theme
