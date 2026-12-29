@@ -1,0 +1,74 @@
+{%- comment -%}
+  Product and notes: a heading beside one product on a pale stage, with notes around it like the lines on a label (one per
+  block). The product is the one named, or the newest in stock with a photo; its name and price lead to it. A picture of the
+  merchant's own takes its place.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign shown = nil -%}
+{%- assign handle = '' -%}
+{%- if s.image == blank -%}
+  {%- if s.product != blank -%}
+    {%- capture handle -%}{% render 'find-product', words: s.product, products: collections.all.products %}{%- endcapture -%}
+  {%- endif -%}
+  {%- for p in collections.all.products -%}
+    {%- if handle != blank and p.handle == handle -%}{%- assign shown = p -%}{%- break -%}{%- endif -%}
+    {%- if handle == blank and p.featured_image -%}
+      {%- if p.available -%}{%- assign shown = p -%}{%- break -%}{%- endif -%}
+      {%- unless shown -%}{%- assign shown = p -%}{%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign start_notes = '' -%}
+{%- assign end_notes = '' -%}
+{%- assign notes = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.settings.heading != blank -%}
+    {%- capture note -%}
+      <li {{ block.shopify_attributes }} class="grid content-start gap-0.5 border-t-[1.5px] border-current pt-2 text-[0.9375rem] leading-snug">
+        <b class="text-copy leading-snug md:text-lead">{{ block.settings.heading }}</b>
+        {%- if block.settings.text != blank %}<span>{{ block.settings.text }}</span>{% endif %}
+      </li>
+    {%- endcapture -%}
+    {%- assign side = notes | modulo: 2 -%}
+    {%- if side == 0 -%}{%- capture start_notes -%}{{ start_notes }}{{ note }}{%- endcapture -%}{%- else -%}{%- capture end_notes -%}{{ end_notes }}{{ note }}{%- endcapture -%}{%- endif -%}
+    {%- assign notes = notes | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign heading = s.heading | default: shop.name -%}
+{%- assign has_picture = false -%}
+{%- if shown.featured_image or s.image != blank -%}{%- assign has_picture = true -%}{%- endif -%}
+<section class="grid w-full gap-6 pt-4 pb-7 md:gap-8 md:pt-6 md:pb-10 {% if has_picture %}md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-stretch{% endif %}">
+  <div class="grid content-center justify-items-start gap-4 px-5 md:gap-5 md:ps-8 md:pe-0 lg:ps-12">
+    {%- if heading != blank %}<h2 class="font-heading max-w-[14ch] text-display text-balance md:text-[clamp(2.75rem,5.2vw,4.75rem)]">{{ heading }}</h2>{% endif %}
+    {%- if s.text != blank %}<p class="m-0 max-w-[34ch] text-lead whitespace-pre-line">{{ s.text }}</p>{% endif %}
+    {%- if s.button_label != blank and s.button_link != blank %}
+      <a href="{{ s.button_link }}" class="btn mt-1 w-full sm:w-auto">{{ s.button_label }}</a>
+    {%- endif %}
+  </div>
+  {%- if has_picture %}
+    <div class="stage relative isolate mx-3 grid min-h-[24rem] overflow-hidden rounded-[1.75rem] md:mx-0 md:min-h-[30rem] md:rounded-e-none lg:min-h-[35rem] {% if notes > 1 %}grid-cols-[minmax(0,7.75rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)_minmax(0,10.5rem)]{% elsif notes == 1 %}grid-cols-[minmax(0,7.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)]{% endif %} {% if notes > 0 %}gap-x-3 px-4 pt-6 lg:gap-x-6 lg:px-8{% endif %}">
+      {%- if notes > 0 %}
+        <ul class="m-0 grid list-none content-start gap-5 p-0 pb-5 xl:content-evenly xl:pb-20">{{ start_notes }}</ul>
+      {%- endif %}
+      <div class="relative {% if notes > 0 %}col-start-2 row-span-2 row-start-1 xl:row-span-1{% else %}min-h-[24rem]{% endif %}">
+        {%- assign fit = 'inset-x-0 w-full object-cover' -%}
+        {%- comment %} Beside notes the column is narrow: the photo's empty edges reach behind them {% endcomment -%}
+        {%- if notes > 0 -%}{%- assign fit = '-inset-x-1/4 -z-10 w-[150%] max-w-none object-contain' -%}{%- endif -%}
+        {%- if s.image != blank %}
+          <img src="{{ s.image }}" alt="" {% if section.index0 > 0 %}loading="lazy"{% endif %} class="absolute inset-y-0 h-full {{ fit }}" />
+        {%- else %}
+          <img src="{{ shown.featured_image | image_url: width: 1000 }}" alt="{{ shown.featured_image.alt | default: shown.title }}" {% if section.index0 > 0 %}loading="lazy"{% endif %} class="absolute top-0 h-[calc(100%-5rem)] {{ fit }} {% if settings.blend_photos %}mix-blend-multiply{% endif %}" />
+        {%- endif %}
+      </div>
+      {%- if notes > 1 %}
+        <ul class="col-start-1 m-0 grid list-none content-start gap-5 p-0 pb-20 xl:col-start-3 xl:row-start-1 xl:content-evenly">{{ end_notes }}</ul>
+      {%- endif %}
+      {%- if shown %}
+        <a href="{{ shown.url }}" class="absolute inset-x-4 bottom-4 z-[1] flex min-h-12 items-center justify-between gap-4 rounded-2xl bg-contrast px-4 py-2 lg:inset-x-auto lg:end-6 lg:gap-8">
+          <span class="font-semibold">{{ shown.title }}</span>
+          <span class="shrink-0"><bdi>{{ shown.price_min | money }}</bdi></span>
+        </a>
+      {%- endif %}
+    </div>
+  {%- endif %}
+</section>

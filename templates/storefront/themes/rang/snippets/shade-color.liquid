@@ -1,0 +1,12 @@
+{%- comment -%}
+  The color code of a shade's name, from Theme settings → Shade colors ("Anaar #9c1f1c", one on each line); nothing for a name
+  that isn't there. Capitals and spaces don't matter. {% capture shade %}{% render 'shade-color', name: value.name %}{% endcapture %}
+{%- endcomment -%}
+{%- assign line = '
+' -%}
+{%- assign list = settings.shade_colors | downcase | replace: ':', '' | replace: ' ', '' | replace: line, '|' | prepend: '|' -%}
+{%- capture key -%}|{{ name | downcase | replace: ':', '' | replace: ' ', '' | raw }}#{%- endcapture -%}
+{%- if name != blank and list contains key -%}
+  {%- assign code = list | split: key | last | split: '|' | first | strip -%}
+  {%- if code.size == 6 or code.size == 3 -%}#{{ code }}{%- endif -%}
+{%- endif -%}

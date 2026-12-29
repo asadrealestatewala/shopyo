@@ -1,0 +1,40 @@
+{%- comment -%}
+  Cover: a big heading on the cover color, beside three products on the photo background (from one collection, or the newest
+  in stock with a photo), or a picture of the merchant's own.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign source = s.collection | default: collections.all -%}
+{%- assign picks = '' | split: ',' -%}
+{%- if s.image == blank -%}
+  {%- for p in source.products -%}
+    {%- if p.featured_image and p.available and picks.size < 3 -%}{%- assign picks = picks | push: p -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign heading = s.heading | default: shop.name -%}
+<section class="grid w-full {% if s.image != blank or picks.size > 0 %}md:grid-cols-[1.15fr_1fr]{% endif %}">
+  <div class="grid content-center justify-items-start gap-4 bg-accent px-5 py-7 text-contrast md:min-h-[30rem] md:gap-6 md:px-8 md:py-10 lg:min-h-[34rem] lg:px-12">
+    {%- if heading != blank %}<h2 class="font-heading max-w-[10ch] text-display text-balance break-words md:text-[clamp(3.25rem,7.6vw,7rem)]">{{ heading }}</h2>{% endif %}
+    {%- if s.text != blank %}<p class="m-0 max-w-[32ch] text-lead whitespace-pre-line">{{ s.text }}</p>{% endif %}
+    {%- if s.button_label != blank and s.button_link != blank %}
+      <a href="{{ s.button_link }}" class="btn btn-light w-full sm:w-auto">{{ s.button_label }}</a>
+    {%- endif %}
+  </div>
+  {%- if s.image != blank %}
+    <img src="{{ s.image }}" alt="" {% if section.index0 > 0 %}loading="lazy"{% endif %} class="block h-72 w-full object-cover md:h-full" />
+  {%- elsif picks.size > 0 %}
+    <ul class="m-0 grid h-72 list-none overflow-hidden bg-panel p-0 md:h-full {% if picks.size == 3 %}grid-cols-[1fr_1.35fr_1fr]{% elsif picks.size == 2 %}grid-cols-2{% endif %}">
+      {%- for p in picks %}
+        {%- assign middle = false -%}{%- if picks.size != 3 or forloop.index == 2 -%}{%- assign middle = true -%}{%- endif %}
+        <li class="relative min-w-0">
+          <a href="{{ p.url }}" class="absolute inset-0 overflow-hidden focus-visible:-outline-offset-4">
+            <img
+              src="{{ p.featured_image | image_url: width: 900 }}"
+              alt="{{ p.title }}"
+              class="absolute inset-x-0 bottom-0 w-full object-cover {% if middle %}h-full{% else %}h-[74%]{% endif %} {% if settings.blend_photos %}mix-blend-multiply{% endif %}"
+            />
+          </a>
+        </li>
+      {%- endfor %}
+    </ul>
+  {%- endif %}
+</section>

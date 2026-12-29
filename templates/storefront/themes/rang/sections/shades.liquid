@@ -1,0 +1,57 @@
+{%- comment -%}
+  Shades: a strip of big color tiles made from the choices of the shop's own products (a "Shade" or "Color" option whose names
+  are in Theme settings → Shade colors). A tile opens its product with that shade chosen. Fewer than three: customers see
+  nothing, and the theme editor shows the first ones of the list as an example.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign source = s.collection | default: collections.all -%}
+{%- assign limit = s.limit | default: 6 -%}
+{%- assign count = 0 -%}
+{%- assign seen = '|' -%}
+{%- capture tiles -%}
+  {%- for p in source.products -%}
+    {%- if count >= limit -%}{%- break -%}{%- endif -%}
+    {%- if p.available -%}
+      {%- for option in p.options_with_values -%}
+        {%- for value in option.values -%}
+          {%- capture shade -%}{% render 'shade-color', name: value.name %}{%- endcapture -%}
+          {%- capture key -%}|{{ value.name | downcase | raw }}|{%- endcapture -%}
+          {%- if shade != blank and count < limit -%}
+            {%- unless seen contains key -%}
+              {%- assign pick = nil -%}
+              {%- for v in p.variants -%}
+                {%- if v.available and v.options contains value.name -%}{%- assign pick = v -%}{%- break -%}{%- endif -%}
+              {%- endfor -%}
+              {%- if pick -%}
+                {%- assign count = count | plus: 1 -%}
+                {%- capture seen -%}{{ seen }}{{ key }}{%- endcapture -%}
+                <a href="{{ pick.url }}" class="shade" style="--shade:{{ shade }}">
+                  <span class="grid leading-tight"><b class="text-lead leading-tight lg:text-heading">{{ value.name }}</b><span class="text-fine lg:text-copy">{{ p.title }}</span></span>
+                </a>
+              {%- endif -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if count < 3 -%}
+  {%- assign tiles = '' -%}
+  {%- if request.design_mode -%}
+    {%- assign lines = settings.shade_colors | newline_to_br | split: '<br />' -%}
+    {%- capture tiles -%}
+      {%- for line in lines limit: limit -%}
+        {%- assign name = line | split: '#' | first | strip -%}
+        {%- capture shade -%}{% render 'shade-color', name: name %}{%- endcapture -%}
+        {%- if shade != blank %}<div class="shade" style="--shade:{{ shade }}"><span><b class="text-lead">{{ name }}</b></span></div>{% endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if tiles != blank -%}
+  <section class="w-full {% if s.heading != blank %}pt-7 md:pt-10{% else %}border-t-8 border-contrast{% endif %}">
+    {%- if s.heading != blank %}<h2 class="font-heading px-5 pb-4 text-title text-balance md:px-8 md:pb-6 lg:px-12">{{ s.heading }}</h2>{% endif %}
+    <div class="shade-strip">{{ tiles }}</div>
+  </section>
+{%- endif -%}

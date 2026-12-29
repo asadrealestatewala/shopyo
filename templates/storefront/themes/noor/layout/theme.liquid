@@ -1,0 +1,104 @@
+{%- comment -%}
+  Every Noor page: head (theme stylesheet, the merchant's colors and fonts), header, footer, cart drawer.
+{%- endcomment -%}
+{%- comment -%} Google Fonts parameters for the fonts merchants can pick (theme.json: heading_font, body_font) {%- endcomment -%}
+{%- assign heading_spec = '' -%}
+{%- assign heading_weight = '700' -%}
+{%- case settings.heading_font -%}
+  {%- when 'Hanken Grotesk' -%}
+    {%- assign heading_spec = 'Hanken+Grotesk:wght@400;600;700' -%}
+  {%- when 'Outfit' -%}
+    {%- assign heading_spec = 'Outfit:wght@600' -%}
+    {%- assign heading_weight = '600' -%}
+  {%- when 'Newsreader' -%}
+    {%- assign heading_spec = 'Newsreader:wght@500' -%}
+    {%- assign heading_weight = '500' -%}
+  {%- when 'Figtree' -%}
+    {%- assign heading_spec = 'Figtree:wght@400;600;700' -%}
+{%- endcase -%}
+{%- assign body_spec = '' -%}
+{%- case settings.body_font -%}
+  {%- when 'Hanken Grotesk' -%}
+    {%- assign body_spec = 'Hanken+Grotesk:wght@400;600;700' -%}
+  {%- when 'Figtree' -%}
+    {%- assign body_spec = 'Figtree:wght@400;600;700' -%}
+  {%- when 'DM Sans' -%}
+    {%- assign body_spec = 'DM+Sans:wght@400;600;700' -%}
+  {%- when 'Source Sans 3' -%}
+    {%- assign body_spec = 'Source+Sans+3:wght@400;600;700' -%}
+{%- endcase -%}
+{%- capture fonts_query -%}
+  {%- if heading_spec != blank -%}&family={{ heading_spec }}{%- endif -%}
+  {%- if body_spec != blank and body_spec != heading_spec -%}&family={{ body_spec }}{%- endif -%}
+{%- endcapture -%}
+{%- comment -%}
+  Unchanged colors and fonts keep the tokens in theme.css (the defaults here are theme.json's). Color
+  settings are validated hex values, so they're safe in CSS.
+{%- endcomment -%}
+{%- capture theme_style -%}
+  {%- if settings.primary_color != '#0f2540' -%}--color-primary:{{ settings.primary_color }};{%- endif -%}
+  {%- if settings.contrast_color != '#ffffff' -%}--color-contrast:{{ settings.contrast_color }};{%- endif -%}
+  {%- if settings.panel_color != '#dbe9f6' -%}--color-panel:{{ settings.panel_color }};{%- endif -%}
+  {%- if settings.accent_color != '#1d4ed8' -%}--color-accent:{{ settings.accent_color }};{%- endif -%}
+  {%- if settings.heading_font == 'System' -%}--font-heading:system-ui, sans-serif;--heading-weight:700;
+  {%- elsif settings.heading_font != 'Hanken Grotesk' -%}--font-heading:'{{ settings.heading_font }}', system-ui, sans-serif;--heading-weight:{{ heading_weight }};{%- endif -%}
+  {%- if settings.body_font == 'System' -%}--font-body:system-ui, sans-serif;
+  {%- elsif settings.body_font != 'Hanken Grotesk' -%}--font-body:'{{ settings.body_font }}', system-ui, sans-serif;{%- endif -%}
+{%- endcapture -%}
+{%- if page_title != blank and request.page_type == 'index' -%}
+  {%- assign title = page_title -%}
+{%- elsif page_title != blank -%}
+  {%- assign title = page_title | append: ' — ' | append: shop.name -%}
+{%- else -%}
+  {%- assign title = shop.name -%}
+{%- endif -%}
+<!doctype html>
+<html lang="{{ localization.language.iso_code }}" dir="{{ localization.language.direction }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    {%- if page_description != blank %}
+    <meta name="description" content="{{ page_description }}" />
+    {%- endif %}
+    <meta property="og:site_name" content="{{ shop.name }}" />
+    <meta property="og:title" content="{{ title }}" />
+    {%- if page_description != blank %}
+    <meta property="og:description" content="{{ page_description }}" />
+    {%- endif %}
+    {%- if page_image != blank %}
+    <meta property="og:image" content="{{ page_image }}" />
+    {%- endif %}
+    {%- if settings.favicon != blank %}
+    <link rel="icon" href="{{ settings.favicon }}" />
+    {%- else %}
+    <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}" />
+    {%- endif %}
+    {%- if fonts_query != blank %}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap{{ fonts_query | strip }}" />
+    {%- endif %}
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {%- if theme_style != blank %}
+    <style>:root{ {{- theme_style -}} }</style>
+    {%- endif %}
+    {%- if settings.custom_css != blank %}
+    {%- comment %} Code settings are output as is (only staff can edit them); `</style` can't end the tag early {% endcomment %}
+    <style>{{ settings.custom_css | replace: '</style', '<\/style' | raw }}</style>
+    {%- endif %}
+    {{ content_for_header }}
+    {{ settings.head_html }}
+  </head>
+  <body class="font-body flex min-h-screen flex-col bg-contrast text-primary antialiased">
+    <a href="#MainContent" class="btn sr-only focus:not-sr-only focus:absolute focus:z-50">{{ 'general.skip_to_content' | t }}</a>
+    {%- if settings.top_message != blank %}<p class="m-0 bg-primary px-4 py-2.5 text-center text-fine text-contrast">{{ settings.top_message }}</p>{% endif %}
+    {% render 'header' %}
+    <div id="MainContent" tabindex="-1" class="w-full flex-1">
+      {{ content_for_layout }}
+    </div>
+    {% section 'footer' %}
+    {% render 'cart-drawer' %}
+    {{ 'theme.js' | asset_url | script_tag }}
+  </body>
+</html>
