@@ -60,6 +60,10 @@ export const storefrontRouter = storefront.router({
       customerAccounts: context.shop.customerAccounts,
       shipToCountries: context.shop.shipToCountries,
       whatsappNumber: context.shop.whatsappNumber,
+      // The address of an icon that is off stays private: only that it is off is said
+      socialLinks: Object.fromEntries(
+        Object.entries(context.shop.socialLinks).map(([network, { url, on }]) => [network, on ? url : '']),
+      ),
       scripts: await appService.storefrontScripts(context.shop.id, db),
     })),
   },
