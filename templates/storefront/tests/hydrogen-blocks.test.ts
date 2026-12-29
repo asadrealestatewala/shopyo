@@ -91,9 +91,11 @@ describe('footer', () => {
     assert.doesNotMatch(html, /About<\/a>/) // the "footer" menu is not picked by a block
   })
 
-  test('with blocks but no social block there are no social links; the copyright stays', async () => {
+  test('with blocks but no social block the shop’s icons still show once, and none when it has no links; the copyright stays', async () => {
     const html = await footer([block('t', 'text', { heading: 'Visit', text: 'Hi' })], { copyright: 'All rights' })
-    assert.doesNotMatch(html, /aria-label="Instagram"/)
+    assert.equal(html.match(/aria-label="Instagram"/g)?.length, 1)
+    const none = await footer([block('t', 'text', { heading: 'Visit', text: 'Hi' })], { instagram_url: '' })
+    assert.doesNotMatch(none, /aria-label="Instagram"/)
     assert.match(html, /All rights/)
   })
 })

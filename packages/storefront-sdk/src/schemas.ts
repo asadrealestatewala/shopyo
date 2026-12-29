@@ -78,6 +78,12 @@ export const Shop = z.object({
    */
   whatsappNumber: z.string().nullable().default(null),
   /**
+   * The shop's social media pages (Settings → General → Social media), by network (`SOCIAL_NETWORKS`): the full address,
+   * or '' for an icon the shop switched off. A network that isn't in it was never set. Defaults to none, for a ShopNex
+   * that does not send it yet.
+   */
+  socialLinks: z.record(z.string(), z.string()).default({}),
+  /**
    * Scripts installed apps add to the store (a reviews widget…), as full URLs. The bundled storefront loads them on every
    * page; a custom storefront decides for itself whether to. Already limited to the apps' own origins. Optional because
    * a storefront (and this SDK) can be newer than the ShopNex it talks to: treat a missing list as none.

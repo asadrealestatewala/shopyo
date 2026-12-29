@@ -13,12 +13,34 @@ import {
 } from './tenancy.schema'
 import { API_SCOPES, CHECKOUT_FIELD_RULES, apiTokens, shops } from '@shopnex/core/schema'
 import { canonicalLanguage } from '@shopnex/languages/contract'
+import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from '@shopnex/storefront-sdk/social'
 import { whatsappNumber } from '@shopnex/storefront-sdk/whatsapp'
 
 const scopes = z.array(z.enum(API_SCOPES))
 
 // ISO 4217 codes the runtime knows how to format (Node and browsers agree on this list)
 export const CURRENCY_CODES: readonly string[] = Intl.supportedValuesOf('currency')
+
+// One network as the seller types it: a link, "@name" or "name"; stored as the full address. Switched off, it needs no link,
+// and what was typed is kept only if it is one
+const socialEntry = (network: SocialNetwork) =>
+  z.object({ url: z.string().trim().max(300), on: z.boolean() }).superRefine((entry, ctx) => {
+    if (!entry.on || socialLink(network, entry.url)) return
+    ctx.addIssue({
+      code: 'custom',
+      path: ['url'],
+      message: entry.url ? 'Paste the link to your page, or type its username.' : 'Add your link, or switch this off.',
+    })
+  })
+export const socialLinksInput = z
+  .object(
+    Object.fromEntries(SOCIAL_NETWORKS.map((n) => [n, socialEntry(n)])) as Record<
+      SocialNetwork,
+      ReturnType<typeof socialEntry>
+    >,
+  )
+  .partial()
+const socialLinksOutput = z.record(z.string(), z.object({ url: z.string(), on: z.boolean() }))
 
 export const shopInput = createInsertSchema(shops, {
   name: (s) => s.trim().min(1).max(100),
@@ -46,6 +68,8 @@ export const shopInput = createInsertSchema(shops, {
       .max(30)
       .refine((n) => n === '' || whatsappNumber(n) !== null, 'Enter the full number, like 0300 1234567.')
       .nullable(),
+  // Replaces what the shop has; a network left out goes back to "never set"
+  socialLinks: () => socialLinksInput,
   // ISO 3166-1 alpha-2, upper case
   shipToCountries: () => z.array(z.string().regex(/^[A-Z]{2}$/)).max(250),
   // Checkout fields: hidden, optional (the default) or required
@@ -69,12 +93,14 @@ export const shopInput = createInsertSchema(shops, {
   customerAccounts: true,
   shipToCountries: true,
   whatsappNumber: true,
+  socialLinks: true,
   checkoutPhone: true,
   checkoutCompany: true,
   checkoutAddress2: true,
 })
 
 export const shopOutput = createSelectSchema(shops).extend({
+  socialLinks: socialLinksOutput,
   checkoutPhone: z.enum(CHECKOUT_FIELD_RULES),
   checkoutCompany: z.enum(CHECKOUT_FIELD_RULES),
   checkoutAddress2: z.enum(CHECKOUT_FIELD_RULES),

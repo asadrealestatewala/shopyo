@@ -3,8 +3,9 @@
 import { collectionService } from '@shopnex/catalog'
 import { menuService, pageService } from '@shopnex/content'
 import { randomUUID } from 'node:crypto'
-import { shops } from '@shopnex/core/schema'
+import { shops, type ShopSocialLinks } from '@shopnex/core/schema'
 import type { Conn } from '@shopnex/db'
+import { SOCIAL_NETWORKS, socialLink } from '@shopnex/storefront-sdk/social'
 import { themeService } from '@shopnex/theme'
 import { eq } from 'drizzle-orm'
 import type { Fetcher } from './fetcher'
@@ -276,11 +277,16 @@ export async function applyBrand(shopId: string, brand: Brand, origin: string, c
   if (brand.favicon) settings[ids.favicon] = brand.favicon
   if (brand.color) settings[ids.accent] = brand.color
   if (brand.background) settings[ids.background] = brand.background
-  for (const [network, url] of Object.entries(brand.socials)) if (url) settings[`${network}_url`] = url
+  // On the shop, so its icons stay when it changes theme
+  const socialLinks: ShopSocialLinks = {}
+  for (const network of SOCIAL_NETWORKS) {
+    const url = socialLink(network, brand.socials[network])
+    if (url) socialLinks[network] = { url, on: true }
+  }
 
   await conn
     .update(shops)
-    .set({ name: brand.name, logo: brand.logo ?? null, customerAccounts: brand.hasAccount })
+    .set({ name: brand.name, logo: brand.logo ?? null, customerAccounts: brand.hasAccount, socialLinks })
     .where(eq(shops.id, shopId))
   const copy = await themeService.create(
     shopId,

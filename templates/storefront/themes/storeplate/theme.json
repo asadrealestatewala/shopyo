@@ -447,7 +447,7 @@
               "label": "Heading",
               "type": "text",
               "default": "Follow us",
-              "info": "The links come from Theme settings → Social links"
+              "info": "Your links are in Settings → General → Social media"
             }
           ]
         }
