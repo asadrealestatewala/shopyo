@@ -1,0 +1,638 @@
+{
+  "id": "bagh",
+  "name": "Bagh",
+  "version": "1.0.0",
+  "settings": [
+    {
+      "id": "logo",
+      "label": "Logo",
+      "info": "Image URL. Without one, the shop name is shown.",
+      "group": "Brand",
+      "type": "image"
+    },
+    {
+      "id": "logo_width",
+      "label": "Logo width",
+      "group": "Brand",
+      "show_if": "logo",
+      "type": "range",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "id": "favicon",
+      "label": "Favicon",
+      "group": "Brand",
+      "type": "image",
+      "info": "The small icon in the browser tab. A square image, at least 32×32 pixels. Without one, the theme's own is used"
+    },
+    {
+      "id": "primary_color",
+      "label": "Dark color",
+      "info": "Text, buttons, the shelf and the footer. A dark color",
+      "group": "Colors",
+      "type": "color",
+      "default": "#1f3a2a"
+    },
+    {
+      "id": "contrast_color",
+      "label": "Background color",
+      "info": "Pages, the header and the cart. A light color",
+      "group": "Colors",
+      "type": "color",
+      "default": "#e9eedd"
+    },
+    {
+      "id": "panel_color",
+      "label": "Photo background",
+      "info": "Behind product photos, and the leaves",
+      "group": "Colors",
+      "type": "color",
+      "default": "#dbe3c8"
+    },
+    {
+      "id": "accent_color",
+      "label": "Shelf button",
+      "info": "The button on the shelf. A light color: dark text goes on it",
+      "group": "Colors",
+      "type": "color",
+      "default": "#f0b63c"
+    },
+    {
+      "id": "blend_photos",
+      "label": "Blend photo backgrounds",
+      "info": "White photo backgrounds take the photo background color. Turn it off if your photos look too dark",
+      "group": "Colors",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "heading_font",
+      "label": "Heading font",
+      "group": "Typography",
+      "type": "select",
+      "options": [
+        {
+          "value": "Marcellus",
+          "label": "Marcellus"
+        },
+        {
+          "value": "Gloock",
+          "label": "Gloock"
+        },
+        {
+          "value": "Playfair Display",
+          "label": "Playfair Display"
+        },
+        {
+          "value": "Figtree",
+          "label": "Figtree"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "Marcellus"
+    },
+    {
+      "id": "body_font",
+      "label": "Body font",
+      "group": "Typography",
+      "type": "select",
+      "options": [
+        {
+          "value": "Figtree",
+          "label": "Figtree"
+        },
+        {
+          "value": "DM Sans",
+          "label": "DM Sans"
+        },
+        {
+          "value": "Source Sans 3",
+          "label": "Source Sans 3"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "Figtree"
+    },
+    {
+      "id": "top_message",
+      "label": "Message above the menu",
+      "info": "One short line on every page, e.g. how customers can pay",
+      "group": "Header",
+      "type": "text"
+    },
+    {
+      "id": "sticky_header",
+      "label": "Sticky header",
+      "info": "Shows on the screen as customers scroll up",
+      "group": "Header",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "show_language_selector",
+      "label": "Show language selector",
+      "info": "A picker in the header for the languages you publish (Settings → Languages). Shown only when you publish one besides your own.",
+      "group": "Header",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "copyright",
+      "label": "Copyright",
+      "info": "Defaults to © year and the shop name",
+      "group": "Footer",
+      "type": "text"
+    },
+    {
+      "id": "shipping_title",
+      "label": "Product tab title",
+      "group": "Footer",
+      "type": "text",
+      "default": "Shipping information"
+    },
+    {
+      "id": "shipping_text",
+      "label": "Product tab text",
+      "info": "A collapsible tab on every product page, e.g. shipping and returns; empty hides it. A blank line starts a new paragraph.",
+      "group": "Footer",
+      "type": "textarea"
+    },
+    {
+      "id": "x_url",
+      "label": "X (Twitter)",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "facebook_url",
+      "label": "Facebook",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "instagram_url",
+      "label": "Instagram",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "tiktok_url",
+      "label": "TikTok",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "youtube_url",
+      "label": "YouTube",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "pinterest_url",
+      "label": "Pinterest",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "custom_css",
+      "label": "Custom CSS",
+      "info": "Added after the theme styles on every page",
+      "group": "Advanced",
+      "type": "code",
+      "language": "css"
+    },
+    {
+      "id": "head_html",
+      "label": "Head HTML",
+      "info": "Added to the <head> of every page: analytics, pixels, site verification tags",
+      "group": "Advanced",
+      "type": "code",
+      "language": "html"
+    }
+  ],
+  "checkout": {
+    "logo": "logo",
+    "background": "contrast_color",
+    "text": "primary_color",
+    "accent": "primary_color",
+    "headingFont": "heading_font",
+    "bodyFont": "body_font"
+  },
+  "sections": {
+    "shelf": {
+      "name": "Shelf",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Good things for your skin and hair",
+          "info": "Leave empty to show the shop name"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "type": "textarea"
+        },
+        {
+          "id": "collection",
+          "label": "Collection",
+          "type": "collection",
+          "info": "Up to five of its products stand on the shelf (three on phones). Empty: the newest products"
+        },
+        {
+          "id": "image",
+          "label": "Picture",
+          "type": "image",
+          "info": "Shown instead of the products"
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text",
+          "default": "Shop all products"
+        },
+        {
+          "id": "button_link",
+          "label": "Button link",
+          "type": "url",
+          "default": "/products"
+        },
+        {
+          "id": "note",
+          "label": "Line beside the button",
+          "type": "text",
+          "info": "E.g. how customers can pay. Empty hides it"
+        },
+        {
+          "id": "show_leaves",
+          "label": "Show leaves behind the shelf",
+          "type": "checkbox",
+          "default": true
+        }
+      ]
+    },
+    "ingredients": {
+      "name": "Ingredients",
+      "max_blocks": 12,
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Pick your ingredient"
+        }
+      ],
+      "blocks": {
+        "ingredient": {
+          "name": "Ingredient",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Name",
+              "type": "text",
+              "default": "Neem",
+              "info": "Customers see the tile once a product has this word in its name or tags, or when you add a link"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "text"
+            },
+            {
+              "id": "drawing",
+              "label": "Drawing",
+              "type": "select",
+              "options": [
+                {
+                  "value": "neem",
+                  "label": "Neem"
+                },
+                {
+                  "value": "haldi",
+                  "label": "Haldi (turmeric)"
+                },
+                {
+                  "value": "rice",
+                  "label": "Rice"
+                },
+                {
+                  "value": "zafran",
+                  "label": "Zafran (saffron)"
+                },
+                {
+                  "value": "aloe",
+                  "label": "Aloe vera"
+                },
+                {
+                  "value": "rose",
+                  "label": "Rose"
+                },
+                {
+                  "value": "none",
+                  "label": "No drawing"
+                }
+              ],
+              "default": "neem"
+            },
+            {
+              "id": "image",
+              "label": "Photo",
+              "type": "image",
+              "info": "Shown instead of the drawing"
+            },
+            {
+              "id": "color",
+              "label": "Color",
+              "type": "color",
+              "default": "#33542f"
+            },
+            {
+              "id": "text_color",
+              "label": "Text color",
+              "type": "select",
+              "options": [
+                {
+                  "value": "light",
+                  "label": "Light"
+                },
+                {
+                  "value": "dark",
+                  "label": "Dark"
+                }
+              ],
+              "default": "light"
+            },
+            {
+              "id": "link",
+              "label": "Link",
+              "type": "url",
+              "info": "Empty: a search for the name"
+            }
+          ]
+        }
+      }
+    },
+    "featured-collection": {
+      "name": "Products",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Our products"
+        },
+        {
+          "id": "collection",
+          "label": "Collection",
+          "info": "Empty: the newest products",
+          "type": "collection"
+        },
+        {
+          "id": "limit",
+          "label": "Maximum products to show",
+          "type": "range",
+          "min": 2,
+          "max": 16,
+          "step": 1,
+          "default": 8
+        }
+      ]
+    },
+    "collection-list": {
+      "name": "Collection list",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Shop by type"
+        },
+        {
+          "id": "columns",
+          "label": "Columns on desktop",
+          "type": "range",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 3
+        }
+      ],
+      "max_blocks": 12,
+      "blocks": {
+        "collection": {
+          "name": "Collection",
+          "settings": [
+            {
+              "id": "collection",
+              "label": "Collection",
+              "type": "collection"
+            }
+          ]
+        }
+      }
+    },
+    "rich-text": {
+      "name": "Text",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Talk about your brand"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "info": "A blank line starts a new paragraph",
+          "type": "textarea",
+          "default": "Share information about your brand with your customers."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text"
+        },
+        {
+          "id": "button_link",
+          "label": "Button link",
+          "type": "url",
+          "default": "/products"
+        }
+      ]
+    },
+    "custom-html": {
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "id": "html",
+          "label": "HTML",
+          "info": "Shown as is, scripts and styles included",
+          "type": "code",
+          "language": "html",
+          "default": "<p>Your HTML here</p>"
+        }
+      ]
+    },
+    "footer": {
+      "name": "Footer",
+      "group": "footer",
+      "limit": 1,
+      "max_blocks": 6,
+      "settings": [],
+      "blocks": {
+        "text": {
+          "name": "Text",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "About us"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "textarea"
+            }
+          ]
+        },
+        "menu": {
+          "name": "Menu",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "Links"
+            },
+            {
+              "id": "menu",
+              "label": "Menu",
+              "type": "text",
+              "default": "footer",
+              "info": "The handle of a menu from Online store → Navigation"
+            }
+          ]
+        },
+        "social": {
+          "name": "Social links",
+          "limit": 1,
+          "settings": []
+        }
+      }
+    }
+  },
+  "pages": {
+    "home": {
+      "name": "Home page",
+      "sections": [
+        {
+          "id": "shelf",
+          "type": "shelf",
+          "settings": {}
+        },
+        {
+          "id": "ingredients",
+          "type": "ingredients",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "neem",
+              "type": "ingredient",
+              "settings": {
+                "heading": "Neem",
+                "drawing": "neem",
+                "color": "#33542f",
+                "text_color": "light"
+              }
+            },
+            {
+              "id": "haldi",
+              "type": "ingredient",
+              "settings": {
+                "heading": "Haldi",
+                "drawing": "haldi",
+                "color": "#e3a42e",
+                "text_color": "dark"
+              }
+            },
+            {
+              "id": "rice",
+              "type": "ingredient",
+              "settings": {
+                "heading": "Rice",
+                "drawing": "rice",
+                "color": "#b9a67c",
+                "text_color": "dark"
+              }
+            },
+            {
+              "id": "zafran",
+              "type": "ingredient",
+              "settings": {
+                "heading": "Zafran",
+                "drawing": "zafran",
+                "color": "#8d3413",
+                "text_color": "light"
+              }
+            }
+          ]
+        },
+        {
+          "id": "featured",
+          "type": "featured-collection",
+          "settings": {}
+        },
+        {
+          "id": "collections",
+          "type": "collection-list",
+          "settings": {}
+        }
+      ]
+    },
+    "static": {
+      "name": "Footer",
+      "sections": [
+        {
+          "id": "footer",
+          "type": "footer",
+          "settings": {},
+          "blocks": []
+        }
+      ]
+    }
+  },
+  "presets": {
+    "zafran": {
+      "name": "Zafran",
+      "description": "Warm sand, deep brown and a saffron button",
+      "settings": {
+        "primary_color": "#4a1f10",
+        "contrast_color": "#f8efe2",
+        "panel_color": "#efdcc2",
+        "accent_color": "#f5a742"
+      }
+    },
+    "lavender": {
+      "name": "Lavender",
+      "description": "Pale lavender, deep purple and a gold button",
+      "settings": {
+        "primary_color": "#35205f",
+        "contrast_color": "#f3effa",
+        "panel_color": "#e2d9f2",
+        "accent_color": "#f0cf7a"
+      }
+    }
+  }
+}

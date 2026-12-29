@@ -1,0 +1,53 @@
+{%- comment -%}
+  The shelf: a heading over the shop's products standing on a shelf, with the button on its front. Products come from one
+  collection, or are the newest. A picture of the merchant's own takes the products' place.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign source = s.collection | default: collections.all -%}
+{%- assign picks = '' | split: ',' -%}
+{%- if s.image == blank -%}
+  {%- for p in source.products -%}
+    {%- if p.featured_image and picks.size < 5 -%}{%- assign picks = picks | push: p -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign heading = s.heading | default: shop.name -%}
+<section class="relative isolate overflow-hidden pt-6 text-center md:pt-11">
+  {%- if s.show_leaves %}
+    <div class="pointer-events-none absolute inset-0 -z-10 flex items-end justify-between leaves" aria-hidden="true">
+      {%- for side in (1..2) %}
+        <svg class="h-3/5 w-auto max-w-[45%] overflow-visible md:h-4/5 {% if side == 1 %}-ms-10{% else %}-me-10{% endif %}" viewBox="0 0 220 460" fill="currentColor">
+          <g transform="rotate({% if side == 1 %}10{% else %}-10{% endif %} 110 460)"><path d="M110 460C106 320 110 180 110 60" stroke="currentColor" stroke-width="5" fill="none" />
+            {%- for i in (0..5) -%}{%- assign y = i | times: 58 -%}
+              <path transform="translate(110 {{ 420 | minus: y }})" d="M0 0c40-40 80-34 102-54c-8 48-50 74-102 54M0-28c-40-40-80-34-102-54c8 48 50 74 102 54" />
+            {%- endfor -%}
+          <path d="M110 80c-22-40-10-60 0-78c10 18 22 38 0 78" /></g>
+        </svg>
+      {%- endfor %}
+    </div>
+  {%- endif %}
+  <div class="px-5">
+    {%- if heading != blank %}<h2 class="font-heading mx-auto max-w-[16ch] text-display text-balance">{{ heading }}</h2>{% endif %}
+    {%- if s.text != blank %}<p class="mx-auto mt-3 mb-0 max-w-prose-narrow text-lead whitespace-pre-line md:mt-4">{{ s.text }}</p>{% endif %}
+  </div>
+  {%- if s.image != blank %}
+    <img src="{{ s.image }}" alt="" {% if section.index0 > 0 %}loading="lazy"{% endif %} class="mx-auto mt-6 block max-h-[28rem] w-full object-cover md:mt-8" />
+  {%- elsif picks.size > 0 %}
+    <ul class="shelf mx-auto mt-6 mb-0 flex max-w-6xl list-none items-end justify-center gap-2 px-3 md:mt-8 md:gap-5 md:px-8">
+      {%- for p in picks %}
+        <li class="niche min-w-0 flex-1 {% if forloop.index > 3 %}hidden md:block{% endif %}">
+          <a href="{{ p.url }}" class="block h-full overflow-hidden rounded-t bg-panel">
+            {% render 'product-photo', image: p.featured_image, title: p.title, width: 600, loading: 'eager' %}
+          </a>
+        </li>
+      {%- endfor %}
+    </ul>
+  {%- endif %}
+  {%- if s.button_label != blank and s.button_link != blank or s.note != blank %}
+    <div class="relative flex flex-col items-center justify-center gap-3 bg-primary px-5 py-6 text-contrast md:flex-row md:gap-10 md:py-7">
+      {%- if s.button_label != blank and s.button_link != blank %}
+        <a href="{{ s.button_link }}" class="btn btn-accent w-full md:w-auto">{{ s.button_label }}</a>
+      {%- endif %}
+      {%- if s.note != blank %}<span class="text-lead">{{ s.note }}</span>{% endif %}
+    </div>
+  {%- endif %}
+</section>

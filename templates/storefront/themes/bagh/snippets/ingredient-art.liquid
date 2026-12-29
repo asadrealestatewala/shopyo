@@ -1,0 +1,28 @@
+{%- comment -%}
+  Drawings of ingredients for the ingredient tiles and the product page. {% render 'ingredient-art', name: 'neem' %}
+  Names: neem, haldi, rice, zafran, aloe, rose. Anything else draws nothing.
+{%- endcomment -%}
+{%- case name -%}
+  {%- when 'neem' -%}
+    <svg viewBox="0 0 300 300" fill="#c9dc94" aria-hidden="true"><path d="M150 284C148 200 150 130 150 70" stroke="#c9dc94" stroke-width="4" fill="none" />
+      {%- for i in (0..5) -%}{%- assign y = i | times: 32 -%}
+        <path transform="translate(150 {{ 262 | minus: y }})" d="M0 0c28-28 56-24 72-38c-6 34-36 52-72 38M0-16c-28-28-56-24-72-38c6 34 36 52 72 38" />
+      {%- endfor -%}
+      <path d="M150 76c-16-28-8-48 0-66c8 18 16 38 0 66" /></svg>
+  {%- when 'haldi' -%}
+    <svg viewBox="0 0 300 300" aria-hidden="true"><path fill="#8a4b0c" d="M60 210c-14-30 10-52 40-50c10-44 44-60 66-40c24-26 66-20 74 10c10 36-22 48-48 46c-4 34-34 50-62 38c-20 26-58 24-70-4" /><path d="M92 170q14 22 6 50M126 144q18 26 10 62M164 122q18 24 12 54M202 112q12 20 6 46" stroke="#f3bf4c" stroke-width="4" stroke-linecap="round" fill="none" /></svg>
+  {%- when 'rice' -%}
+    <svg viewBox="0 0 300 300" fill="#fffdf4" aria-hidden="true">
+      {%- for i in (0..25) -%}{%- assign x = i | times: 67 | modulo: 190 | plus: 55 -%}{%- assign y = i | times: 41 | modulo: 170 | plus: 70 -%}{%- assign r = i | times: 53 | modulo: 180 -%}
+        <ellipse cx="{{ x }}" cy="{{ y }}" rx="19" ry="6.5" transform="rotate({{ r }} {{ x }} {{ y }})" />
+      {%- endfor -%}</svg>
+  {%- when 'zafran' -%}
+    <svg viewBox="0 0 300 300" fill="none" stroke="#ffb36b" stroke-width="6" stroke-linecap="round" aria-hidden="true">
+      {%- for i in (0..14) -%}{%- assign x = i | times: 71 | modulo: 200 | plus: 45 -%}{%- assign y = i | times: 47 | modulo: 180 | plus: 45 -%}{%- assign b = i | modulo: 3 | times: 16 -%}{%- assign e = i | modulo: 5 | times: 14 -%}
+        <path d="M{{ x }} {{ y }}q{{ 20 | minus: b }} 24 {{ 34 | minus: e }} 52" />
+      {%- endfor -%}</svg>
+  {%- when 'aloe' -%}
+    <svg viewBox="0 0 300 300" fill="#a9d6a0" aria-hidden="true"><path d="M150 280c-26-70-24-160 0-250c24 90 26 180 0 250" /><path fill="#8cc387" d="M140 280c-50-44-80-110-78-184c46 40 80 110 86 180M160 280c50-44 80-110 78-184c-46 40-80 110-86 180" /><path fill="#74ae72" d="M134 282c-46-12-86-46-106-92c48 10 92 42 114 88M166 282c46-12 86-46 106-92c-48 10-92 42-114 88" /></svg>
+  {%- when 'rose' -%}
+    <svg viewBox="0 0 300 300" aria-hidden="true"><path fill="#f4b9a0" d="M150 60c44-26 92 6 88 54c34 34 16 90-32 94c-20 44-92 44-112 0c-48-4-66-60-32-94c-4-48 44-80 88-54" /><path d="M150 176c-34 2-44-44-8-52c44-8 62 52 18 72c-52 20-92-40-58-80c34-36 96-22 108 22" stroke="#a5421d" stroke-width="6" stroke-linecap="round" fill="none" /></svg>
+{%- endcase -%}
