@@ -54,6 +54,7 @@ import { previewScriptUrl } from './preview-script'
 import { seoTags } from './seo'
 import { appHeaderTags } from './app-scripts'
 import { localizationObject } from './localization'
+import { withSocialLinks } from './social'
 import { beforeBodyEnd, productShare, whatsappButton } from './whatsapp'
 import { messagesFor, scriptMessages, translateKey } from './locales'
 import type { Messages } from '@shopnex/storefront-sdk/i18n'
@@ -464,7 +465,7 @@ async function renderPage(loaded: LoadedTheme, url: URL, page: ThemePage): Promi
   const globals = {
     shop: shopObject(shop),
     localization,
-    settings: settingsObject(theme.definition.settings, loaded.settings, loader),
+    settings: settingsObject(theme.definition.settings, withSocialLinks(loaded.settings, shop?.socialLinks), loader),
     collections: collectionsObject(loader),
     linklists: new LinklistsDrop(loader),
     // Where the storefront's own pages live, for links in themes ({{ routes.account_url }})

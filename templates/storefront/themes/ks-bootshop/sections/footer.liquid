@@ -6,6 +6,7 @@
 {%- if section.blocks.size == 0 -%}
   {% render 'footer' %}
 {%- else -%}
+  {%- assign social_placed = false -%}
   {%- assign footer_text = settings.footer_text | strip -%}
   {%- if footer_text == blank -%}
     {%- capture footer_text %}© {{ 'now' | date: '%Y' }} {{ shop.name }}{% endcapture -%}
@@ -32,11 +33,14 @@
                 </ul>
               {%- endif %}
             {%- when 'social' %}
+              {%- assign social_placed = true -%}
               {%- render 'social-links', class: 'ks-footer-social', link_class: 'ks-footer-social-link' %}
           {%- endcase %}
         </div>
       {%- endfor %}
     </div>
+    {%- comment %} Columns without the social one: the shop's icons still show {% endcomment %}
+    {%- unless social_placed %}{% render 'social-links', class: 'container ks-footer-social ks-footer-social-row', link_class: 'ks-footer-social-link' %}{% endunless %}
     <div class="ks-footer-bottom">
       <div class="container">{{ footer_text }}</div>
     </div>

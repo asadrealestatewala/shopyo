@@ -2,9 +2,11 @@
 // section's (or the theme's) settings on the right. Every change autosaves the draft and reloads the
 // preview; Publish makes the draft what buyers see (for an unpublished copy: it becomes the live theme).
 import { useMutation } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { ChevronLeftIcon, MonitorIcon, PaletteIcon, SmartphoneIcon, Trash2Icon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { SOCIAL_NETWORKS } from '@shopnex/storefront-sdk/social'
 import {
   MAX_SECTION_BLOCKS,
   THEME_STATIC_PAGE,
@@ -60,6 +62,9 @@ const stable = (value: unknown): string =>
       ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
       : v,
   )
+
+// The shop's own (Settings, General), whichever theme is on: the storefront fills these in
+const SOCIAL_FIELDS = new Set<string>(SOCIAL_NETWORKS.map((network) => `${network}_url`))
 
 const newSectionId = () => `s${crypto.randomUUID().replaceAll('-', '').slice(0, 10)}`
 const newBlockId = () => `b${crypto.randomUUID().replaceAll('-', '').slice(0, 10)}`
@@ -526,10 +531,17 @@ export function ThemeEditor({
               <h2 className="font-semibold">Theme settings</h2>
               <StylePicker definition={definition} current={draft.preset} onApply={setStyle} />
               <SettingFields
-                fields={definition.settings}
+                fields={definition.settings.filter((f) => !SOCIAL_FIELDS.has(f.id))}
                 values={resolveSettings(definition.settings, draft.settings)}
                 onChange={setThemeSetting}
               />
+              <p className="text-sm text-muted-foreground">
+                Social media icons are the same in every theme. Add your links in{' '}
+                <Link to="/admin/settings/general" hash="social" className="underline underline-offset-4">
+                  Settings, General
+                </Link>
+                .
+              </p>
             </div>
           )}
         </aside>

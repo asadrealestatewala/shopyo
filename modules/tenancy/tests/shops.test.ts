@@ -56,6 +56,29 @@ describe('reading shops', () => {
     assert.equal((await tenancy.updateShop(s.id, { whatsappNumber: '' }))?.whatsappNumber, null)
   })
 
+  test('social links are stored as full addresses, only for that shop; off keeps the address, on needs one', async () => {
+    const s = await fx.shop()
+    const other = await fx.shop()
+    assert.deepEqual(s.socialLinks, {})
+    const saved = await tenancy.updateShop(s.id, {
+      socialLinks: {
+        instagram: { url: '@zari', on: true },
+        tiktok: { url: 'tiktok.com/@zari', on: false },
+        x: { url: '', on: false },
+        myspace: { url: 'https://myspace.com/zari', on: true },
+      },
+    })
+    assert.deepEqual(saved?.socialLinks, {
+      instagram: { url: 'https://www.instagram.com/zari', on: true },
+      tiktok: { url: 'https://tiktok.com/@zari', on: false },
+      x: { url: '', on: false },
+    })
+    assert.deepEqual((await tenancy.getShopById(other.id))?.socialLinks, {})
+    await assert.rejects(tenancy.updateShop(s.id, { socialLinks: { instagram: { url: '', on: true } } }))
+    await assert.rejects(tenancy.updateShop(s.id, { socialLinks: { x: { url: 'https://evil.com/x', on: true } } }))
+    assert.deepEqual((await tenancy.updateShop(s.id, { name: 'Zari' }))?.socialLinks, saved?.socialLinks)
+  })
+
   test('updateShop changes what it is given, can set the storefront URL in this mode, and null for an unknown shop', async () => {
     const s = await fx.shop()
     const changed = await tenancy.updateShop(s.id, {

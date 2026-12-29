@@ -2,6 +2,9 @@
 
 ## Unreleased (additive)
 
+- `shop.get()` returns `socialLinks`, the shop's social media pages by network ('' = switched off, absent = never set), and
+  `@shopnex/storefront-sdk/social` has the networks, their names and `socialLink(network, typed)`. The bundled storefront puts them in
+  the theme settings `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url`, `pinterest_url` and `x_url`, whichever theme is on.
 - Product search (`query` of `products.list` and `products.facets`) matches each word of the query, in any order, instead of the whole text as one
   substring, and lists the best matches first when no sort is given. When the shop's database has the `pg_trgm` extension (the migration installs
   it where the database allows), a misspelled word of four letters or more still matches ("sneekers" finds "Sneakers"). The `product.deleted` webhook

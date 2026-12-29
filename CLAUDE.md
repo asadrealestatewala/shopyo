@@ -52,6 +52,8 @@ data must be limited to its shop. Each shop is at `<name>.shopyo.co` or its own 
 - New shops ask customers for a phone number, so sellers can confirm cash on delivery orders.
 - The WhatsApp button is off until the seller enters a number, because it becomes public. Order messages open WhatsApp
   already written; the seller presses send. Nothing is sent automatically.
+- Social media icons are set once, under Settings, General (`shops.socialLinks`), and show in the footer of every theme. The storefront
+  puts them in the theme settings `<network>_url`, so a new theme keeps those six ids and shows an icon only when its link isn't empty.
 - Cash on delivery warnings (refused parcels, same order twice) read only that shop's own orders and never block an order:
   families share phones. Only "refused" and "couldn't be reached" count against a customer.
 - Pay by transfer (JazzCash, Easypaisa, bank): the money goes to the seller's own account and the customer types the transaction ID. That is

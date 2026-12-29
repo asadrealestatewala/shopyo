@@ -6,7 +6,7 @@
 // Shops are Better Auth "organizations" (organization plugin, renamed via modelName): TS keys must match Better Auth field
 // names, DB columns use shop_* naming.
 import { sql } from 'drizzle-orm'
-import { boolean, index, integer, pgTable, text, timestamp, uuid, type AnyPgColumn } from 'drizzle-orm/pg-core'
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid, type AnyPgColumn } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -25,6 +25,9 @@ export const user = pgTable('user', {
 
 export const CHECKOUT_FIELD_RULES = ['hidden', 'optional', 'required'] as const
 export type CheckoutFieldRule = (typeof CHECKOUT_FIELD_RULES)[number]
+
+/** Per network ("instagram"): the page's full address, and whether the shop shows its icon. Off keeps the address. */
+export type ShopSocialLinks = Record<string, { url: string; on: boolean }>
 
 export const shops = pgTable('shops', {
   id: text('id').primaryKey(),
@@ -79,6 +82,9 @@ export const shops = pgTable('shops', {
   // Settings -> General -> WhatsApp. The number customers chat with, digits only with the country code (923001234567).
   // Public: the storefront shows a WhatsApp button that opens a chat with it. null = no button.
   whatsappNumber: text('whatsapp_number'),
+  // Settings -> General -> Social media. The icons every theme shows in its footer. A network that isn't in it was never
+  // set here, so the theme's own social link (saved before this existed) still shows.
+  socialLinks: jsonb('social_links').$type<ShopSocialLinks>().notNull().default({}),
   // Set by the platform's owner, never by the shop (tenancy's shop-status.ts). Paused: customers can't see the shop or order, its
   // staff can still work. Closed: staff are kept out too, and it can be deleted after a waiting time. Both null = open.
   pausedAt: timestamp('paused_at', { withTimezone: true }),

@@ -71,10 +71,21 @@ for (const theme of ['maison', 'storeplate']) {
       assert.ok(html.lastIndexOf('All rights') > html.indexOf('Follow us'))
     })
 
+    test('columns without a social block still show the shop’s icons, once', async () => {
+      const text = block('t', 'text', { heading: 'Visit' })
+      const count = async (...blocks: SectionObject['blocks']) =>
+        (await render(theme, section(blocks))).match(/aria-label="Instagram"/g)?.length
+      assert.equal(await count(text), 1)
+      assert.equal(await count(text, block('s', 'social')), 1)
+      assert.doesNotMatch(await render(theme, section([text]), { instagram_url: '' }), /aria-label="Instagram"/)
+    })
+
     test('more than four blocks stay in four columns; a menu that does not exist shows only its heading', async () => {
       const blocks = [1, 2, 3, 4, 5].map((i) => block(`t${i}`, 'text', { heading: `H${i}` }))
       assert.match(await render(theme, section(blocks)), /--footer-columns: 4/)
-      const gone = await render(theme, section([block('m', 'menu', { heading: 'Gone', menu: 'nope' })]))
+      const gone = await render(theme, section([block('m', 'menu', { heading: 'Gone', menu: 'nope' })]), {
+        instagram_url: '',
+      })
       assert.match(gone, />Gone</)
       assert.doesNotMatch(gone, /<a href/)
     })

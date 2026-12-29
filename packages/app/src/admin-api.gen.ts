@@ -2504,6 +2504,12 @@ export interface operations {
                         /** @enum {string} */
                         checkoutAddress2: "hidden" | "optional" | "required";
                         whatsappNumber: string | null;
+                        socialLinks: {
+                            [key: string]: {
+                                url: string;
+                                on: boolean;
+                            };
+                        };
                         /** Format: date-time */
                         createdAt: string;
                         storefrontUrlManaged: boolean;
@@ -2538,6 +2544,32 @@ export interface operations {
                     customerAccounts?: boolean;
                     shipToCountries?: string[];
                     whatsappNumber?: (string | null) | null;
+                    socialLinks?: {
+                        facebook?: {
+                            url: string;
+                            on: boolean;
+                        };
+                        instagram?: {
+                            url: string;
+                            on: boolean;
+                        };
+                        tiktok?: {
+                            url: string;
+                            on: boolean;
+                        };
+                        youtube?: {
+                            url: string;
+                            on: boolean;
+                        };
+                        pinterest?: {
+                            url: string;
+                            on: boolean;
+                        };
+                        x?: {
+                            url: string;
+                            on: boolean;
+                        };
+                    };
                     /** @enum {string} */
                     checkoutPhone?: "hidden" | "optional" | "required";
                     /** @enum {string} */
@@ -2582,6 +2614,12 @@ export interface operations {
                         /** @enum {string} */
                         checkoutAddress2: "hidden" | "optional" | "required";
                         whatsappNumber: string | null;
+                        socialLinks: {
+                            [key: string]: {
+                                url: string;
+                                on: boolean;
+                            };
+                        };
                         /** Format: date-time */
                         createdAt: string;
                         storefrontUrlManaged: boolean;

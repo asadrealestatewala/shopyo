@@ -4,6 +4,7 @@ import { db, type Conn } from '@shopnex/db'
 import { DEFAULT_SHOP_ID, ROOT_DOMAIN, isMultiTenant } from './config'
 import { isChoosableSlug, isStarterSlug, isSubdomainSlug, subdomainUrl } from './subdomains'
 import { canonicalLanguage } from '@shopnex/languages/contract'
+import { SOCIAL_NETWORKS, socialLink } from '@shopnex/storefront-sdk/social'
 import { whatsappNumber } from '@shopnex/storefront-sdk/whatsapp'
 import { likePattern } from './platform'
 import { shopDomains, shopMembers } from './tenancy.schema'
@@ -78,6 +79,7 @@ export async function updateShop(
       | 'customerAccounts'
       | 'shipToCountries'
       | 'whatsappNumber'
+      | 'socialLinks'
       | 'checkoutPhone'
       | 'checkoutCompany'
       | 'checkoutAddress2'
@@ -97,6 +99,18 @@ export async function updateShop(
     if (!number) throw new Error('Not a number WhatsApp can use')
     values.whatsappNumber = number
   } else if (values.whatsappNumber === '') values.whatsappNumber = null
+  if (values.socialLinks) {
+    const typed = values.socialLinks
+    values.socialLinks = Object.fromEntries(
+      SOCIAL_NETWORKS.flatMap((network) => {
+        const entry = typed[network]
+        if (!entry) return []
+        const url = socialLink(network, entry.url)
+        if (!url && entry.on) throw new Error(`Not a ${network} page`)
+        return [[network, { url: url ?? '', on: entry.on }]]
+      }),
+    )
+  }
   if (Object.keys(values).length === 0) return getShopById(id)
   const [shop] = await db.update(shops).set(values).where(eq(shops.id, id)).returning()
   return withStorefrontUrl(shop ?? null)
