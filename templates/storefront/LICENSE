@@ -10,6 +10,8 @@ The Hydrogen theme (themes/hydrogen) is a port of hydrogen-theme by Miguel Monta
 (https://github.com/montalvomiguelo/hydrogen-theme), Copyright (c) Miguel Montalvo, MIT License.
 The Bagh, Noor and Rang themes' designs (themes/bagh, themes/noor, themes/rang) are Shopyo's own; their markup and scripts started
 from the Hydrogen theme above.
+The Resham theme's design, scene and prints (themes/resham) are Shopyo's own; its markup and scripts started from the Bagh theme.
+Its moving fabric is drawn with three.js (https://threejs.org), Copyright (c) 2010-2025 three.js authors, MIT License.
 The Shopco theme's design (themes/shopco) is based on the SHOP.CO e-commerce website kit by
 TODO-creator-name (TODO-figma-community-link), Creative Commons Attribution 4.0
 (https://creativecommons.org/licenses/by/4.0/); the theme's markup and code are new.

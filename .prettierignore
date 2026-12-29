@@ -12,6 +12,7 @@ apps/*/drizzle/meta
 next-env.d.ts
 *.tsbuildinfo
 templates/storefront/themes/*/assets/theme.*
+templates/storefront/themes/*/assets/scene.js
 templates/storefront/public/shopnex
 
 # Vendored

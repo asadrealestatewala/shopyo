@@ -40,6 +40,7 @@ themes/
   bagh/                herbal care and skincare: products on a shelf, tiles to shop by ingredient; started from hydrogen
   noor/                skincare: a product with notes around it, and a routine in steps with Morning and Night; started from bagh
   rang/                makeup: the products' shades as color tiles, dots and squares; started from noor
+  resham/              fabric and clothes: photos hang from a rail as moving 3D cloth (src/scene.ts); started from bagh
 ```
 
 ## A theme
@@ -55,6 +56,7 @@ themes/<id>/
   assets/                served at /shopnex/assets/<id>/…, linked with {{ 'file' | asset_url }}
   src/theme.css          → assets/theme.css (Tailwind, scanning the theme's folder)
   src/theme.ts           → assets/theme.js (esbuild: TypeScript, npm packages, React islands)
+  src/scene.ts           → assets/scene.js (optional: a 3D scene, loaded only when it will be shown; see src/runtime/stage.ts)
 ```
 
 Add the folder to `themes/index.json`. `pnpm dev` rebuilds `assets/theme.css` and `assets/theme.js` on change

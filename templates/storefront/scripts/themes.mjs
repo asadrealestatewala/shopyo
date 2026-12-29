@@ -3,6 +3,7 @@
 //
 //   themes/{id}/src/theme.css → themes/{id}/assets/theme.css   Tailwind (scans the theme's folder)
 //   themes/{id}/src/theme.ts  → themes/{id}/assets/theme.js    esbuild: TypeScript, npm packages, React islands
+//   themes/{id}/src/scene.ts  → themes/{id}/assets/scene.js    the same, for a 3D scene the theme's script loads when needed
 //   src/runtime/preview.ts    → built/preview.js               the theme editor's preview connector (served by
 //                                                              src/pages/shopnex/preview.js.ts)
 //   src/runtime/consent.ts    → built/consent.js               what holds back scripts until a visitor agrees (served
@@ -34,6 +35,8 @@ export async function buildThemes({ watch = false } = {}) {
     const dir = join(themesDir, id)
     if (existsSync(join(dir, 'src/theme.ts')))
       scripts.push({ name: id, entry: join(dir, 'src/theme.ts'), out: join(dir, 'assets/theme.js') })
+    if (existsSync(join(dir, 'src/scene.ts')))
+      scripts.push({ name: `${id} scene`, entry: join(dir, 'src/scene.ts'), out: join(dir, 'assets/scene.js') })
     if (existsSync(join(dir, 'src/theme.css')))
       styles.push({ name: id, entry: join(dir, 'src/theme.css'), out: join(dir, 'assets/theme.css') })
   }

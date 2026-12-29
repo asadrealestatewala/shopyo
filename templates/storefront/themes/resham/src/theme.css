@@ -1,0 +1,421 @@
+/* Resham's styles, built to assets/theme.css. Colors and fonts are CSS variables that layout/theme.liquid
+   overrides with the merchant's settings, so they change without a rebuild. Tailwind scans the theme's folder
+   (templates and scripts) for classes. */
+@import 'tailwindcss' source('../');
+
+/* ── Resham design tokens ────────────────────────────────────
+   Printed fabric on a brass rail: white wall, ajrak indigo, a little madder red, tall high-contrast letters (Gloock). */
+@theme {
+  --color-primary: #17224f;
+  --color-contrast: #ffffff;
+  --color-panel: #eef0f7;
+  --color-accent: #a8281c;
+
+  --font-body: 'Albert Sans', system-ui, sans-serif;
+
+  --spacing-nav: var(--height-nav);
+  --spacing-screen-no-nav: calc(var(--screen-height, 100vh) - var(--height-nav));
+  --spacing-mobile-gallery: calc(100vw - 3rem);
+  --spacing-prose-narrow: 45ch;
+  --spacing-prose-wide: 80ch;
+
+  --text-display: var(--font-size-display);
+  --text-display--line-height: 1.05;
+  --text-title: var(--font-size-title);
+  --text-title--line-height: 1.12;
+  --text-heading: var(--font-size-heading);
+  --text-heading--line-height: 1.25;
+  --text-lead: var(--font-size-lead);
+  --text-lead--line-height: 1.333;
+  --text-copy: var(--font-size-copy);
+  --text-copy--line-height: 1.5;
+  --text-fine: var(--font-size-fine);
+  --text-fine--line-height: 1.333;
+
+  --shadow-border: inset 0px 0px 0px 1px color-mix(in oklab, var(--color-primary) 8%, transparent);
+}
+
+:root {
+  --font-heading: 'Gloock', Georgia, serif;
+  --heading-weight: 400;
+
+  --font-size-fine: 0.875rem;
+  --font-size-copy: 1rem;
+  --font-size-lead: 1.125rem;
+  --font-size-heading: 1.5rem;
+  --font-size-title: 1.9375rem;
+  --font-size-display: 2.6875rem;
+  --height-nav: 3.75rem;
+  --screen-height: 100vh;
+
+  @media (min-width: 32em) {
+    --height-nav: 4.25rem;
+  }
+  @media (min-width: 48em) {
+    --height-nav: 4.75rem;
+    --font-size-heading: 1.875rem;
+    --font-size-title: 2.75rem;
+    --font-size-display: clamp(3rem, 5.2vw, 4.75rem);
+  }
+  @supports (height: 100lvh) {
+    --screen-height: 100lvh;
+  }
+}
+
+* {
+  font-variant-ligatures: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+html {
+  overflow-x: clip;
+  scroll-padding-top: 10rem;
+}
+
+/* Components sit in their layer so utilities (hidden, padding…) can override them */
+@layer components {
+  .font-heading {
+    font-family: var(--font-heading);
+    font-weight: var(--heading-weight);
+    margin: 0;
+  }
+
+  .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+  }
+
+  /* filled button */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--color-primary);
+    color: var(--color-contrast);
+    font-weight: 700;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover {
+    opacity: 0.85;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* variant values: boxes, the chosen one filled */
+  .opt {
+    cursor: pointer;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.25rem 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-primary) 40%, transparent);
+  }
+  .opt[aria-pressed='true'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-contrast);
+  }
+  .opt[data-unavailable] {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  /* ── the rail (sections/rail.liquid) ──
+     Photos hang still from a brass rail. With 3D on, src/scene.ts draws them as moving fabric in the canvas and
+     [data-moving] hides the still ones. */
+  .rail {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(var(--color-panel), var(--color-contrast) 88%);
+  }
+  .rail-stage {
+    position: relative;
+    height: min(62svh, 30rem);
+  }
+  .rail-bar {
+    position: absolute;
+    inset-inline: 0;
+    top: 2.25rem;
+    height: 0.625rem;
+    background: linear-gradient(#8a5f1c, #f3d48a 32%, #c9973f 55%, #7a5216);
+  }
+  .rail-hang {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 2.5rem 1.25rem 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    list-style: none;
+  }
+  .rail-hang li {
+    height: 100%;
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .rail-hang li:first-child {
+    margin-inline-start: auto;
+  }
+  .rail-hang li:last-child {
+    margin-inline-end: auto;
+  }
+  .rail-hang img {
+    height: 100%;
+    width: auto;
+    max-width: 72vw;
+    background: #fff;
+    object-fit: cover;
+    box-shadow: 0.75rem 1.25rem 1.75rem -0.75rem color-mix(in oklab, var(--color-primary) 45%, transparent);
+  }
+  .rail canvas {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+  .rail canvas:active {
+    cursor: grabbing;
+  }
+  .rail[data-moving] canvas {
+    display: block;
+  }
+  .rail[data-moving] :is(.rail-hang, .rail-bar) {
+    visibility: hidden;
+  }
+  .rail-say {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 0.875rem;
+    padding: 0.5rem 1.25rem 2.25rem;
+  }
+  .rail-item {
+    display: none;
+    width: 100%;
+    gap: 0.875rem;
+  }
+  .rail-item.show {
+    display: grid;
+  }
+  .swatch {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    place-items: center;
+  }
+  .swatch img {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow:
+      0 0 0 2px var(--color-contrast),
+      0 0 0 3px color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+  .swatch[aria-pressed='true'] img {
+    box-shadow:
+      0 0 0 2px var(--color-contrast),
+      0 0 0 5px var(--color-primary);
+  }
+  @media (min-width: 48em) {
+    .rail-say {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 64em) {
+    .rail {
+      height: min(47.5rem, calc(100svh - var(--height-nav)));
+      min-height: 36rem;
+    }
+    .rail-stage {
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+    .rail-hang {
+      inset-inline-start: 46%;
+      padding-bottom: 4rem;
+    }
+    .rail-hang img {
+      max-width: 26rem;
+    }
+    .rail canvas {
+      mask-image: linear-gradient(#000 88%, transparent);
+    }
+    .rail-say {
+      height: 100%;
+      width: 44%;
+      align-content: center;
+      gap: 1.25rem;
+      padding: 5rem 0 2rem;
+      padding-inline-start: 3rem;
+      pointer-events: none;
+    }
+    .rail-say > * {
+      pointer-events: auto;
+    }
+    .rail-item {
+      gap: 1.25rem;
+      justify-items: start;
+    }
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+
+    @media (min-width: 48em) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.25rem 1rem;
+    }
+    @media (min-width: 64em) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .tab {
+    margin: 0 !important;
+    border-top: 1px solid color-mix(in oklab, var(--color-primary) 25%, transparent);
+  }
+  .foot-links a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  /* a row of cards you swipe */
+  .swimlane {
+    display: grid;
+    width: 100%;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 0.75rem;
+    overflow-x: scroll;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    padding: 0 1.25rem 0.25rem;
+  }
+
+  .hidden-scroll {
+    scrollbar-width: none;
+  }
+  .hidden-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* <details> without the marker */
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] > summary .icon-caret {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-fade {
+  animation: fadeIn 0.18s ease both;
+}
+@keyframes slideIn {
+  from {
+    transform: translateX(calc(24px * var(--toward-end, 1)));
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.anim-slide {
+  animation: slideIn 0.22s ease both;
+}
+
+/* Merchant-written HTML: product descriptions and content pages */
+.rte {
+  line-height: 1.6;
+}
+.rte > * + * {
+  margin-top: 1em;
+}
+.rte :is(h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  line-height: 1.25;
+  margin-top: 1.6em;
+}
+.rte :is(h1, h2, h3, h4):first-child {
+  margin-top: 0;
+}
+.rte h1 {
+  font-size: 1.75rem;
+}
+.rte h2 {
+  font-size: 1.5rem;
+}
+.rte h3 {
+  font-size: 1.25rem;
+}
+.rte a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rte :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+.rte ul {
+  list-style: disc;
+}
+.rte ol {
+  list-style: decimal;
+}
+.rte blockquote {
+  border-inline-start: 2px solid currentColor;
+  padding-inline-start: 1em;
+}
+.rte img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

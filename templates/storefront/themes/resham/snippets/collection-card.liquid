@@ -1,0 +1,12 @@
+{%- comment -%} One card of the collection list. Params: c (the collection), attrs (the block's editor attributes; empty when the shop's first collections are shown) {%- endcomment -%}
+<div {{ attrs }} class="relative">
+  <a href="{{ c.url }}" class="absolute inset-0 z-[1]"><span class="sr-only">{{ c.title }}</span></a>
+  <div class="grid gap-3">
+    <div class="aspect-square overflow-hidden bg-panel">
+      {%- if c.image %}
+        {% render 'product-photo', image: c.image, title: c.title, width: 800 %}
+      {%- endif %}
+    </div>
+    <h3 class="font-heading text-[1.375rem]">{{ c.title }}</h3>
+  </div>
+</div>
