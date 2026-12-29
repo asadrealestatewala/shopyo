@@ -2,11 +2,13 @@
 // and a loop that is kind to phones. It draws only while the canvas is on the screen, draws fewer pixels when the phone is
 // slow, and gives up (so the theme shows its still pictures again) when that isn't enough or motion is not wanted.
 import {
+  CanvasTexture,
   MathUtils,
   NeutralToneMapping,
   PCFSoftShadowMap,
   PMREMGenerator,
   Scene,
+  SRGBColorSpace,
   WebGLRenderer,
   type PerspectiveCamera,
 } from 'three'
@@ -140,4 +142,32 @@ export function createStage(canvas: HTMLCanvasElement, options: Options): Stage 
 export function spring(value: { x: number; v: number }, to: number, stiffness: number, damping: number, dt: number) {
   value.v += ((to - value.x) * stiffness - value.v * damping) * dt
   value.x += value.v * dt
+}
+
+/** The photo, loaded so that WebGL may read it. Fails for a photo on another site that doesn't allow that. */
+export async function loadPhoto(src: string) {
+  const image = new Image()
+  image.crossOrigin = 'anonymous'
+  image.src = src
+  await image.decode()
+  // A cut-out photo would leave holes: white shows through it, as on the page
+  const paper = document.createElement('canvas')
+  paper.width = image.naturalWidth
+  paper.height = image.naturalHeight
+  const paint = paper.getContext('2d')!
+  paint.fillStyle = '#fff'
+  paint.fillRect(0, 0, paper.width, paper.height)
+  paint.drawImage(image, 0, 0)
+  return paper
+}
+
+/** The photo as a texture that covers a surface `shape` times as wide as it is high; what doesn't fit is trimmed evenly */
+export function coverTexture(photo: HTMLCanvasElement, shape: number, renderer: WebGLRenderer) {
+  const map = new CanvasTexture(photo)
+  map.colorSpace = SRGBColorSpace
+  map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+  const excess = photo.width / photo.height / shape
+  map.repeat.set(Math.min(1, 1 / excess), Math.min(1, excess))
+  map.offset.set((1 - map.repeat.x) / 2, (1 - map.repeat.y) / 2)
+  return map
 }

@@ -1,7 +1,6 @@
-// Resham's moving fabric (assets/scene.js, loaded by src/rail.ts): each product photo is a cloth hanging by rings from a
+// Resham's moving fabric (assets/scene.js, loaded by src/runtime/showcase.ts): each product photo is a cloth hanging by rings from a
 // brass rail. It sways in a light breeze, swings when the row slides, and can be swiped. The photo's own shape sets the cloth's.
 import {
-  CanvasTexture,
   Color,
   CylinderGeometry,
   DirectionalLight,
@@ -15,48 +14,20 @@ import {
   PlaneGeometry,
   Raycaster,
   ShadowMaterial,
-  SRGBColorSpace,
   TorusGeometry,
   Vector2,
 } from 'three'
-import { createStage, spring } from '../../../src/runtime/stage'
+import type { MountScene } from '../../../src/runtime/showcase'
+import { coverTexture, createStage, loadPhoto, spring } from '../../../src/runtime/stage'
 
 const HEIGHT = 3.7
 const BETWEEN = 0.55
 const COLUMNS = 44
 const ROWS = 34
 
-type Options = {
-  start: number
-  rtl: boolean
-  color: string
-  /** The product in front changed by swiping */
-  show(index: number): void
-  /** The cloth in front was tapped */
-  open(index: number): void
-  moving(on: boolean): void
-}
-
-/** The photo, loaded so that WebGL may read it. Fails for a photo on another site that doesn't allow that. */
-async function photo(src: string) {
-  const image = new Image()
-  image.crossOrigin = 'anonymous'
-  image.src = src
-  await image.decode()
-  // A cut-out photo would leave holes in the fabric: white shows through it, as on the page
-  const paper = document.createElement('canvas')
-  paper.width = image.naturalWidth
-  paper.height = image.naturalHeight
-  const paint = paper.getContext('2d')!
-  paint.fillStyle = '#fff'
-  paint.fillRect(0, 0, paper.width, paper.height)
-  paint.drawImage(image, 0, 0)
-  return paper
-}
-
-export async function mount(canvas: HTMLCanvasElement, photos: HTMLImageElement[], options: Options) {
+export const mount: MountScene = async (canvas, photos, options) => {
   if (!photos.length) return null
-  const images = await Promise.all(photos.map((el) => photo(el.src)))
+  const images = await Promise.all(photos.map((el) => loadPhoto(el.src)))
   const side = options.rtl ? -1 : 1
   const camera = new PerspectiveCamera(30, 1, 0.1, 60)
   const pivot = new Group()
@@ -156,13 +127,7 @@ export async function mount(canvas: HTMLCanvasElement, photos: HTMLImageElement[
   const ring = new TorusGeometry(0.105, 0.018, 10, 28)
   images.forEach((image, n) => {
     const width = widths[n]!
-    const map = new CanvasTexture(image)
-    map.colorSpace = SRGBColorSpace
-    map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
-    // Cover: a photo wider or taller than the cloth is trimmed evenly
-    const shape = image.width / image.height / (width / HEIGHT)
-    map.repeat.set(Math.min(1, 1 / shape), Math.min(1, shape))
-    map.offset.set((1 - map.repeat.x) / 2, (1 - map.repeat.y) / 2)
+    const map = coverTexture(image, width / HEIGHT, renderer)
     const cloth = new Mesh(
       new PlaneGeometry(width, HEIGHT, COLUMNS, ROWS),
       new MeshPhysicalMaterial({

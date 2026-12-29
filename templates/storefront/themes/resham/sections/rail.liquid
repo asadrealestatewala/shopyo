@@ -1,6 +1,6 @@
 {%- comment -%}
   Moving fabric: the shop's products hang from a brass rail, with the chosen one's name, price and button beside them.
-  The photos hang still first; src/rail.ts then loads scene.js, which draws the same photos as fabric that sways, unless
+  The photos hang still first; src/runtime/showcase.ts then loads scene.js, which draws the same photos as fabric that sways, unless
   the phone can't, or its owner asked for less motion or to save data. A shop without photos yet shows three plain prints.
 {%- endcomment -%}
 {%- assign s = section.settings -%}
@@ -12,15 +12,15 @@
 {%- endfor -%}
 {%- assign heading = s.heading | default: shop.name -%}
 {%- assign prints = 'print-1.webp,print-2.webp,print-3.webp' | split: ',' -%}
-<section class="rail" data-rail {% if s.moving %}data-scene="{{ 'scene.js' | asset_url }}"{% endif %}>
+<section class="rail" data-show {% if s.moving %}data-scene="{{ 'scene.js' | asset_url }}"{% endif %}>
   <div class="rail-stage">
     <div class="rail-bar" aria-hidden="true"></div>
-    <ul class="rail-hang hidden-scroll" {% if picks.size > 0 %}aria-label="{{ 'general.on_the_rail' | t }}"{% else %}aria-hidden="true"{% endif %}>
+    <ul class="rail-hang hidden-scroll" data-show-row {% if picks.size > 0 %}aria-label="{{ 'general.on_the_rail' | t }}"{% else %}aria-hidden="true"{% endif %}>
       {%- for p in picks %}
-        <li><a href="{{ p.url }}" class="block h-full"><img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ p.featured_image.alt | default: p.title }}" {% if section.index0 > 0 or forloop.index > 2 %}loading="lazy"{% endif %} data-cloth /></a></li>
+        <li><a href="{{ p.url }}" class="block h-full"><img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ p.featured_image.alt | default: p.title }}" {% if section.index0 > 0 or forloop.index > 2 %}loading="lazy"{% endif %} data-show-photo /></a></li>
       {%- else %}
         {%- for print in prints %}
-          <li><img src="{{ print | asset_url }}" alt="" width="512" height="768" data-cloth /></li>
+          <li><img src="{{ print | asset_url }}" alt="" width="512" height="768" data-show-photo /></li>
         {%- endfor %}
       {%- endfor %}
     </ul>
@@ -32,7 +32,7 @@
     {%- if picks.size > 0 %}
       <div class="w-full" aria-live="polite">
         {%- for p in picks %}
-          <div data-rail-item class="rail-item {% if forloop.first %}show{% endif %}">
+          <div data-show-item class="rail-item {% if forloop.first %}show{% endif %}">
             <div class="grid gap-0.5">
               <h3 class="m-0 text-[1.3125rem] leading-snug font-bold"><a href="{{ p.url }}" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{{ p.title }}</a></h3>
               {% render 'price', product: p, class: 'text-lead' %}
@@ -50,7 +50,7 @@
       {%- if picks.size > 1 %}
         <div class="-ms-1.5 flex flex-wrap">
           {%- for p in picks %}
-            <button type="button" class="swatch" data-rail-pick aria-label="{{ p.title }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ p.featured_image | image_url: width: 100 }}" alt="" /></button>
+            <button type="button" class="swatch" data-show-pick aria-label="{{ p.title }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ p.featured_image | image_url: width: 100 }}" alt="" /></button>
           {%- endfor %}
         </div>
       {%- endif %}
