@@ -1,0 +1,18 @@
+{%- comment -%} A product: its photo on a tinted panel, title and price. The whole card is the link. {% render 'product-card', product: p %} {%- endcomment -%}
+<div class="relative">
+  <a href="{{ product.url }}" class="absolute inset-0 z-[1] rounded-2xl">
+    <span class="sr-only">{{ product.title }}</span>
+  </a>
+  <div class="grid gap-3">
+    <div class="relative isolate aspect-square overflow-hidden rounded-2xl stage">
+      {% render 'product-photo', image: product.featured_image, title: product.title, width: 600 %}
+      {%- unless product.available %}
+        <span class="absolute top-3 start-3 rounded-2xl bg-primary px-2 py-1 text-fine text-contrast">{{ 'product.sold_out' | t }}</span>
+      {%- endunless %}
+    </div>
+    <div class="grid gap-0.5">
+      <h3 class="m-0 text-copy font-semibold">{{ product.title }}</h3>
+      {% render 'price', product: product %}
+    </div>
+  </div>
+</div>

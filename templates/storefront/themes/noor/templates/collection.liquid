@@ -1,0 +1,69 @@
+{%- comment -%}
+  /products and /collections/{handle}: the title and description, then the products two to four across with
+  sort options and paging
+{%- endcomment -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign page_title = 'general.shop' | t -%}
+{%- endif -%}
+{%- assign heading = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign heading = 'collection.all_products' | t -%}
+{%- endif -%}
+{%- if search.performed -%}
+  {%- if search.terms == blank -%}
+    {%- assign heading = 'general.search' | t -%}
+  {%- else -%}
+    {%- assign heading = 'collection.search_results' | t: terms: search.terms -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign description = collection.description | strip_html | strip -%}
+<main>
+  <div class="grid w-full justify-items-start gap-3 px-5 pt-7 md:px-8 md:pt-10 lg:px-12">
+    <h1 class="font-heading text-title text-balance">{{ heading }}</h1>
+    {%- if description != blank %}
+      <p class="m-0 max-w-prose-narrow text-copy"><bdi>{{ description }}</bdi></p>
+    {%- endif %}
+  </div>
+
+  <div class="grid w-full grid-cols-[minmax(0,1fr)] gap-4 px-5 py-6 md:gap-6 md:px-8 lg:px-12">
+    {% render 'filters', collection: collection, search: search %}
+
+    {%- if collection.sort_options.size > 0 and collection.products.size > 0 %}
+      <label class="flex flex-wrap items-center justify-end gap-2 text-copy">
+        {{ 'collection.sort_by' | t }}
+        <select data-sort aria-label="{{ 'collection.sort' | t }}" class="cursor-pointer border-0 bg-transparent min-h-11 pe-8 ps-0 font-bold focus:ring-0 focus:outline-none">
+          {%- for option in collection.sort_options %}
+            <option value="{{ option.url }}" {% if option.selected %}selected{% endif %}>{{ option.name }}</option>
+          {%- endfor %}
+        </select>
+      </label>
+    {%- endif %}
+
+    {%- if collection.products.size == 0 %}
+      <p class="m-0 py-12 text-copy">{% if collection.active_filters.size > 0 %}{{ 'collection.no_products_match_these_filters' | t }}{% elsif search.performed and search.terms == blank %}{{ 'collection.search_for_something' | t }}{% elsif search.performed %}{{ 'collection.no_products_found' | t }}{% else %}{{ 'collection.no_products_found_period' | t }}{% endif %}</p>
+    {%- else %}
+      <div class="card-grid">
+        {%- for p in collection.products %}
+          {% render 'product-card', product: p %}
+        {%- endfor %}
+      </div>
+    {%- endif %}
+
+    {%- if paginate.next or paginate.first %}
+      <nav aria-label="{{ 'general.pagination' | t }}" class="flex items-center justify-between pt-4">
+        {%- if paginate.first %}
+          <a href="{{ paginate.first.url }}" class="flex min-h-11 items-center gap-2 font-bold">
+            {% render 'icon', name: 'arrow-left', class: 'icon' %} {{ 'collection.first_page' | t }}
+          </a>
+        {%- else %}
+          <span></span>
+        {%- endif %}
+        {%- if paginate.next %}
+          <a href="{{ paginate.next.url }}" class="flex min-h-11 items-center gap-2 font-bold">
+            {{ 'collection.next_page' | t }} {% render 'icon', name: 'arrow-right', class: 'icon' %}
+          </a>
+        {%- endif %}
+      </nav>
+    {%- endif %}
+  </div>
+</main>

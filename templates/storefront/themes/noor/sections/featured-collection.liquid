@@ -1,0 +1,13 @@
+{%- comment -%} Products: a heading over a grid of product cards, from one collection or the newest {%- endcomment -%}
+{%- assign source = section.settings.collection | default: collections.all -%}
+{%- assign products = source.products | slice: 0, section.settings.limit -%}
+{%- if products.size > 0 -%}
+  <section class="grid w-full gap-4 px-5 py-7 md:gap-6 md:px-8 md:py-10 lg:px-12">
+    {%- if section.settings.heading != blank %}<h2 class="font-heading text-title text-balance">{{ section.settings.heading }}</h2>{% endif %}
+    <div class="card-grid">
+      {%- for p in products %}
+        {% render 'product-card', product: p %}
+      {%- endfor %}
+    </div>
+  </section>
+{%- endif -%}

@@ -38,6 +38,7 @@ themes/
   shopco/              a bold fashion store (wide uppercase type, pill buttons, rounded cards); plain scripts
   hydrogen/            a quiet store in Shopify Hydrogen's style (system type, 4:5 photos, sticky gallery); plain scripts
   bagh/                herbal care and skincare: products on a shelf, tiles to shop by ingredient; started from hydrogen
+  noor/                skincare: a product with notes around it, and a routine in steps with Morning and Night; started from bagh
 ```
 
 ## A theme
