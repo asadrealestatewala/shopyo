@@ -167,6 +167,8 @@ const image = (value: Image | null | undefined) => (value ? new ImageDrop(value)
 
 const optionsOf = (variant: ProductVariant) => Object.fromEntries(variant.selectedOptions.map((o) => [o.name, o.value]))
 
+const isOnSale = (v: ProductVariant) => !!v.compareAtPrice && v.compareAtPrice.amountMinor > v.price.amountMinor
+
 export class VariantDrop extends Drop {
   #variant: ProductVariant
   #product: Product
@@ -369,6 +371,21 @@ export class ProductDrop extends Drop {
   }
   get compare_at_price_max() {
     return money(this.#product.compareAtPriceRange?.maxVariantPrice)
+  }
+  /**
+   * The regular price to strike through next to `price_min`: that of the cheapest variant itself, null when it isn't
+   * on sale. compare_at_price_min and _max may belong to another variant, and would make a sale look bigger than it is.
+   */
+  get was_price() {
+    const { amountMinor } = this.#product.priceRange.minVariantPrice
+    const cheapest = this.#product.variants.filter((v) => v.price.amountMinor === amountMinor)
+    if (!cheapest.every(isOnSale)) return null
+    const was = cheapest.flatMap((v) => v.compareAtPrice ?? [])
+    return money(was.sort((a, b) => a.amountMinor - b.amountMinor)[0])
+  }
+  /** Any variant is on sale, also when the cheapest one isn't */
+  get on_sale() {
+    return this.#product.variants.some(isOnSale)
   }
   get created_at() {
     return this.#product.createdAt

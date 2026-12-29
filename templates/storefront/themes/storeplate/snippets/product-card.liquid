@@ -32,8 +32,8 @@
       <span class="text-base font-bold text-text-dark md:text-xl">
         {%- if product.price_varies %}{{ 'product.from' | t }} {% endif %}{{ product.price_min | money -}}
       </span>
-      {%- if product.compare_at_price_max > product.price_min %}
-        <s class="text-xs font-medium text-text-light md:text-base">{{ product.compare_at_price_max | money }}</s>
+      {%- if product.was_price %}
+        <s class="text-xs font-medium text-text-light md:text-base">{{ product.was_price | money }}</s>
       {%- endif %}
     </div>
   </div>
