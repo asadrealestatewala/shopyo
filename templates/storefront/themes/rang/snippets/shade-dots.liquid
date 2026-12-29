@@ -1,0 +1,22 @@
+{%- comment -%} A product's shades as small dots, up to five and how many more. {% render 'shade-dots', product: p %} {%- endcomment -%}
+{%- assign count = 0 -%}
+{%- assign names = '' | split: ',' -%}
+{%- capture dots -%}
+  {%- for option in product.options_with_values -%}
+    {%- for value in option.values -%}
+      {%- capture shade -%}{% render 'shade-color', name: value.name %}{%- endcapture -%}
+      {%- if shade != blank -%}
+        {%- assign count = count | plus: 1 -%}
+        {%- assign names = names | push: value.name -%}
+        {%- if count <= 5 -%}<span class="dot" style="--shade:{{ shade }}"></span>{%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if count > 1 -%}
+  <div class="mt-1 flex items-center gap-1.5" aria-hidden="true">
+    {{- dots -}}
+    {%- if count > 5 %}<bdi class="text-fine">+{{ count | minus: 5 }}</bdi>{% endif -%}
+  </div>
+  <span class="sr-only">{{ 'product.shades' | t }}: {{ names | join: ', ' }}</span>
+{%- endif -%}
