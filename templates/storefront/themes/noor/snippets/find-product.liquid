@@ -1,0 +1,24 @@
+{%- comment -%}
+  The handle of the first product whose name, type or tags have one of the words (commas between them); nothing when none does.
+  A product with that exact name wins. {% capture handle %}{% render 'find-product', words: '…', products: collections.all.products %}{% endcapture %}
+{%- endcomment -%}
+{%- assign wanted = words | downcase | split: ',' -%}
+{%- assign exact = words | strip | downcase -%}
+{%- assign found = '' -%}
+{%- for p in products -%}
+  {%- assign name = p.title | downcase -%}
+  {%- if name == exact -%}{%- assign found = p.handle -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- if found == '' -%}
+  {%- for word in wanted -%}
+    {%- assign w = word | strip -%}
+    {%- if w != '' and found == '' -%}
+      {%- for p in products -%}
+        {%- capture about -%}{{ p.title | raw }} | {{ p.type | raw }} | {{ p.tags | join: ' | ' | raw }}{%- endcapture -%}
+        {%- assign about = about | downcase -%}
+        {%- if about contains w -%}{%- assign found = p.handle -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{{- found -}}
