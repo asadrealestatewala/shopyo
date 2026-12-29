@@ -1,0 +1,59 @@
+{%- comment -%}
+  Moving fabric: the shop's products hang from a brass rail, with the chosen one's name, price and button beside them.
+  The photos hang still first; src/rail.ts then loads scene.js, which draws the same photos as fabric that sways, unless
+  the phone can't, or its owner asked for less motion or to save data. A shop without photos yet shows three plain prints.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign source = s.collection | default: collections.all -%}
+{%- assign limit = s.limit | default: 4 -%}
+{%- assign picks = '' | split: ',' -%}
+{%- for p in source.products -%}
+  {%- if p.featured_image and picks.size < limit -%}{%- assign picks = picks | push: p -%}{%- endif -%}
+{%- endfor -%}
+{%- assign heading = s.heading | default: shop.name -%}
+{%- assign prints = 'print-1.webp,print-2.webp,print-3.webp' | split: ',' -%}
+<section class="rail" data-rail {% if s.moving %}data-scene="{{ 'scene.js' | asset_url }}"{% endif %}>
+  <div class="rail-stage">
+    <div class="rail-bar" aria-hidden="true"></div>
+    <ul class="rail-hang hidden-scroll" {% if picks.size > 0 %}aria-label="{{ 'general.on_the_rail' | t }}"{% else %}aria-hidden="true"{% endif %}>
+      {%- for p in picks %}
+        <li><a href="{{ p.url }}" class="block h-full"><img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ p.featured_image.alt | default: p.title }}" {% if section.index0 > 0 or forloop.index > 2 %}loading="lazy"{% endif %} data-cloth /></a></li>
+      {%- else %}
+        {%- for print in prints %}
+          <li><img src="{{ print | asset_url }}" alt="" width="512" height="768" data-cloth /></li>
+        {%- endfor %}
+      {%- endfor %}
+    </ul>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="rail-say">
+    {%- if heading != blank %}<h2 class="font-heading max-w-[12ch] text-display text-balance lg:max-w-[9ch]">{{ heading }}</h2>{% endif %}
+    {%- if s.text != blank %}<p class="m-0 max-w-prose-narrow text-lead whitespace-pre-line">{{ s.text }}</p>{% endif %}
+    {%- if picks.size > 0 %}
+      <div class="w-full" aria-live="polite">
+        {%- for p in picks %}
+          <div data-rail-item class="rail-item {% if forloop.first %}show{% endif %}">
+            <div class="grid gap-0.5">
+              <h3 class="m-0 text-[1.3125rem] leading-snug font-bold"><a href="{{ p.url }}" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{{ p.title }}</a></h3>
+              {% render 'price', product: p, class: 'text-lead' %}
+            </div>
+            {%- if p.available and p.has_only_default_variant %}
+              <button type="button" class="btn w-full lg:w-auto" data-add-to-cart="{{ p.selected_or_first_available_variant.id }}">{{ 'product.add_to_cart' | t }}</button>
+            {%- elsif p.available %}
+              <a href="{{ p.url }}" class="btn w-full lg:w-auto">{{ 'product.choose_options' | t }}</a>
+            {%- else %}
+              <span class="flex min-h-13 items-center font-semibold">{{ 'product.sold_out' | t }}</span>
+            {%- endif %}
+          </div>
+        {%- endfor %}
+      </div>
+      {%- if picks.size > 1 %}
+        <div class="-ms-1.5 flex flex-wrap">
+          {%- for p in picks %}
+            <button type="button" class="swatch" data-rail-pick aria-label="{{ p.title }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ p.featured_image | image_url: width: 100 }}" alt="" /></button>
+          {%- endfor %}
+        </div>
+      {%- endif %}
+    {%- endif %}
+  </div>
+</section>
