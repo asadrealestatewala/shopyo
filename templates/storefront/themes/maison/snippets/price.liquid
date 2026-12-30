@@ -4,7 +4,7 @@
 {%- endcomment -%}
 <span class="flex flex-wrap items-baseline gap-x-2.5 font-mono {{ class }}">
   <span>{% if product.price_varies %}{{ 'product.from' | t }} {% endif %}{{ product.price_min | money }}</span>
-  {%- if product.compare_at_price_max > product.price_min %}
-    <s class="text-[0.85em] text-faint">{{ product.compare_at_price_max | money }}</s>
+  {%- if product.was_price %}
+    <s class="text-[0.85em] text-faint">{{ product.was_price | money }}</s>
   {%- endif %}
 </span>
