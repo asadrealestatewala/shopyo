@@ -28,7 +28,7 @@ addresses, personal emails or real customers' data.
 | Website pages, styles, demo | `deploy/shopyo/pages/`, `deploy/shopyo/site/`; design rules in `deploy/shopyo/DESIGN.md` |
 | Page builder (runs at container start) | `deploy/shopyo/front-page.mjs`; a new page also needs its address in `deploy/shopyo/Caddyfile` |
 | Seller admin and checkout | `apps/admin-ui/src` |
-| Customers' shop and the ten themes | `templates/storefront` |
+| Customers' shop and the eleven themes | `templates/storefront` |
 | API, contact form | `modules/api/src` |
 | Shops, addresses, Shopyo's own emails | `modules/tenancy/src` (`platform-mail-page.ts` is the branded email) |
 | Order emails sent for shops | `modules/email/src/defaults.ts` |

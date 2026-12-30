@@ -1,0 +1,18 @@
+{%- comment -%}
+  Good to know: up to three short notes on a bright band, e.g. how you pack or how to pay. Customers see those
+  with a heading or text, and no band without any; the theme editor shows the empty ones too, so they can be filled in.
+{%- endcomment -%}
+{%- capture notes -%}
+  {%- for block in section.blocks -%}
+    {%- assign n = block.settings -%}
+    {%- if n.heading != blank or n.text != blank or request.design_mode -%}
+      <div {{ block.shopify_attributes }} class="grid content-start gap-2">
+        <h2 class="font-heading text-[1.5625rem] leading-tight">{% if n.heading == blank and n.text == blank %}Note {{ forloop.index }}…{% else %}{{ n.heading }}{% endif %}</h2>
+        {%- if n.text != blank %}<p class="m-0 max-w-prose-narrow whitespace-pre-line">{{ n.text }}</p>{% endif %}
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if notes != blank -%}
+  <section class="grid gap-8 bg-accent px-5 py-12 text-contrast md:auto-cols-fr md:grid-flow-col md:px-8 md:py-16 lg:px-12">{{ notes }}</section>
+{%- endif -%}

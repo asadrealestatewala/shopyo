@@ -144,21 +144,23 @@ export function spring(value: { x: number; v: number }, to: number, stiffness: n
   value.x += value.v * dt
 }
 
-/** The photo, loaded so that WebGL may read it. Fails for a photo on another site that doesn't allow that. */
-export async function loadPhoto(src: string) {
+/** The photo, loaded so that WebGL may read it. Fails for a photo on another site that doesn't allow that.
+    A cut-out photo would leave holes: `paper` shows through them, white as on the page, or null to keep them. */
+export async function loadPhoto(src: string, paper: string | null = '#fff') {
   const image = new Image()
   image.crossOrigin = 'anonymous'
   image.src = src
   await image.decode()
-  // A cut-out photo would leave holes: white shows through it, as on the page
-  const paper = document.createElement('canvas')
-  paper.width = image.naturalWidth
-  paper.height = image.naturalHeight
-  const paint = paper.getContext('2d')!
-  paint.fillStyle = '#fff'
-  paint.fillRect(0, 0, paper.width, paper.height)
+  const photo = document.createElement('canvas')
+  photo.width = image.naturalWidth
+  photo.height = image.naturalHeight
+  const paint = photo.getContext('2d')!
+  if (paper) {
+    paint.fillStyle = paper
+    paint.fillRect(0, 0, photo.width, photo.height)
+  }
   paint.drawImage(image, 0, 0)
-  return paper
+  return photo
 }
 
 /** The photo as a texture that covers a surface `shape` times as wide as it is high; what doesn't fit is trimmed evenly */
