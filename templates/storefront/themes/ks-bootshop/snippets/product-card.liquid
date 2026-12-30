@@ -13,7 +13,7 @@
     {%- endif %}
     {%- if product.available == false %}
       <span class="badge ks-badge ks-badge-soldout">{{ 'product.sold_out' | t }}</span>
-    {%- elsif product.compare_at_price_max > product.price_min %}
+    {%- elsif product.on_sale %}
       <span class="badge ks-badge">{{ 'product.sale' | t }}</span>
     {%- endif %}
   </a>

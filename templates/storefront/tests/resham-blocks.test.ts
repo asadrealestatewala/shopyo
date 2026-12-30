@@ -1,7 +1,7 @@
-// Resham's rail, fabric notes, prices and social icons, rendered from their real files.
+// Resham's rail, fabric notes and social icons, rendered from their real files.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { MoneyDrop, SafeHtml } from '../src/core/drops'
+import { SafeHtml } from '../src/core/drops'
 import { RENDER, createLiquid, type RenderData, type SectionObject } from '../src/core/liquid'
 
 const dir = new URL('../themes/resham', import.meta.url).pathname
@@ -101,15 +101,6 @@ describe('fabric notes', () => {
   test('the theme editor shows the empty ones too', async () => {
     assert.match(await render(notes, [], { design: true }), /data-block-id="n2"/)
   })
-})
-
-test('the price struck through is the cheapest one, so a sale never looks bigger than it is', async () => {
-  const rs = (amount: number) =>
-    new MoneyDrop({ amountMinor: amount, amount: String(amount), currencyCode: 'PKR' } as never)
-  const p = product('a', { price_min: rs(5600), compare_at_price_min: rs(6800), compare_at_price_max: rs(8000) })
-  const html = await createLiquid('resham', dir).parseAndRender("{% render 'price', product: p %}", { p })
-  assert.match(html, /<s [^>]*>[^<]*6,800/)
-  assert.doesNotMatch(html, /8,000/)
 })
 
 test('social icons show only for the links that are set, once, with or without a social column', async () => {

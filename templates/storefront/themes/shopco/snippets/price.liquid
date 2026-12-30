@@ -4,9 +4,9 @@
 {%- endcomment -%}
 <span class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-bold {{ class }}">
   <span>{% if product.price_varies %}<span class="font-normal text-soft">{{ 'product.from' | t }}</span> {% endif %}{{ product.price_min | money }}</span>
-  {%- if product.compare_at_price_max > product.price_min %}
-    {%- assign saving = product.compare_at_price_max | minus: product.price_min | times: 100.0 | divided_by: product.compare_at_price_max | round %}
-    <s class="text-faint">{{ product.compare_at_price_max | money }}</s>
+  {%- if product.was_price %}
+    {%- assign saving = product.was_price | minus: product.price_min | times: 100.0 | divided_by: product.was_price | round %}
+    <s class="text-faint">{{ product.was_price | money }}</s>
     {%- if saving > 0 %}
       <span class="badge-sale {% if large %}lg{% endif %}">-{{ saving }}%</span>
     {%- endif %}

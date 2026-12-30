@@ -76,6 +76,9 @@ Names follow Shopify's Liquid, so Shopify theme developers feel at home (`src/co
 - `product` (and `recommendations.products`), `collection` (with `sort_options`, `filters`, `active_filters`,
   `clear_filters_url` and `paginate` on catalog pages; `search` (`performed`, `terms`) on `/search`), `page`, in their templates. `section` (`id`, `type`, `settings`) in sections; `{% sections 'home' %}`
   renders a page's sections in the merchant's order.
+- A sale on a product card: strike through `product.was_price` next to `product.price_min` (it is null when the cheapest
+  variant isn't on sale), and use `product.on_sale` for a badge. Not `compare_at_price_max` or `_min`: they can belong
+  to another variant and make the sale look bigger than it is.
 - Settings arrive ready to use: `collection` settings are the collection, `url` and `image` settings only safe
   URLs, `code` settings output as is.
 - `{{ product | json }}` is the Storefront API's shape (`@shopnex/storefront-sdk` types), for scripts.
