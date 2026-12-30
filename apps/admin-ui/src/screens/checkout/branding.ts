@@ -96,11 +96,17 @@ export async function checkoutBranding(shopId: string, storefrontUrl: string | n
       style['--muted-foreground'] = mix(text, background, 65)
       style['--border'] = mix(text, background, 15)
       style['--input'] = mix(text, background, 20)
+      // The edges of fields and buttons are drawn for light pages; on a dark one they would not show
+      if (luminance(background) <= 0.4) {
+        style['--elevation-field'] = `0 0 0 1px ${mix(text, background, 40)}`
+        style['--elevation-button'] = `0 0 0 1px ${mix(text, background, 40)}`
+      }
     }
     if (accent) {
       style['--primary'] = accent
       style['--primary-foreground'] = onColor(accent)
       style['--ring'] = accent
+      style['--elevation-button-primary'] = `0 0 0 1px ${accent}`
     }
 
     const heading = fontName(map.headingFont && values[map.headingFont])

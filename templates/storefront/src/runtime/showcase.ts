@@ -4,7 +4,8 @@
 //     <ul data-show-row><li>… <img data-show-photo>      one <li> for each product
 //     <canvas>
 //     <div data-show-item>          its name, price and button; .show on the chosen one
-//     <button data-show-pick>
+//     <button data-show-pick>       shows its product: one for each, or
+//     <button data-show-step="1">   the next one, -1 the one before
 
 export type SceneOptions = {
   start: number
@@ -36,6 +37,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-show]')) {
   const items = [...root.querySelectorAll<HTMLElement>('[data-show-item]')]
   const picks = [...root.querySelectorAll<HTMLElement>('[data-show-pick]')]
   let at = 0
+  // Chosen with a button: the row moving there must not choose again
+  let picked = false
   let scene: Awaited<ReturnType<MountScene>> = null
 
   const show = (i: number) => {
@@ -44,6 +47,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-show]')) {
     picks.forEach((el, n) => el.setAttribute('aria-pressed', String(n === i)))
   }
   const pick = (i: number) => {
+    picked = true
     show(i)
     scene?.show(i)
     if (root.hasAttribute('data-moving')) return
@@ -56,7 +60,11 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-show]')) {
     })
   }
   picks.forEach((el, i) => el.addEventListener('click', () => pick(i)))
+  for (const el of root.querySelectorAll<HTMLElement>('[data-show-step]')) {
+    el.addEventListener('click', () => pick((at + Number(el.dataset.showStep) + slides.length) % slides.length))
+  }
 
+  for (const type of ['pointerdown', 'wheel']) row.addEventListener(type, () => (picked = false), { passive: true })
   let settle: number
   row.addEventListener(
     'scroll',
@@ -68,9 +76,16 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-show]')) {
           const r = el.getBoundingClientRect()
           return Math.abs(r.left + r.width / 2 - box.left - box.width / 2)
         }
-        const near = slides.reduce((best, el, i) => (off(el) < off(slides[best]!) ? i : best), 0)
+        // The first and last can't always reach the middle
+        const end = row.scrollWidth - row.clientWidth - Math.abs(row.scrollLeft)
+        const near =
+          Math.abs(row.scrollLeft) < 4
+            ? 0
+            : end < 4
+              ? slides.length - 1
+              : slides.reduce((best, el, i) => (off(el) < off(slides[best]!) ? i : best), 0)
         // On a wide screen the whole row can fit: then the chosen product stays chosen
-        if (row.scrollWidth > row.clientWidth + 8 && !root.hasAttribute('data-moving')) show(near)
+        if (!picked && row.scrollWidth > row.clientWidth + 8 && !root.hasAttribute('data-moving')) show(near)
       }, 120)
     },
     { passive: true },

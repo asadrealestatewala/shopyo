@@ -42,6 +42,7 @@ themes/
   rang/                makeup: the products' shades as color tiles, dots and squares; started from noor
   resham/              fabric and clothes: photos hang from a rail as moving 3D cloth (src/scene.ts); started from bagh
   dabba/               toys, gifts, gadgets: a parcel opens and the products float out in 3D (src/scene.ts); started from resham
+  manch/               attar, watches, jewellery: curtains open on a turning stage in 3D (src/scene.ts); started from dabba
 ```
 
 ## A theme

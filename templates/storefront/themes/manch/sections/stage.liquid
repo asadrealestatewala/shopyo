@@ -1,0 +1,57 @@
+{%- comment -%}
+  Turning stage: velvet curtains open on a round stage that turns, with one product in front and its name, price and button
+  below. The photos stand still in gold frames first; src/runtime/showcase.ts then loads scene.js, which draws them in 3D,
+  unless the phone can't, or its owner asked for less motion or to save data. A shop without photos yet shows three plain
+  shapes.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign source = s.collection | default: collections.all -%}
+{%- assign limit = s.limit | default: 5 -%}
+{%- assign picks = '' | split: ',' -%}
+{%- for p in source.products -%}
+  {%- if p.featured_image and picks.size < limit -%}{%- assign picks = picks | push: p -%}{%- endif -%}
+{%- endfor -%}
+{%- assign heading = s.heading | default: shop.name -%}
+{%- assign shapes = 'shape-1.svg,shape-2.svg,shape-3.svg' | split: ',' -%}
+<section class="stage" style="--stage-photo: url('{{ 'stage.webp' | asset_url }}')" data-show {% if s.moving %}data-scene="{{ 'scene.js' | asset_url }}"{% endif %}>
+  <canvas aria-hidden="true"></canvas>
+  {%- if heading != blank %}
+    <div class="stage-head"><h2 class="font-heading mx-auto max-w-[16ch] text-display text-balance md:max-w-none">{{ heading }}</h2></div>
+  {%- endif %}
+  <ul class="stage-row hidden-scroll" data-show-row {% if picks.size > 0 %}aria-label="{{ 'general.on_the_stage' | t }}"{% else %}aria-hidden="true"{% endif %}>
+    {%- for p in picks %}
+      <li><a href="{{ p.url }}" class="block"><img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ p.featured_image.alt | default: p.title }}" {% if section.index0 > 0 or forloop.index > 2 %}loading="lazy"{% endif %} data-show-photo /></a></li>
+    {%- else %}
+      {%- for shape in shapes %}
+        <li><img src="{{ shape | asset_url }}" alt="" width="600" height="600" data-show-photo /></li>
+      {%- endfor %}
+    {%- endfor %}
+  </ul>
+  {%- if picks.size > 0 %}
+    <div class="stage-say">
+      {%- if picks.size > 1 %}
+        <div class="stage-steps">
+          <button type="button" class="stage-step" data-show-step="-1" aria-label="{{ 'general.previous_product' | t }}"><svg class="icon rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+          <button type="button" class="stage-step" data-show-step="1" aria-label="{{ 'general.next_product' | t }}"><svg class="icon rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        </div>
+      {%- endif %}
+      <div aria-live="polite">
+        {%- for p in picks %}
+          <div data-show-item class="stage-item {% if forloop.first %}show{% endif %}">
+            <div class="min-w-0">
+              <h3 class="m-0 text-lead leading-tight font-semibold"><a href="{{ p.url }}" class="flex min-h-11 items-center underline-offset-4 hover:underline"><span class="line-clamp-2">{{ p.title }}</span></a></h3>
+              {% render 'price', product: p %}
+            </div>
+            {%- if p.available and p.has_only_default_variant %}
+              <button type="button" class="btn" data-add-to-cart="{{ p.selected_or_first_available_variant.id }}">{{ 'product.add_to_cart' | t }}</button>
+            {%- elsif p.available %}
+              <a href="{{ p.url }}" class="btn">{{ 'product.choose_options' | t }}</a>
+            {%- else %}
+              <span class="flex-none px-3 font-semibold">{{ 'product.sold_out' | t }}</span>
+            {%- endif %}
+          </div>
+        {%- endfor %}
+      </div>
+    </div>
+  {%- endif %}
+</section>

@@ -1,0 +1,504 @@
+{
+  "id": "manch",
+  "name": "Manch",
+  "version": "1.0.0",
+  "settings": [
+    {
+      "id": "logo",
+      "label": "Logo",
+      "info": "Image URL. Without one, the shop name is shown.",
+      "group": "Brand",
+      "type": "image"
+    },
+    {
+      "id": "logo_width",
+      "label": "Logo width",
+      "group": "Brand",
+      "show_if": "logo",
+      "type": "range",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "id": "favicon",
+      "label": "Favicon",
+      "group": "Brand",
+      "type": "image",
+      "info": "The small icon in the browser tab. A square image, at least 32×32 pixels. Without one, the theme's own is used"
+    },
+    {
+      "id": "primary_color",
+      "label": "Text color",
+      "info": "Text on every page, and the headline on the stage. A light color",
+      "group": "Colors",
+      "type": "color",
+      "default": "#f6ead2"
+    },
+    {
+      "id": "contrast_color",
+      "label": "Background color",
+      "info": "Pages, the cart and the footer. A dark color",
+      "group": "Colors",
+      "type": "color",
+      "default": "#2b070b"
+    },
+    {
+      "id": "panel_color",
+      "label": "Curtain color",
+      "info": "The velvet curtains and behind product photos. A rich, dark color",
+      "group": "Colors",
+      "type": "color",
+      "default": "#8c1019"
+    },
+    {
+      "id": "accent_color",
+      "label": "Gold color",
+      "info": "Buttons, frames, sale prices and the notes. A bright color: dark text goes on it",
+      "group": "Colors",
+      "type": "color",
+      "default": "#e0b45c"
+    },
+    {
+      "id": "heading_font",
+      "label": "Heading font",
+      "group": "Typography",
+      "type": "select",
+      "options": [
+        {
+          "value": "Limelight",
+          "label": "Limelight"
+        },
+        {
+          "value": "Playfair Display",
+          "label": "Playfair Display"
+        },
+        {
+          "value": "Cinzel",
+          "label": "Cinzel"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "Limelight"
+    },
+    {
+      "id": "body_font",
+      "label": "Body font",
+      "group": "Typography",
+      "type": "select",
+      "options": [
+        {
+          "value": "Outfit",
+          "label": "Outfit"
+        },
+        {
+          "value": "Figtree",
+          "label": "Figtree"
+        },
+        {
+          "value": "DM Sans",
+          "label": "DM Sans"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "Outfit"
+    },
+    {
+      "id": "top_message",
+      "label": "Message above the menu",
+      "info": "One short line on every page, e.g. how customers can pay",
+      "group": "Header",
+      "type": "text"
+    },
+    {
+      "id": "sticky_header",
+      "label": "Sticky header",
+      "info": "Shows on the screen as customers scroll up",
+      "group": "Header",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "show_language_selector",
+      "label": "Show language selector",
+      "info": "A picker in the header for the languages you publish (Settings → Languages). Shown only when you publish one besides your own.",
+      "group": "Header",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "id": "copyright",
+      "label": "Copyright",
+      "info": "Defaults to © year and the shop name",
+      "group": "Footer",
+      "type": "text"
+    },
+    {
+      "id": "shipping_title",
+      "label": "Product tab title",
+      "group": "Footer",
+      "type": "text",
+      "default": "Shipping information"
+    },
+    {
+      "id": "shipping_text",
+      "label": "Product tab text",
+      "info": "A collapsible tab on every product page, e.g. shipping and returns; empty hides it. A blank line starts a new paragraph.",
+      "group": "Footer",
+      "type": "textarea"
+    },
+    {
+      "id": "x_url",
+      "label": "X (Twitter)",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "facebook_url",
+      "label": "Facebook",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "instagram_url",
+      "label": "Instagram",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "tiktok_url",
+      "label": "TikTok",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "youtube_url",
+      "label": "YouTube",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "pinterest_url",
+      "label": "Pinterest",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "custom_css",
+      "label": "Custom CSS",
+      "info": "Added after the theme styles on every page",
+      "group": "Advanced",
+      "type": "code",
+      "language": "css"
+    },
+    {
+      "id": "head_html",
+      "label": "Head HTML",
+      "info": "Added to the <head> of every page: analytics, pixels, site verification tags",
+      "group": "Advanced",
+      "type": "code",
+      "language": "html"
+    }
+  ],
+  "checkout": {
+    "logo": "logo",
+    "background": "contrast_color",
+    "text": "primary_color",
+    "accent": "accent_color",
+    "headingFont": "heading_font",
+    "bodyFont": "body_font"
+  },
+  "sections": {
+    "stage": {
+      "name": "Turning stage",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Every piece gets its moment",
+          "info": "Leave empty to show the shop name"
+        },
+        {
+          "id": "collection",
+          "label": "Collection",
+          "type": "collection",
+          "info": "Its products stand on the stage. Empty: the newest products. A photo with its background removed stands on the stage by itself; any other photo stands in a gold frame"
+        },
+        {
+          "id": "limit",
+          "label": "Products on the stage",
+          "type": "range",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "id": "moving",
+          "label": "Open the curtains in 3D",
+          "type": "checkbox",
+          "default": true,
+          "info": "Off: the photos stand still. They also stand still for customers who asked their phone for less motion or to save data"
+        }
+      ]
+    },
+    "featured-collection": {
+      "name": "Products",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "On stage now"
+        },
+        {
+          "id": "collection",
+          "label": "Collection",
+          "info": "Empty: the newest products",
+          "type": "collection"
+        },
+        {
+          "id": "limit",
+          "label": "Maximum products to show",
+          "type": "range",
+          "min": 2,
+          "max": 16,
+          "step": 1,
+          "default": 8
+        }
+      ]
+    },
+    "notes": {
+      "name": "Good to know",
+      "max_blocks": 3,
+      "settings": [],
+      "blocks": {
+        "note": {
+          "name": "Note",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "info": "Customers see the note once it has a heading or text"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "textarea"
+            }
+          ]
+        }
+      }
+    },
+    "collection-list": {
+      "name": "Collection list",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Shop by type"
+        },
+        {
+          "id": "columns",
+          "label": "Columns on desktop",
+          "type": "range",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 3
+        }
+      ],
+      "max_blocks": 12,
+      "blocks": {
+        "collection": {
+          "name": "Collection",
+          "settings": [
+            {
+              "id": "collection",
+              "label": "Collection",
+              "type": "collection"
+            }
+          ]
+        }
+      }
+    },
+    "rich-text": {
+      "name": "Text",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Talk about your brand"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "info": "A blank line starts a new paragraph",
+          "type": "textarea",
+          "default": "Share information about your brand with your customers."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text"
+        },
+        {
+          "id": "button_link",
+          "label": "Button link",
+          "type": "url",
+          "default": "/products"
+        }
+      ]
+    },
+    "custom-html": {
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "id": "html",
+          "label": "HTML",
+          "info": "Shown as is, scripts and styles included",
+          "type": "code",
+          "language": "html",
+          "default": "<p>Your HTML here</p>"
+        }
+      ]
+    },
+    "footer": {
+      "name": "Footer",
+      "group": "footer",
+      "limit": 1,
+      "max_blocks": 6,
+      "settings": [],
+      "blocks": {
+        "text": {
+          "name": "Text",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "About us"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "textarea"
+            }
+          ]
+        },
+        "menu": {
+          "name": "Menu",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "Links"
+            },
+            {
+              "id": "menu",
+              "label": "Menu",
+              "type": "text",
+              "default": "footer",
+              "info": "The handle of a menu from Online store → Navigation"
+            }
+          ]
+        },
+        "social": {
+          "name": "Social links",
+          "limit": 1,
+          "settings": []
+        }
+      }
+    }
+  },
+  "pages": {
+    "home": {
+      "name": "Home page",
+      "sections": [
+        {
+          "id": "stage",
+          "type": "stage",
+          "settings": {}
+        },
+        {
+          "id": "featured",
+          "type": "featured-collection",
+          "settings": {}
+        },
+        {
+          "id": "notes",
+          "type": "notes",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "note-1",
+              "type": "note",
+              "settings": {}
+            },
+            {
+              "id": "note-2",
+              "type": "note",
+              "settings": {}
+            },
+            {
+              "id": "note-3",
+              "type": "note",
+              "settings": {}
+            }
+          ]
+        },
+        {
+          "id": "collections",
+          "type": "collection-list",
+          "settings": {}
+        }
+      ]
+    },
+    "static": {
+      "name": "Footer",
+      "sections": [
+        {
+          "id": "footer",
+          "type": "footer",
+          "settings": {},
+          "blocks": []
+        }
+      ]
+    }
+  },
+  "presets": {
+    "emerald": {
+      "name": "Emerald",
+      "description": "Deep green velvet with gold",
+      "settings": {
+        "primary_color": "#f1f3df",
+        "contrast_color": "#06231a",
+        "panel_color": "#0b6b45",
+        "accent_color": "#e0b45c"
+      }
+    },
+    "midnight": {
+      "name": "Midnight",
+      "description": "Royal blue velvet with gold",
+      "settings": {
+        "primary_color": "#eef0fb",
+        "contrast_color": "#0a1230",
+        "panel_color": "#24409a",
+        "accent_color": "#e6bd68"
+      }
+    }
+  }
+}

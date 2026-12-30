@@ -1,0 +1,12 @@
+{%- comment -%}
+  A whole product photo on velvet, never trimmed: a cut-out one looks best that way.
+  {% render 'product-photo', image: p.featured_image, title: p.title, width: 600, loading: 'lazy' %}
+{%- endcomment -%}
+{%- if image -%}
+  <img
+    src="{{ image | image_url: width: width }}"
+    alt="{{ image.alt | default: title }}"
+    loading="{{ loading | default: 'lazy' }}"
+    class="h-full w-full object-contain p-[5%]"
+  />
+{%- endif -%}
