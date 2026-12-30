@@ -1,0 +1,62 @@
+{%- comment -%}
+  Opening parcel: a cardboard box with the shop's name on it opens and its products float out, with the chosen one's name,
+  price and button beside them. The photos stand still on the box first; src/runtime/showcase.ts then loads scene.js, which
+  draws them in 3D, unless the phone can't, or its owner asked for less motion or to save data. A shop without photos yet
+  shows three plain shapes.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign source = s.collection | default: collections.all -%}
+{%- assign limit = s.limit | default: 6 -%}
+{%- assign picks = '' | split: ',' -%}
+{%- for p in source.products -%}
+  {%- if p.featured_image and picks.size < limit -%}{%- assign picks = picks | push: p -%}{%- endif -%}
+{%- endfor -%}
+{%- assign heading = s.heading | default: shop.name -%}
+{%- assign shapes = 'shape-1.svg,shape-2.svg,shape-3.svg' | split: ',' -%}
+<section class="parcel" data-show data-name="{{ shop.name }}" {% if s.moving %}data-scene="{{ 'scene.js' | asset_url }}"{% endif %}>
+  <div class="parcel-head">
+    {%- if heading != blank %}<h2 class="font-heading text-display text-balance lg:max-w-[8ch]">{{ heading }}</h2>{% endif %}
+    {%- if s.text != blank %}<p class="m-0 max-w-prose-narrow text-lead whitespace-pre-line">{{ s.text }}</p>{% endif %}
+  </div>
+  <div class="parcel-stage">
+    <img src="{{ 'box.webp' | asset_url }}" alt="" width="720" height="600" class="parcel-box" />
+    <ul class="parcel-row hidden-scroll" data-show-row {% if picks.size > 0 %}aria-label="{{ 'general.in_the_box' | t }}"{% else %}aria-hidden="true"{% endif %}>
+      {%- for p in picks %}
+        <li><a href="{{ p.url }}" class="block"><img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ p.featured_image.alt | default: p.title }}" {% if section.index0 > 0 or forloop.index > 2 %}loading="lazy"{% endif %} data-show-photo /></a></li>
+      {%- else %}
+        {%- for shape in shapes %}
+          <li><img src="{{ shape | asset_url }}" alt="" width="600" height="600" data-show-photo /></li>
+        {%- endfor %}
+      {%- endfor %}
+    </ul>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="parcel-say">
+    {%- if picks.size > 0 %}
+      <div class="w-full" aria-live="polite">
+        {%- for p in picks %}
+          <div data-show-item class="parcel-item {% if forloop.first %}show{% endif %}">
+            <div class="grid gap-0.5">
+              <h3 class="m-0 text-[1.3125rem] leading-snug font-bold"><a href="{{ p.url }}" class="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{{ p.title }}</a></h3>
+              {% render 'price', product: p, class: 'text-lead' %}
+            </div>
+            {%- if p.available and p.has_only_default_variant %}
+              <button type="button" class="btn w-full lg:w-auto" data-add-to-cart="{{ p.selected_or_first_available_variant.id }}">{{ 'product.add_to_cart' | t }}</button>
+            {%- elsif p.available %}
+              <a href="{{ p.url }}" class="btn w-full lg:w-auto">{{ 'product.choose_options' | t }}</a>
+            {%- else %}
+              <span class="flex min-h-13 items-center font-semibold">{{ 'product.sold_out' | t }}</span>
+            {%- endif %}
+          </div>
+        {%- endfor %}
+      </div>
+      {%- if picks.size > 1 %}
+        <div class="-ms-1.5 flex flex-wrap">
+          {%- for p in picks %}
+            <button type="button" class="swatch" data-show-pick aria-label="{{ p.title }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ p.featured_image | image_url: width: 100 }}" alt="" /></button>
+          {%- endfor %}
+        </div>
+      {%- endif %}
+    {%- endif %}
+  </div>
+</section>

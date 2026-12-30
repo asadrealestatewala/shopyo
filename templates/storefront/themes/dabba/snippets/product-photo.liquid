@@ -1,0 +1,12 @@
+{%- comment -%}
+  A product photo filling its panel.
+  {% render 'product-photo', image: p.featured_image, title: p.title, width: 600, loading: 'lazy' %}
+{%- endcomment -%}
+{%- if image -%}
+  <img
+    src="{{ image | image_url: width: width }}"
+    alt="{{ image.alt | default: title }}"
+    loading="{{ loading | default: 'lazy' }}"
+    class="h-full w-full object-cover object-center"
+  />
+{%- endif -%}

@@ -60,7 +60,7 @@ describe('rail', () => {
       product('c'),
       product('d'),
     ])
-    assert.equal(count(html, /data-cloth/g), 2)
+    assert.equal(count(html, /data-show-photo/g), 2)
     assert.match(html, /href="\/products\/b"[\s\S]*href="\/products\/c"/)
     assert.doesNotMatch(html, /products\/(a|d)"/)
     assert.match(html, /data-scene="[^"]*scene\.js/)
@@ -80,7 +80,7 @@ describe('rail', () => {
   test('without photos it hangs plain prints and offers nothing to buy', async () => {
     const html = await render(section('rail', { heading: 'Hi' }))
     assert.equal(count(html, /print-\d\.webp/g), 3)
-    assert.doesNotMatch(html, /data-rail-item|data-add-to-cart/)
+    assert.doesNotMatch(html, /data-show-item|data-add-to-cart/)
   })
 
   test('with moving switched off the 3D scene is never asked for', async () => {
